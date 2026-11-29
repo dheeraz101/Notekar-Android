@@ -1,9 +1,39 @@
 # NOTEKAR — Comprehensive Product Improvement & Engineering Plan
 
-> **Plan Status**: Implemented & Verified  
-> **Target Release**: NoteKar Next-Generation Evolution  
-> **Scope**: 50 Micro-Improvements (Group A) + 20 Major Improvements (Group B) + 30 Trust, Security & App Quality Improvements (Group C) = **100 Total Proposed Improvements**  
-> **Mandatory Policy**: Existing working functionality is strictly protected. Zero regressions across all 74 test suites (559 tests).
+> **Plan Status**: Partially Implemented — Reconciled Against `HEAD` (`1266227`, `v8.0.1+26112001`)  
+> **Master Roadmap & Canonical Specs**: See [`NOTEKAR_MASTER_ROADMAP_AND_PLAN.md`](./NOTEKAR_MASTER_ROADMAP_AND_PLAN.md) (R1–R5 strategic & implementation plan) and [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (reconciled Tailwind-style / OS-like design system specification).  
+> **Target Release**: NoteKar Next-Generation Evolution (`v8.0.1+26112001` baseline)  
+> **Scope**: 50 Micro-Improvements (Group A) + 20 Major Improvements (Group B) + 30 Trust, Security & App Quality Improvements (Group C) = **100 Historical Proposed Improvements** (tracked alongside R1–R5 in `NOTEKAR_MASTER_ROADMAP_AND_PLAN.md`)  
+> **Mandatory Policy**: Existing working functionality is strictly protected. Zero regressions across all **76** `*_test.dart` test suites (`flutter analyze --fatal-infos --fatal-warnings` + `dart format --output=none --set-exit-if-changed lib/ test/`).
+
+## Authoritative Design References
+
+All design decisions in this improvement plan MUST be grounded in and cross-checked against the following official references before implementation:
+
+| Reference | Scope | URL |
+|---|---|---|
+| **Apple HIG — Design Principles** | Core spatial, clarity, depth, and feedback principles | https://developer.apple.com/design/human-interface-guidelines/design-principles |
+| **Apple HIG — Root** | Complete platform-wide component and pattern catalog | https://developer.apple.com/design/human-interface-guidelines/ |
+| **Apple HIG — Foundations** | Color, typography, icons, layout, motion, and accessibility foundations | https://developer.apple.com/design/human-interface-guidelines/foundations |
+| **Apple HIG — Layout** | Safe areas, margins, grouping, and adaptive layout on all device classes | https://developer.apple.com/design/human-interface-guidelines/layout |
+| **Apple HIG — Typography** | Type scales, tracking, line height, Dynamic Type, and font pairing | https://developer.apple.com/design/human-interface-guidelines/typography |
+| **Apple HIG — Materials** | Translucency, vibrancy, blur tiers, and surface layering rules | https://developer.apple.com/design/human-interface-guidelines/materials |
+| **Flutter UI** | Flutter widget catalog, theming, and rendering pipeline | https://docs.flutter.dev/ui |
+| **Flutter UI — Accessibility & Styling** | Semantic labels, contrast, text scaling, and touch-target guidelines for Flutter | https://docs.flutter.dev/ui/accessibility/ui-design-and-styling |
+
+---
+
+## Verified `HEAD` (`1266227`) Adoption & Audit Reconciliation
+
+An evidence-based codebase audit across all **207** Dart files in `lib/` (**196** non-l10n, non-generated) confirmed that the earlier `"Implemented & Verified"` status was **premature** for several design-system, architecture, and session-color items:
+
+| Area | Earlier Claim in This Doc | Verified `HEAD` (`1266227`) Reality | Authoritative Remediation Plan |
+|---|---|---|---|
+| **Design Token Adoption (`MIC-01`, `MIC-02`, `MIC-03`, `MIC-04`, `MIC-25`)** | Marked `Completed` | `NkTokens.*` has **34** external usages (**35** total including `NkTokens._()` in `app_tokens.dart:6`) vs **133** `SettingsGroup(` calls, **1,478** numeric `fontSize:` literals (**1,530** total), **1,220** raw `EdgeInsets.`, **876** raw `BorderRadius.circular(`, and **448** raw `Color(0x` occurrences across **393** lines (**314** outside `palette.dart`); `NkRadii.squircleCardBorder` / `squircleSheetBorder` return `RoundedRectangleBorder`; `NkSwitchTile` uses `Switch.adaptive` (`nk_list_tile.dart:283`); `NkSpacing.dividerIndent` is `56.0pt` instead of `62.0pt`. | `NOTEKAR_MASTER_ROADMAP_AND_PLAN.md` (§ R3 & R5, Phases 1–3) + `DESIGN_SYSTEM.md` |
+| **Full-Color Session Home Screen (R1)** | Working in `71040abc` | **BROKEN in `HEAD`**: commit `d0b61c4` stripped `bg: adaptive` and `clock: contrastClock` from `Palette get p` (`note_kar_home.dart:327-340`) and adaptive icon luminance from `_applySystemUiStyle()` (`5009-5029`), plus 5-path session cleanup & `_undoLast` restoration gaps. | `NOTEKAR_MASTER_ROADMAP_AND_PLAN.md` (§ R1, Phase 0) |
+| **Core Architecture & Prefs Stability (R2)** | Clean architecture | `SettingsProvider`/`SettingsController`, `HomeSessionController`, and `PrefKeys` have **0** external callers; **101** `SharedPreferences.getInstance()` calls, **596** raw `'m-'`/`'notekar.'` string pref-key occurrences across **24** files (**139** unique keys, **9** verified key/default mismatches), **39** `MethodChannel(` calls, and **177** silent `catch (_)` blocks persist. | `NOTEKAR_MASTER_ROADMAP_AND_PLAN.md` (§ R2, Phases 1–2) |
+| **Material You Dynamic Accent (`MAJ-09`)** | Marked `Completed` | `lib/models/palette.dart:212-299` defines 20 static accent presets; no `'system'` Material You extractor is wired. | Tracked in `NOTEKAR_MASTER_ROADMAP_AND_PLAN.md` (deferred/optional after Phase 3) |
+| **Test & Version Baseline** | `74` suites (`559` tests) | `pubspec.yaml:5` is `8.0.1+26112001`; `test/` contains **76** `*_test.dart` suites; `dart format` & `flutter analyze --fatal-infos --fatal-warnings` pass at exit 0. | `NOTEKAR_MASTER_ROADMAP_AND_PLAN.md` (§ R5.4) |
 
 ---
 
@@ -1534,7 +1564,9 @@ flowchart TD
 
 ---
 
-## Verification & Tracking Table
+## Verification & Tracking Table (Historical Log — Reconciled at `HEAD` `1266227`)
+
+> **Important Note on Historical Statuses Below**: The `"Completed"` labels in the table below reflect earlier milestone sign-off notes prior to the `1266227` codebase audit. Specifically, **MIC-01 (`SettingsGroup(` = 133 vs `NkCard` = 6)**, **MIC-02 (`1,478` numeric `fontSize:` literals / `1,530` total)**, **MIC-03 (`dividerIndent` `56pt` vs `62pt`)**, **MIC-04 / MIC-25 (`squircleCardBorder` / `squircleSheetBorder` returning `RoundedRectangleBorder`)**, and **MAJ-09 (Material You `'system'` accent)** remain open or partially seeded at `HEAD` and are governed by the phased execution roadmap in [`NOTEKAR_MASTER_ROADMAP_AND_PLAN.md`](./NOTEKAR_MASTER_ROADMAP_AND_PLAN.md) and [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md).
 
 | ID | Title | Priority | Status | Verification Check |
 | :--- | :--- | :---: | :---: | :--- |

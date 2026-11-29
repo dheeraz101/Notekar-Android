@@ -98,14 +98,32 @@ class NoteKarHome extends StatefulWidget {
   final SharedPreferences? preloadedPrefs;
 
   @override
-  State<NoteKarHome> createState() => _NoteKarHomeState();
+  State<NoteKarHome> createState() => NoteKarHomeState();
 }
 
-class _NoteKarHomeState extends State<NoteKarHome>
+typedef _NoteKarHomeState = NoteKarHomeState;
+
+class NoteKarHomeState extends State<NoteKarHome>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   void update(VoidCallback fn) {
     if (mounted) setState(fn);
   }
+
+  @visibleForTesting
+  Future<void> testSetActiveCategory(String category) =>
+      _setActiveCategory(category);
+
+  @visibleForTesting
+  Future<void> testHandleStopHabitSession() => _handleStopHabitSession();
+
+  @visibleForTesting
+  Future<void> testStopGoalSession() => _stopGoalSession();
+
+  @visibleForTesting
+  Future<void> testUndoLast() => _undoLast();
+
+  @visibleForTesting
+  List<Moment> get testEntries => _entries;
 
   static const _welcomeSeenKey = 'notekar.welcomeSeen';
   static const _lastSeenVersionKey = 'notekar.lastSeenVersion';
@@ -304,7 +322,11 @@ class _NoteKarHomeState extends State<NoteKarHome>
   bool _awaitingOverlayPermissionCheck = false;
   final ValueNotifier<Offset> _motion = ValueNotifier(Offset.zero);
 
-  bool _adaptiveModeColor = false;
+  bool _adaptiveModeColor = true;
+  String _adaptiveColorStyle = 'full_session';
+  String _habitChipTapMode = 'arm_home';
+  String? _armedHabitPresetId;
+  String? _preSessionCategory;
 
   Color? get _activeAdaptiveColor {
     if (!_adaptiveModeColor) return null;
@@ -313,9 +335,27 @@ class _NoteKarHomeState extends State<NoteKarHome>
       highContrast: _highContrast,
       accentName: _accentColor,
     );
+
+    // 1. Armed or active habit preset
+    final targetPresetId = _activeHabitSessionPresetId ?? _armedHabitPresetId;
+    if (targetPresetId != null) {
+      final preset = CheckpointService.instance.getPresetById(targetPresetId);
+      if (preset?.colorValue != null) {
+        return Color(preset!.colorValue!);
+      }
+      if (preset != null &&
+          preset.category.isNotEmpty &&
+          preset.category != 'All') {
+        return getCategoryMeta(preset.category, base).color;
+      }
+    }
+
+    // 2. Category selection
     if (_activeCategory != 'All') {
       return getCategoryMeta(_activeCategory, base).color;
     }
+
+    // 3. Active two-way session
     final isSessionActive =
         _mode == 'two-way' && (_sessionStart != null || _inout == 'out');
     if (isSessionActive) {
@@ -323,6 +363,13 @@ class _NoteKarHomeState extends State<NoteKarHome>
     }
     return null;
   }
+
+  bool get _isFullColorCanvasActive =>
+      _adaptiveModeColor &&
+      _adaptiveColorStyle == 'full_session' &&
+      _theme != 'eink' &&
+      _theme != 'matrix' &&
+      _activeAdaptiveColor != null;
 
   Palette get p {
     final base = paletteFor(
@@ -332,12 +379,28 @@ class _NoteKarHomeState extends State<NoteKarHome>
     );
     final adaptive = _activeAdaptiveColor;
     if (adaptive != null) {
-      // In dark and AMOLED themes, preserve the pristine dark canvas and surfaces.
-      // Modulate the interactive accent token cleanly without inverting surfaces to white.
+      if (_adaptiveColorStyle == 'full_session' &&
+          _theme != 'eink' &&
+          _theme != 'matrix') {
+        final lum = adaptive.computeLuminance();
+        final contrastClock = lum > 0.45
+            ? const Color(0xFF000000)
+            : const Color(0xFFFFFFFF);
+        return base.copyWith(
+          bg: adaptive,
+          clock: contrastClock,
+          accent: adaptive,
+        );
+      }
       return base.copyWith(accent: adaptive);
     }
     return base;
   }
+
+  Color get _canvasInk =>
+      (_isFullColorCanvasActive && p.bg.computeLuminance() > 0.45)
+      ? const Color(0xFF000000)
+      : (_isFullColorCanvasActive ? const Color(0xFFFFFFFF) : p.text3);
 
   @override
   void initState() {
@@ -653,7 +716,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
         builder: (_) => MediaQuery(
           data: _largeText ? largerTextQuery(context) : MediaQuery.of(context),
           child: PrivacyLockOverlay(
-            p: p,
+            p: _p,
             onUnlock: () => unawaited(_unlockPrivacyLock()),
             isSystemLockAvailable:
                 _systemLockAvailable && _privacyLockType == 'system',
@@ -782,7 +845,11 @@ class _NoteKarHomeState extends State<NoteKarHome>
       _adaptiveModeColor =
           prefs.getBool('m-adaptive-color') ??
           prefs.getBool('adaptive_mode_color') ??
-          false;
+          true;
+      _adaptiveColorStyle =
+          prefs.getString('m-adaptive-color-style') ?? 'full_session';
+      _habitChipTapMode =
+          prefs.getString('m-habit-chip-tap-mode') ?? 'arm_home';
       _showSeconds = prefs.getBool('m-show-seconds') ?? true;
       setGlobalShowSeconds(_showSeconds);
       _highlightSeconds = prefs.getBool('m-highlight-seconds') ?? true;
@@ -836,9 +903,9 @@ class _NoteKarHomeState extends State<NoteKarHome>
 
     // Early check for lockscreen reflection alarm
     try {
-      final earlyAction = await _fileChannel.invokeMethod<String>(
-        'getLaunchAction',
-      );
+      final earlyAction = await _fileChannel
+          .invokeMethod<String>('getLaunchAction')
+          .timeout(const Duration(milliseconds: 200), onTimeout: () => null);
       if (earlyAction == 'reflection') {
         final isLocked =
             await _fileChannel.invokeMethod<bool>('isDeviceLocked') ?? false;
@@ -892,12 +959,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
           if (mounted) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) {
-                final palette = paletteFor(
-                  _theme,
-                  accentName: _accentColor,
-                  highContrast: _highContrast,
-                );
-                EndOfSupportScreen.open(context, p: palette);
+                EndOfSupportScreen.open(context, p: _p);
               }
             });
           }
@@ -1265,7 +1327,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => WelcomeScreen(
-            p: p,
+            p: _p,
             theme: _theme,
             defaultMode: _defaultMode,
             currentLocale: _locale,
@@ -1426,6 +1488,18 @@ class _NoteKarHomeState extends State<NoteKarHome>
         _inout = 'out';
         _isPaused = false;
         _pausedAt = null;
+        if (_armedHabitPresetId != null) {
+          _activeHabitSessionPresetId = _armedHabitPresetId;
+          _armedHabitPresetId = null;
+          unawaited(
+            _prefs?.setString(
+              'm-active-habit-preset-id',
+              _activeHabitSessionPresetId!,
+            ),
+          );
+          _applySystemUiStyle();
+          unawaited(_updateAndroidWidget());
+        }
         unawaited(_prefs?.setBool('m-paused', false));
         unawaited(_prefs?.remove('m-paused-at'));
       } else {
@@ -1451,16 +1525,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
         _pausedAt = null;
         unawaited(_prefs?.setBool('m-paused', false));
         unawaited(_prefs?.remove('m-paused-at'));
-        if (_activeHabitSessionPresetId != null ||
-            _sessionTargetDuration != null) {
-          _activeHabitSessionPresetId = null;
-          _sessionTargetDuration = null;
-          _activeCategory = 'All';
-          unawaited(_prefs?.remove('m-active-habit-preset-id'));
-          unawaited(_prefs?.remove('m-session-target-duration-mins'));
-          unawaited(_prefs?.remove('m-active-cat'));
-          _applySystemUiStyle();
-        }
+        _clearActiveHabitAndCategorySessionState();
       }
     } else if (forcedType != null) {
       if (forcedType == 'in') {
@@ -1468,6 +1533,18 @@ class _NoteKarHomeState extends State<NoteKarHome>
         _inout = 'out';
         _isPaused = false;
         _pausedAt = null;
+        if (_armedHabitPresetId != null) {
+          _activeHabitSessionPresetId = _armedHabitPresetId;
+          _armedHabitPresetId = null;
+          unawaited(
+            _prefs?.setString(
+              'm-active-habit-preset-id',
+              _activeHabitSessionPresetId!,
+            ),
+          );
+          _applySystemUiStyle();
+          unawaited(_updateAndroidWidget());
+        }
         unawaited(_prefs?.setBool('m-paused', false));
         unawaited(_prefs?.remove('m-paused-at'));
       } else if (forcedType == 'out') {
@@ -1493,16 +1570,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
         _pausedAt = null;
         unawaited(_prefs?.setBool('m-paused', false));
         unawaited(_prefs?.remove('m-paused-at'));
-        if (_activeHabitSessionPresetId != null ||
-            _sessionTargetDuration != null) {
-          _activeHabitSessionPresetId = null;
-          _sessionTargetDuration = null;
-          _activeCategory = 'All';
-          unawaited(_prefs?.remove('m-active-habit-preset-id'));
-          unawaited(_prefs?.remove('m-session-target-duration-mins'));
-          unawaited(_prefs?.remove('m-active-cat'));
-          _applySystemUiStyle();
-        }
+        _clearActiveHabitAndCategorySessionState();
       }
     }
 
@@ -1592,7 +1660,6 @@ class _NoteKarHomeState extends State<NoteKarHome>
 
     final resolvedCategory =
         (type == 'out' &&
-            oldActiveHabitPresetId != null &&
             oldActiveCategory != 'All' &&
             oldActiveCategory.trim().isNotEmpty)
         ? oldActiveCategory.trim()
@@ -1601,11 +1668,14 @@ class _NoteKarHomeState extends State<NoteKarHome>
               : null);
 
     final effectiveTags = List<String>.from(tags ?? const []);
-    if (type == 'out' && oldActiveHabitPresetId != null) {
+    final habitIdForTags = type == 'out'
+        ? oldActiveHabitPresetId
+        : _activeHabitSessionPresetId;
+    if (habitIdForTags != null) {
       if (!effectiveTags.contains('checkpoint')) {
         effectiveTags.add('checkpoint');
       }
-      final tag = 'checkpoint:$oldActiveHabitPresetId';
+      final tag = 'checkpoint:$habitIdForTags';
       if (!effectiveTags.contains(tag)) {
         effectiveTags.add(tag);
       }
@@ -1695,7 +1765,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
         if (mounted) {
           showGodModeUnlockCelebrationDialog(
             context: context,
-            p: p,
+            p: _p,
             onOpenGodMode: () {
               _openSettings(initialCategory: 'God Mode');
             },
@@ -1917,7 +1987,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
     }
     showIosPillToast(
       context: context,
-      p: p,
+      p: _p,
       message: text.localized(context),
       icon: warning ? Icons.warning_amber_rounded : Icons.check_circle_rounded,
     );
@@ -2101,6 +2171,41 @@ class _NoteKarHomeState extends State<NoteKarHome>
         }
       }
     });
+    if (_mode == 'two-way') {
+      if (entry.type == 'in') {
+        _clearActiveHabitAndCategorySessionState();
+      } else {
+        final matchingIn = _entries
+            .where((item) => item.type == 'in')
+            .firstOrNull;
+        final restoredCat = entry.category ?? matchingIn?.category ?? 'All';
+        String? restoredPresetId;
+        for (final tag in [
+          ...entry.tags,
+          ...(matchingIn?.tags ?? const <String>[]),
+        ]) {
+          if (tag.startsWith('checkpoint:')) {
+            restoredPresetId = tag.substring('checkpoint:'.length);
+            break;
+          }
+        }
+        setState(() {
+          _activeCategory = restoredCat;
+          _activeHabitSessionPresetId = restoredPresetId;
+        });
+        if (restoredCat == 'All') {
+          unawaited(_prefs?.remove('m-active-cat'));
+        } else {
+          unawaited(_prefs?.setString('m-active-cat', restoredCat));
+        }
+        if (restoredPresetId != null) {
+          unawaited(
+            _prefs?.setString('m-active-habit-preset-id', restoredPresetId),
+          );
+        }
+        _applySystemUiStyle();
+      }
+    }
     if (_sessionStart == null) {
       await _prefs?.remove('m-ses');
     } else {
@@ -2152,7 +2257,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
         );
       },
       pageBuilder: (_, _, _) => NoteDialog(
-        p: p,
+        p: _p,
         initialNote: initialNote,
         initialImagePath: entry.imagePath ?? matchingIn?.imagePath,
         initialVoicePath: entry.voicePath ?? matchingIn?.voicePath,
@@ -2198,7 +2303,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
         if (mounted) {
           showGodModeUnlockCelebrationDialog(
             context: context,
-            p: p,
+            p: _p,
             onOpenGodMode: () {
               _openSettings(initialCategory: 'God Mode');
             },
@@ -2479,6 +2584,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
           await prefs.remove('m-ses');
           await prefs.setBool('m-paused', false);
           await prefs.remove('m-paused-at');
+          _clearActiveHabitAndCategorySessionState();
         }
       }
     }
@@ -2579,8 +2685,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
     if (_mode == 'two-way' && (_sessionStart != null || _inout == 'out')) {
       await _logEntry(forcedType: 'out');
     }
-    _activeGoalId = null;
-    await _prefs?.remove('m-active-goal-id');
+    _clearActiveHabitAndCategorySessionState();
     if (mounted) setState(() {});
   }
 
@@ -2792,7 +2897,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       isScrollControlled: true,
       sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => AppSheet(
-        p: p,
+        p: _p,
         title: 'Select Mode'.localized(ctx),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -2899,7 +3004,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       barrierLabel: 'Close note',
       transitionDuration: const Duration(milliseconds: 120),
       pageBuilder: (_, _, _) => NoteDialog(
-        p: p,
+        p: _p,
         initialNote: initialText ?? '',
         title: title ?? 'Add Note',
         hintText: hintText,
@@ -3013,7 +3118,36 @@ class _NoteKarHomeState extends State<NoteKarHome>
     }
   }
 
+  void _armHabit(CheckpointPreset preset) {
+    HapticFeedback.lightImpact();
+    setState(() {
+      if (_armedHabitPresetId == preset.id) {
+        _armedHabitPresetId = null;
+        if (_sessionStart == null && _inout != 'out') {
+          _activeCategory = _preSessionCategory ?? 'All';
+          _preSessionCategory = null;
+        }
+      } else {
+        _armedHabitPresetId = preset.id;
+        _preSessionCategory ??= _activeCategory;
+        _activeCategory = preset.category;
+        if (_mode != 'two-way') {
+          _mode = 'two-way';
+        }
+      }
+    });
+    _applySystemUiStyle();
+  }
+
   Future<void> _handleLogCheckpoint(CheckpointPreset preset) async {
+    if (_habitChipTapMode == 'sheet') {
+      await _openCheckpointSessionSheet(preset);
+    } else {
+      _armHabit(preset);
+    }
+  }
+
+  Future<void> _openCheckpointSessionSheet(CheckpointPreset preset) async {
     HapticFeedback.selectionClick();
     await CheckpointSessionSheet.show(
       context,
@@ -3132,21 +3266,48 @@ class _NoteKarHomeState extends State<NoteKarHome>
     }
   }
 
-  Future<void> _handleStopHabitSession() async {
-    HapticFeedback.mediumImpact();
-    await _logEntry(forcedType: 'out');
+  void _clearActiveHabitAndCategorySessionState({bool resetCategory = true}) {
     if (mounted) {
       setState(() {
         _activeHabitSessionPresetId = null;
+        _armedHabitPresetId = null;
         _sessionTargetDuration = null;
         _hasTriggeredRoutineAlarm = false;
-        _activeCategory = 'All';
+        _activeGoalId = null;
+        if (resetCategory) {
+          _activeCategory = _preSessionCategory ?? 'All';
+          _preSessionCategory = null;
+        }
       });
-      unawaited(_prefs?.remove('m-active-habit-preset-id'));
-      unawaited(_prefs?.remove('m-session-target-duration-mins'));
-      unawaited(_prefs?.remove('m-active-cat'));
-      _applySystemUiStyle();
+    } else {
+      _activeHabitSessionPresetId = null;
+      _armedHabitPresetId = null;
+      _sessionTargetDuration = null;
+      _hasTriggeredRoutineAlarm = false;
+      _activeGoalId = null;
+      if (resetCategory) {
+        _activeCategory = _preSessionCategory ?? 'All';
+        _preSessionCategory = null;
+      }
     }
+    unawaited(_prefs?.remove('m-active-habit-preset-id'));
+    unawaited(_prefs?.remove('m-session-target-duration-mins'));
+    unawaited(_prefs?.remove('m-active-goal-id'));
+    if (resetCategory) {
+      if (_activeCategory == 'All') {
+        unawaited(_prefs?.remove('m-active-cat'));
+      } else {
+        unawaited(_prefs?.setString('m-active-cat', _activeCategory));
+      }
+    }
+    _applySystemUiStyle();
+    unawaited(_updateAndroidWidget());
+  }
+
+  Future<void> _handleStopHabitSession() async {
+    HapticFeedback.mediumImpact();
+    await _logEntry(forcedType: 'out');
+    _clearActiveHabitAndCategorySessionState();
   }
 
   Future<void> _handleLogSingleCheckpoint({
@@ -3224,7 +3385,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
         initialFilterCriteria:
             initialFilter ??
             (_homeTimelineFilter.isActive ? _homeTimelineFilter : null),
-        p: p,
+        p: _p,
         entries: _entries,
         compactRows: _historyDensity == 'compact',
         largeText: _largeText,
@@ -3278,6 +3439,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
           await _prefs?.remove('m-paused-at');
           await _saveSetting('m-inout', 'in');
           _stopGoalCelebrationWatcher();
+          _clearActiveHabitAndCategorySessionState();
           unawaited(_updateAndroidWidget());
         },
         onRestoreLiveSession: (inMoment) async {
@@ -3359,7 +3521,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       useSafeArea: true,
       sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => ManualEntryDialog(
-        p: p,
+        p: _p,
         categories: _categories,
         initialCategory:
             initialCategory ?? initialGoal?.category ?? _activeCategory,
@@ -3524,11 +3686,6 @@ class _NoteKarHomeState extends State<NoteKarHome>
   }
 
   Future<void> _showRecentlyDeleted() async {
-    final p = paletteFor(
-      _theme,
-      highContrast: _highContrast,
-      accentName: _accentColor,
-    );
     final trashEntries = _repository.getTrashMoments();
 
     await showModalBottomSheet<void>(
@@ -3540,7 +3697,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       useSafeArea: true,
       sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (_) => RecentlyDeletedDialog(
-        p: p,
+        p: _p,
         trashEntries: trashEntries,
         blur:
             _enableTranslucency &&
@@ -3576,7 +3733,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       barrierDismissible: true,
       barrierLabel: 'Urge Surfing',
       transitionDuration: const Duration(milliseconds: 150),
-      pageBuilder: (_, _, _) => UrgeSurfingDialog(p: p),
+      pageBuilder: (_, _, _) => UrgeSurfingDialog(p: _p),
     );
   }
 
@@ -3600,7 +3757,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       useSafeArea: true,
       sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (_) => SettingsDialog(
-        p: p,
+        p: _p,
         initialCategory: initialCategory,
         activeCategory: _activeCategory,
         isSessionRunning: _mode == 'two-way' && _sessionStart != null,
@@ -3852,7 +4009,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
           barrierLabel: latestOnly ? 'Close what is new' : 'Close changelog',
           transitionDuration: const Duration(milliseconds: 120),
           pageBuilder: (_, _, _) => ChangelogDialog(
-            p: p,
+            p: _p,
             latestOnly: latestOnly,
             largeText: _largeText,
             blur:
@@ -3914,7 +4071,11 @@ class _NoteKarHomeState extends State<NoteKarHome>
         _adaptiveModeColor =
             _prefs?.getBool('m-adaptive-color') ??
             _prefs?.getBool('adaptive_mode_color') ??
-            false;
+            true;
+        _adaptiveColorStyle =
+            _prefs?.getString('m-adaptive-color-style') ?? 'full_session';
+        _habitChipTapMode =
+            _prefs?.getString('m-habit-chip-tap-mode') ?? 'arm_home';
         _enableNoteOnClick = _prefs?.getBool('enable_note_on_click') ?? false;
         _enableSobrietyMode = _prefs?.getBool('enable_sobriety_mode') ?? false;
         _sobrietyResetType =
@@ -3984,7 +4145,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       barrierLabel: 'Close what is new',
       transitionDuration: const Duration(milliseconds: 120),
       pageBuilder: (_, _, _) => ChangelogDialog(
-        p: p,
+        p: _p,
         latestOnly: true,
         largeText: _largeText,
         blur:
@@ -4003,7 +4164,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       barrierLabel: 'Close changelog',
       transitionDuration: const Duration(milliseconds: 120),
       pageBuilder: (_, _, _) => ChangelogDialog(
-        p: p,
+        p: _p,
         largeText: _largeText,
         blur:
             _enableTranslucency &&
@@ -4291,7 +4452,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       pageBuilder: (ctx, _, _) => Scaffold(
         backgroundColor: Colors.black,
         body: TimeReflectionSheet(
-          p: p,
+          p: _p,
           intervalMinutes: intervalMins,
           customMessage: message,
           playSound: sound,
@@ -4305,7 +4466,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
 
   Future<void> _openExternalLink(String url) async {
     if (!mounted) return;
-    await openExternalLinkSafely(context, p: p, url: url);
+    await openExternalLinkSafely(context, p: _p, url: url);
   }
 
   Future<void> _setRemoteNotices(bool value) async {
@@ -4579,8 +4740,8 @@ class _NoteKarHomeState extends State<NoteKarHome>
       transitionDuration: const Duration(milliseconds: 250),
       pageBuilder: (context, anim1, anim2) {
         return Scaffold(
-          backgroundColor: p.bg,
-          body: SafeArea(child: PinSetupWidget(p: p)),
+          backgroundColor: _p.bg,
+          body: SafeArea(child: PinSetupWidget(p: _p)),
         );
       },
     );
@@ -4822,7 +4983,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
           barrierDismissible: false,
           barrierLabel: 'Applying app icon',
           transitionDuration: const Duration(milliseconds: 150),
-          pageBuilder: (_, _, _) => AppIconApplyingDialog(p: p),
+          pageBuilder: (_, _, _) => AppIconApplyingDialog(p: _p),
           transitionBuilder: (_, animation, _, child) {
             return FadeTransition(
               opacity: CurvedAnimation(
@@ -4994,7 +5155,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       onTapMilestone: (milestone, streakDays) {
         showMilestoneUnlockDialog(
           context: context,
-          p: palette,
+          p: _p,
           milestone: milestone,
           themeId: _sobrietyMilestoneTheme,
           streakDays: streakDays,
@@ -5007,9 +5168,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
   }
 
   void _applySystemUiStyle() {
-    final isDarkIcons = !p.isDark;
-    // System status bar icon brightness strictly tracks the actual theme canvas,
-    // never being misled by an active session accent color.
+    final isDarkIcons = p.bg.computeLuminance() > 0.45;
 
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
@@ -5039,7 +5198,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       barrierLabel: 'Close duration',
       transitionDuration: const Duration(milliseconds: 120),
       pageBuilder: (_, _, _) => AppSheet(
-        p: p,
+        p: _p,
         title: 'Time Between Moments'.localized(context),
         largeText: _largeText,
         blur:
@@ -5051,7 +5210,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
           children: [
             Text(
               '${timeOnly(start)} - ${timeOnly(end)}',
-              style: TextStyle(color: p.text2),
+              style: TextStyle(color: _p.text2),
             ),
             const SizedBox(height: 10),
             Text(
@@ -5193,7 +5352,11 @@ class _NoteKarHomeState extends State<NoteKarHome>
                         Positioned(
                           bottom: -72,
                           // Positioned elegantly below the clock face with arrow pointing up
-                          child: CoachmarkTooltip(p: palette),
+                          child: CoachmarkTooltip(
+                            p: palette,
+                            isFullColorCanvas: _isFullColorCanvasActive,
+                            basePalette: _p,
+                          ),
                         ),
                     ],
                   ),
@@ -5207,12 +5370,12 @@ class _NoteKarHomeState extends State<NoteKarHome>
               child: Stack(
                 children: [
                   Ripple(
-                    key: ValueKey(_rippleToken),
+                    key: ValueKey('ripple_$_rippleToken'),
                     origin: _lastTapPosition!,
                     color: momentColor(palette, _lastSavedType),
                   ),
                   SavedPulse(
-                    key: ValueKey(_savedPulseToken),
+                    key: ValueKey('pulse_$_savedPulseToken'),
                     origin: _lastTapPosition!,
                     p: palette,
                     type: _lastSavedType,
@@ -5308,6 +5471,11 @@ class _NoteKarHomeState extends State<NoteKarHome>
                   onAddGoal: () => _openHistory(initialView: 'create_goal'),
                   onOpenFilter: _openHomeTimelineFilter,
                   isFilterActive: _homeTimelineFilter.isActive,
+                  armedHabit: _armedHabitPresetId != null
+                      ? CheckpointService.instance.getPresetById(
+                          _armedHabitPresetId!,
+                        )
+                      : null,
                 ),
                 if (!_headerExpanded && _showCheckpointsOnHome) ...[
                   const SizedBox(height: 4),
@@ -5315,6 +5483,8 @@ class _NoteKarHomeState extends State<NoteKarHome>
                     p: palette,
                     moments: _entries,
                     onLogCheckpoint: _handleLogCheckpoint,
+                    armedPresetId: _armedHabitPresetId,
+                    onOpenSessionSheet: _openCheckpointSessionSheet,
                     onOpenDashboard: () => _openCheckpointsDashboard(),
                     onOpenSettings: () =>
                         _openSettings(initialCategory: 'Capture'),
@@ -5344,10 +5514,14 @@ class _NoteKarHomeState extends State<NoteKarHome>
                               vertical: 7,
                             ),
                             decoration: BoxDecoration(
-                              color: palette.red.withValues(alpha: 0.15),
+                              color: _isFullColorCanvasActive
+                                  ? _p.surface2.withValues(alpha: 0.92)
+                                  : palette.red.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: palette.red.withValues(alpha: 0.45),
+                                color: _isFullColorCanvasActive
+                                    ? _p.border
+                                    : palette.red.withValues(alpha: 0.45),
                                 width: 0.8,
                               ),
                             ),
@@ -5357,13 +5531,17 @@ class _NoteKarHomeState extends State<NoteKarHome>
                                 Icon(
                                   CupertinoIcons.stop_fill,
                                   size: 11,
-                                  color: palette.red,
+                                  color: _isFullColorCanvasActive
+                                      ? _p.red
+                                      : palette.red,
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
                                   'Stop'.localized(context),
                                   style: TextStyle(
-                                    color: palette.red,
+                                    color: _isFullColorCanvasActive
+                                        ? _p.red
+                                        : palette.red,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: -0.2,
@@ -5403,7 +5581,9 @@ class _NoteKarHomeState extends State<NoteKarHome>
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: palette.text3,
+                    color: _canvasInk.withValues(
+                      alpha: _isFullColorCanvasActive ? 0.82 : 1.0,
+                    ),
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.1,
@@ -5446,7 +5626,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
                     }
                   }
                   return UndoToast(
-                    p: palette,
+                    p: _p,
                     onUndo: _undoLast,
                     token: _lastId ?? 0,
                     message: message,
@@ -5522,7 +5702,9 @@ class _NoteKarHomeState extends State<NoteKarHome>
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: palette.text3.withValues(alpha: 0.22),
+                    color: _isFullColorCanvasActive
+                        ? _canvasInk.withValues(alpha: 0.30)
+                        : palette.text3.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -5560,7 +5742,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
             ),
           if (_factoryResetVisible)
             FactoryResetOverlay(
-              p: palette,
+              p: _p,
               progress: _factoryResetProgress,
               complete: _factoryResetComplete,
               status: _factoryResetText,
@@ -5588,7 +5770,7 @@ class _NoteKarHomeState extends State<NoteKarHome>
       body = MediaQuery(data: largerTextQuery(context), child: body);
     }
 
-    final isDarkIcons = !palette.isDark;
+    final isDarkIcons = palette.bg.computeLuminance() > 0.45;
     final overlayStyle = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarBrightness: isDarkIcons ? Brightness.light : Brightness.dark,

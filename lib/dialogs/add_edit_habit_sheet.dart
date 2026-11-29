@@ -52,6 +52,7 @@ class _AddEditHabitSheetState extends State<AddEditHabitSheet> {
   late String _selectedCategory;
   int? _targetMinuteOfDay;
   bool _isAnytime = false;
+  int? _selectedColorValue;
 
   static const List<String> _popularEmojis = [
     '🌅',
@@ -88,6 +89,7 @@ class _AddEditHabitSheetState extends State<AddEditHabitSheet> {
     _selectedCategory = p?.category ?? 'Routine';
     _targetMinuteOfDay = p?.targetMinuteOfDay ?? 540; // 09:00 AM default
     _isAnytime = p?.targetMinuteOfDay == null;
+    _selectedColorValue = p?.colorValue;
     _titleController = TextEditingController(text: p?.label ?? '');
     _emojiController = TextEditingController(text: _selectedEmoji);
     _loadCategories();
@@ -306,6 +308,8 @@ class _AddEditHabitSheetState extends State<AddEditHabitSheet> {
       emoji: _selectedEmoji.trim().isNotEmpty ? _selectedEmoji.trim() : '🎯',
       category: _selectedCategory,
       targetMinuteOfDay: _isAnytime ? null : _targetMinuteOfDay,
+      colorValue: _selectedColorValue,
+      activeDays: widget.preset?.activeDays,
     );
 
     await CheckpointService.instance.addPreset(updated);
@@ -657,6 +661,122 @@ class _AddEditHabitSheetState extends State<AddEditHabitSheet> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+
+              // Habit Color Selector
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Habit Color'.localized(context),
+                    style: TextStyle(
+                      color: p.text2,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (_selectedColorValue != null)
+                    PressableScale(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _selectedColorValue = null);
+                      },
+                      child: Text(
+                        'Reset to Default'.localized(context),
+                        style: TextStyle(
+                          color: p.accent,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    PressableScale(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _selectedColorValue = null);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        margin: const EdgeInsets.only(right: 8),
+                        decoration: BoxDecoration(
+                          color: _selectedColorValue == null
+                              ? p.accent.withValues(alpha: 0.16)
+                              : p.surface2,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: _selectedColorValue == null
+                                ? p.accent
+                                : p.border.withValues(alpha: 0.5),
+                            width: _selectedColorValue == null ? 1.2 : 0.8,
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Category Match'.localized(context),
+                          style: TextStyle(
+                            color: _selectedColorValue == null
+                                ? p.accent
+                                : p.text3,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                    for (final col in CategoryService.appleHigColors) ...[
+                      PressableScale(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedColorValue = col.toARGB32());
+                        },
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            color: col,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: _selectedColorValue == col.toARGB32()
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              width: 2,
+                            ),
+                            boxShadow: _selectedColorValue == col.toARGB32()
+                                ? [
+                                    BoxShadow(
+                                      color: col.withValues(alpha: 0.5),
+                                      blurRadius: 6,
+                                      spreadRadius: 1,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: _selectedColorValue == col.toARGB32()
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 14,
+                                  color: Colors.white,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
 

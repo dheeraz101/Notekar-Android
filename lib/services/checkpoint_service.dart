@@ -103,6 +103,13 @@ class CheckpointService extends ChangeNotifier {
 
   List<CheckpointPreset> get presets => List.unmodifiable(_presets);
 
+  CheckpointPreset? getPresetById(String id) {
+    for (final p in _presets) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
   bool get hideFromTimeline => _hideFromTimeline;
 
   Future<void> init([SharedPreferences? prefs]) async {

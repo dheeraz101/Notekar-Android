@@ -279,7 +279,9 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
                                 decoration: BoxDecoration(
                                   color: isGoalActive
                                       ? p.accent.withValues(alpha: 0.16)
-                                      : p.surface3,
+                                      : ((!isLight && !p.isDark)
+                                            ? const Color(0xFF3A3A3C)
+                                            : p.surface3),
                                   shape: BoxShape.circle,
                                 ),
                                 child: isGoalActive
@@ -331,7 +333,9 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
                               height: widget.largeControls ? 36 : 32,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: p.surface3,
+                                color: (!isLight && !p.isDark)
+                                    ? const Color(0xFF3A3A3C)
+                                    : p.surface3,
                                 shape: BoxShape.circle,
                               ),
                               child: AnimatedHomeIcon(
@@ -654,7 +658,9 @@ class CircleToolButton extends StatelessWidget {
                     height: innerSize,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: p.surface3,
+                      color: (!isLight && !p.isDark)
+                          ? const Color(0xFF3A3A3C)
+                          : p.surface3,
                       shape: BoxShape.circle,
                     ),
                     child: AnimatedHomeIcon(
@@ -675,7 +681,9 @@ class CircleToolButton extends StatelessWidget {
                       height: innerSize,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: p.surface3,
+                        color: (!isLight && !p.isDark)
+                            ? const Color(0xFF3A3A3C)
+                            : p.surface3,
                         shape: BoxShape.circle,
                       ),
                       child: AnimatedHomeIcon(
@@ -753,7 +761,9 @@ class ModeToolButton extends StatelessWidget {
               height: innerSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: p.surface3,
+                color: (!isLight && !p.isDark)
+                    ? const Color(0xFF3A3A3C)
+                    : p.surface3,
                 shape: BoxShape.circle,
               ),
               child: AnimatedSwitcher(

@@ -27,6 +27,8 @@ class CheckpointsQuickBar extends StatefulWidget {
     this.onStopSession,
     this.isSessionActive = false,
     this.initialCollapsed = false,
+    this.armedPresetId,
+    this.onOpenSessionSheet,
   });
 
   final Palette p;
@@ -38,6 +40,8 @@ class CheckpointsQuickBar extends StatefulWidget {
   final VoidCallback? onStopSession;
   final bool isSessionActive;
   final bool initialCollapsed;
+  final String? armedPresetId;
+  final void Function(CheckpointPreset preset)? onOpenSessionSheet;
 
   @override
   State<CheckpointsQuickBar> createState() => _CheckpointsQuickBarState();
@@ -275,18 +279,23 @@ class _CheckpointsQuickBarState extends State<CheckpointsQuickBar> {
                       preset.id,
                       widget.moments,
                     );
-                    final habitColor = getCategoryMeta(
-                      preset.category,
-                      p,
-                    ).color;
-                    final chipBg = isDone
+                    final isArmed = widget.armedPresetId == preset.id;
+                    final habitColor = preset.colorValue != null
+                        ? Color(preset.colorValue!)
+                        : getCategoryMeta(preset.category, p).color;
+                    final chipBg = isArmed
                         ? Color.alphaBlend(
-                            habitColor.withValues(alpha: 0.16),
+                            habitColor.withValues(alpha: 0.28),
                             p.surface2,
                           )
-                        : p.surface2;
+                        : (isDone
+                              ? Color.alphaBlend(
+                                  habitColor.withValues(alpha: 0.16),
+                                  p.surface2,
+                                )
+                              : p.surface2);
                     final Color textColor;
-                    if (isDone) {
+                    if (isArmed || isDone) {
                       final chipLum = chipBg.computeLuminance();
                       final habitLum = habitColor.computeLuminance();
                       final bgLum = p.bg.computeLuminance();
@@ -341,7 +350,11 @@ class _CheckpointsQuickBarState extends State<CheckpointsQuickBar> {
                           if (!mounted || !context.mounted) return;
 
                           if (action == 'log') {
-                            widget.onLogCheckpoint(preset);
+                            if (widget.onOpenSessionSheet != null) {
+                              widget.onOpenSessionSheet!(preset);
+                            } else {
+                              widget.onLogCheckpoint(preset);
+                            }
                           } else if (action == 'edit') {
                             if (!context.mounted) return;
                             await Future<void>.delayed(
@@ -403,10 +416,12 @@ class _CheckpointsQuickBarState extends State<CheckpointsQuickBar> {
                                 color: chipBg,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: isDone
-                                      ? habitColor.withValues(alpha: 0.50)
-                                      : p.border.withValues(alpha: 0.5),
-                                  width: isDone ? 0.8 : 0.5,
+                                  color: isArmed
+                                      ? habitColor
+                                      : (isDone
+                                            ? habitColor.withValues(alpha: 0.50)
+                                            : p.border.withValues(alpha: 0.5)),
+                                  width: isArmed ? 1.5 : (isDone ? 0.8 : 0.5),
                                 ),
                               ),
                               child: Row(

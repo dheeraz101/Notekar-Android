@@ -51,7 +51,8 @@ class _ModesCategoriesSettingsPageState
   final CategoryService _categoryService = CategoryService();
   List<String> _categories = ['Work', 'Deep Focus'];
   bool _loading = true;
-  bool _adaptiveColor = false;
+  bool _adaptiveColor = true;
+  String _adaptiveColorStyle = 'full_session';
   bool _resetModeOnClose = false;
 
   @override
@@ -68,7 +69,9 @@ class _ModesCategoriesSettingsPageState
         _adaptiveColor =
             prefs.getBool('m-adaptive-color') ??
             prefs.getBool('adaptive_mode_color') ??
-            false;
+            true;
+        _adaptiveColorStyle =
+            prefs.getString('m-adaptive-color-style') ?? 'full_session';
         _resetModeOnClose = prefs.getBool('m-reset-mode-on-close') ?? false;
       });
     }
@@ -412,7 +415,7 @@ class _ModesCategoriesSettingsPageState
           p: widget.p,
           title: 'MODE BEHAVIOR'.localized(context),
           footer:
-              'Adaptive color changes the app accent dynamically based on the currently active mode. Reverting to All mode ensures a neutral workspace upon reopening.'
+              'Full-Color Session Canvas paints the entire home screen in your mode or habit color during active sessions. Opting into Accent Only preserves dark surfaces with an accent tint.'
                   .localized(context),
           insetDividers: true,
           children: [
@@ -430,6 +433,24 @@ class _ModesCategoriesSettingsPageState
                 widget.onAdaptiveColorChanged?.call(val);
               },
             ),
+            if (_adaptiveColor)
+              SettingsSwitchRow(
+                p: widget.p,
+                title: 'Full-Color Session Canvas'.localized(context),
+                subtitle: _adaptiveColorStyle == 'full_session'
+                    ? 'Immersive full-screen session canvas (default)'
+                          .localized(context)
+                    : 'Accent tint only on surfaces'.localized(context),
+                value: _adaptiveColorStyle == 'full_session',
+                onChanged: (val) async {
+                  HapticFeedback.selectionClick();
+                  final newStyle = val ? 'full_session' : 'accent_only';
+                  setState(() => _adaptiveColorStyle = newStyle);
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setString('m-adaptive-color-style', newStyle);
+                  widget.onAdaptiveColorChanged?.call(true);
+                },
+              ),
             SettingsSwitchRow(
               p: widget.p,
               title: 'Default Mode on App Close'.localized(context),

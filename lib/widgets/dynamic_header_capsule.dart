@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:notekar/models/checkpoint.dart';
 import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
@@ -49,6 +50,7 @@ class DynamicHeaderCapsule extends StatefulWidget {
     this.onAddGoal,
     this.onOpenFilter,
     this.isFilterActive = false,
+    this.armedHabit,
   });
 
   final Palette p;
@@ -61,6 +63,7 @@ class DynamicHeaderCapsule extends StatefulWidget {
   final void Function(String category)? onLongPressCategory;
   final VoidCallback? onOpenFilter;
   final bool isFilterActive;
+  final CheckpointPreset? armedHabit;
   final bool blur;
   final bool isExpanded;
   final ValueChanged<bool>? onExpansionChanged;
@@ -240,29 +243,52 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             // Mode Dot
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: meta.color,
-                shape: BoxShape.circle,
-              ),
+            Builder(
+              builder: (context) {
+                final armed = widget.armedHabit;
+                final dotColor = armed != null
+                    ? (armed.colorValue != null
+                          ? Color(armed.colorValue!)
+                          : getCategoryMeta(armed.category, p).color)
+                    : meta.color;
+                return Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                );
+              },
             ),
             const SizedBox(width: 7),
-            // Duration & Category (or Active Goal if selected)
+            // Duration & Category (or Active Goal if selected or Armed Habit)
             Flexible(
-              child: Text(
-                widget.activeGoal != null
-                    ? '$durLabel ${widget.activeGoal!.hasMilestones ? '🚀' : '🎯'} ${widget.activeGoal!.title}'
-                    : '$durLabel ${meta.name}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.2,
-                ),
+              child: Builder(
+                builder: (context) {
+                  final armed = widget.armedHabit;
+                  final String headerLabel;
+                  if (armed != null) {
+                    headerLabel =
+                        'Ready: ${armed.emoji} ${armed.label} • Tap clock to start';
+                  } else if (widget.activeGoal != null) {
+                    headerLabel =
+                        '$durLabel ${widget.activeGoal!.hasMilestones ? '🚀' : '🎯'} ${widget.activeGoal!.title}';
+                  } else {
+                    headerLabel = '$durLabel ${meta.name}';
+                  }
+                  return Text(
+                    headerLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.text,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                    ),
+                  );
+                },
               ),
             ),
             Padding(

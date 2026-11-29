@@ -319,6 +319,13 @@ void main() {
     testWidgets(
       'editing existing habit and deleting via confirmation sheet works',
       (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
         const targetPreset = CheckpointPreset(
           id: 'habit_to_delete',
           label: 'Habit To Delete',
@@ -382,6 +389,13 @@ void main() {
     testWidgets('editing existing habit updates name and saves', (
       tester,
     ) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       const initialPreset = CheckpointPreset(
         id: 'habit_to_rename',
         label: 'Old Routine',

@@ -3,9 +3,16 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 
 class CoachmarkTooltip extends StatefulWidget {
-  const CoachmarkTooltip({super.key, required this.p});
+  const CoachmarkTooltip({
+    super.key,
+    required this.p,
+    this.isFullColorCanvas = false,
+    this.basePalette,
+  });
 
   final Palette p;
+  final bool isFullColorCanvas;
+  final Palette? basePalette;
 
   @override
   State<CoachmarkTooltip> createState() => _CoachmarkTooltipState();
@@ -37,6 +44,27 @@ class _CoachmarkTooltipState extends State<CoachmarkTooltip>
   @override
   Widget build(BuildContext context) {
     final p = widget.p;
+    final base = widget.basePalette ?? p;
+    final isFullColor = widget.isFullColorCanvas;
+
+    final containerColor = isFullColor ? base.surface2 : p.accent;
+    final arrowColor = isFullColor ? base.surface2 : p.accent;
+    final textColor = isFullColor ? base.text : Colors.white;
+    final iconColor = isFullColor ? base.text : Colors.white;
+    final iconBgColor = isFullColor ? base.surface3 : Colors.white24;
+    final border = isFullColor
+        ? Border.all(color: base.border, width: 0.8)
+        : null;
+    final boxShadow = [
+      BoxShadow(
+        color: (isFullColor ? Colors.black : p.accent).withValues(
+          alpha: isFullColor ? 0.25 : 0.35,
+        ),
+        blurRadius: 14,
+        offset: const Offset(0, 4),
+      ),
+    ];
+
     return AnimatedBuilder(
       animation: _bounceAnimation,
       builder: (context, child) {
@@ -50,33 +78,28 @@ class _CoachmarkTooltipState extends State<CoachmarkTooltip>
         children: [
           CustomPaint(
             size: const Size(14, 8),
-            painter: TooltipArrowPainter(color: p.accent),
+            painter: TooltipArrowPainter(color: arrowColor),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: p.accent,
+              color: containerColor,
               borderRadius: BorderRadius.circular(999),
-              boxShadow: [
-                BoxShadow(
-                  color: p.accent.withValues(alpha: 0.35),
-                  blurRadius: 14,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              border: border,
+              boxShadow: boxShadow,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Colors.white24,
+                  decoration: BoxDecoration(
+                    color: iconBgColor,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.touch_app_rounded,
-                    color: Colors.white,
+                    color: iconColor,
                     size: 15,
                   ),
                 ),
@@ -85,8 +108,8 @@ class _CoachmarkTooltipState extends State<CoachmarkTooltip>
                   'Tap anywhere to begin. Hold to add a note.'.localized(
                     context,
                   ),
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: textColor,
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.2,

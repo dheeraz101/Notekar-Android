@@ -41,7 +41,9 @@ class Glass extends StatelessWidget {
     final isAmoled = p.name == 'amoled';
 
     // Base surface tint tuned for physical translucency
-    final baseSurface = isLight ? const Color(0xFFFFFFFF) : p.surface;
+    final baseSurface = isLight
+        ? const Color(0xFFFFFFFF)
+        : (p.isDark ? p.surface : const Color(0xFF1C1C1E));
 
     final effectiveAlpha = effectiveBlur ? (isLight ? 0.72 : 0.68) : 1.0;
     final surfaceColor = baseSurface.withValues(

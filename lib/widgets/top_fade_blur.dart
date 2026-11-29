@@ -31,7 +31,7 @@ class TopFadeBlur extends StatelessWidget {
 
     final statusBarHeight = MediaQuery.paddingOf(context).top;
     final totalHeight = statusBarHeight + fadeHeight;
-    final isLight = !p.isDark;
+    final isLight = p.bg.computeLuminance() > 0.45;
     final scrimBase = isLight ? Colors.white : Colors.black;
 
     return IgnorePointer(

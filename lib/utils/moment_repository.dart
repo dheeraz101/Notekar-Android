@@ -31,6 +31,7 @@ class MomentRepository {
   Isar? _trashIsar;
   late SharedPreferences _prefs;
   final _logger = AppLogger();
+  static bool disableIsarForTesting = false;
   bool _isInitialized = false;
 
   bool get isInitialized => _isInitialized;
@@ -58,6 +59,14 @@ class MomentRepository {
   }) async {
     if (_isInitialized) return;
     _prefs = preloadedPrefs ?? await SharedPreferences.getInstance();
+
+    if (disableIsarForTesting) {
+      _cachedMoments = [];
+      _cachedTrashMoments = [];
+      _momentIdIndex = {};
+      _isInitialized = true;
+      return;
+    }
 
     if (!Platform.isAndroid && !Platform.isIOS) {
       try {
@@ -415,6 +424,7 @@ class MomentRepository {
     _cachedTrashMoments = null;
     _momentIdIndex = null;
     _currentDataDirPath = null;
+    disableIsarForTesting = false;
   }
 
   Future<void> quarantineAndRecoverDatabase({

@@ -10,6 +10,7 @@ class CheckpointPreset {
     this.category = 'Routine',
     this.iconCodePoint,
     this.activeDays,
+    this.colorValue,
   });
 
   final String id;
@@ -20,6 +21,7 @@ class CheckpointPreset {
   final int? iconCodePoint;
   final List<int>?
   activeDays; // 1 = Monday ... 7 = Sunday; null or empty means all days
+  final int? colorValue;
 
   bool isActiveOn(int weekday) {
     if (activeDays == null || activeDays!.isEmpty) return true;
@@ -34,6 +36,7 @@ class CheckpointPreset {
     'category': category,
     'iconCodePoint': iconCodePoint,
     'activeDays': activeDays,
+    'colorValue': colorValue,
   };
 
   factory CheckpointPreset.fromJson(Map<String, dynamic> json) {
@@ -48,6 +51,7 @@ class CheckpointPreset {
           ?.map((e) => (e as num).toInt())
           .where((d) => d >= 1 && d <= 7)
           .toList(),
+      colorValue: json['colorValue'] as int?,
     );
   }
 
@@ -59,6 +63,7 @@ class CheckpointPreset {
     String? category,
     int? iconCodePoint,
     List<int>? activeDays,
+    int? colorValue,
   }) {
     return CheckpointPreset(
       id: id ?? this.id,
@@ -68,6 +73,7 @@ class CheckpointPreset {
       category: category ?? this.category,
       iconCodePoint: iconCodePoint ?? this.iconCodePoint,
       activeDays: activeDays ?? this.activeDays,
+      colorValue: colorValue ?? this.colorValue,
     );
   }
 
