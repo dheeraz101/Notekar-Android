@@ -142,7 +142,7 @@ class NkRadii {
   ShapeBorder squircleCardBorder({
     BorderSide side = BorderSide.none,
     double? radius,
-  }) => RoundedRectangleBorder(
+  }) => ContinuousSquircleBorder(
     borderRadius: BorderRadius.circular(radius ?? 24.0),
     side: side,
   );
@@ -151,7 +151,7 @@ class NkRadii {
   ShapeBorder squircleSheetBorder({
     BorderSide side = BorderSide.none,
     double? radius,
-  }) => RoundedRectangleBorder(
+  }) => ContinuousSquircleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(radius ?? 28.0)),
     side: side,
   );
