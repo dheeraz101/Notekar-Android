@@ -22,6 +22,9 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.MediaStore
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
@@ -51,6 +54,7 @@ class MainActivity : FlutterActivity() {
     private var activeRecordingStartTime: Long = 0L
     private var activeMediaPlayer: MediaPlayer? = null
     private var activePlayingPath: String? = null
+    private var hapticsChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         try {
@@ -1053,6 +1057,112 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        val haptics = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.notekar.notekar/haptics"
+        )
+        hapticsChannel = haptics
+        haptics.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "light", "selection", "success", "sessionStart", "sessionEnd", "warning" -> {
+                    performNativeHaptic(call.method)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun getVibrator(): Vibrator? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val manager = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+            manager?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+    }
+
+    private fun performNativeHaptic(type: String) {
+        try {
+            val vibrator = getVibrator() ?: return
+            if (!vibrator.hasVibrator()) return
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val composition = buildHapticComposition(vibrator, type)
+                if (composition != null) {
+                    vibrator.vibrate(composition)
+                    return
+                }
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val effectId = when (type) {
+                    "light", "selection" -> VibrationEffect.EFFECT_TICK
+                    "success", "sessionEnd" -> VibrationEffect.EFFECT_CLICK
+                    "sessionStart" -> VibrationEffect.EFFECT_HEAVY_CLICK
+                    "warning" -> VibrationEffect.EFFECT_DOUBLE_CLICK
+                    else -> VibrationEffect.EFFECT_TICK
+                }
+                vibrator.vibrate(VibrationEffect.createPredefined(effectId))
+                return
+            }
+
+            val durationMs = when (type) {
+                "selection" -> 10L
+                "light" -> 12L
+                "sessionEnd" -> 20L
+                "success" -> 24L
+                "sessionStart" -> 30L
+                "warning" -> 45L
+                else -> 12L
+            }
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(durationMs)
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Failed to perform native haptic: $type", e)
+        }
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
+    private fun buildHapticComposition(vibrator: Vibrator, type: String): VibrationEffect? {
+        val requiredPrimitives = when (type) {
+            "light", "selection" -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_TICK)
+            "success", "sessionEnd" -> intArrayOf(
+                VibrationEffect.Composition.PRIMITIVE_CLICK,
+                VibrationEffect.Composition.PRIMITIVE_TICK
+            )
+            "sessionStart", "warning" -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_CLICK)
+            else -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_TICK)
+        }
+        if (!vibrator.areAllPrimitivesSupported(*requiredPrimitives)) {
+            return null
+        }
+
+        val composition = VibrationEffect.startComposition()
+        when (type) {
+            "light" -> composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.5f)
+            "selection" -> composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.7f)
+            "success" -> {
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.8f)
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f, 45)
+            }
+            "sessionStart" -> {
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.9f)
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.6f, 55)
+            }
+            "sessionEnd" -> {
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.7f)
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.5f, 50)
+            }
+            "warning" -> {
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f)
+                composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1.0f, 70)
+            }
+            else -> composition.addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.5f)
+        }
+        return composition.compose()
     }
 
     @Synchronized
@@ -1109,6 +1219,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         activeChannel?.setMethodCallHandler(null)
         activeChannel = null
+        hapticsChannel?.setMethodCallHandler(null)
+        hapticsChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
