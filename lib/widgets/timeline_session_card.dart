@@ -10,6 +10,8 @@ import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/widgets/expandable_timeline_note.dart';
+import 'package:notekar/widgets/nk_anchored_context_menu.dart';
+import 'package:notekar/widgets/nk_peek_sheet.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:notekar/widgets/swipeable_card_bed.dart';
 import 'package:notekar/widgets/timeline_media_attachment_card.dart';
@@ -101,6 +103,90 @@ class TimelineSessionCard extends StatelessWidget {
     }
   }
 
+  void _showDefaultPeekSheet(
+    BuildContext context,
+    String category,
+    String durationStr,
+  ) {
+    showNkPeekSheet<void>(
+      context: context,
+      backgroundColor: p.surface2,
+      builder: (sheetContext, scrollController) {
+        return ListView(
+          controller: scrollController,
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    category,
+                    style: TextStyle(
+                      color: p.text,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ),
+                Text(
+                  durationStr,
+                  style: TextStyle(
+                    color: p.text2,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+            if (session.note.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                session.note,
+                style: TextStyle(color: p.text, fontSize: 15, height: 1.45),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  void _showDefaultContextMenu(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black26,
+      builder: (dialogContext) {
+        return Center(
+          child: NkAnchoredContextMenu(
+            palette: p,
+            items: [
+              NkMenuItem(
+                label: 'Edit',
+                icon: CupertinoIcons.pencil,
+                onTap: () {
+                  Navigator.of(dialogContext).pop();
+                  onEditNote();
+                },
+              ),
+              NkMenuItem(
+                label: 'Delete',
+                icon: CupertinoIcons.trash,
+                isDestructive: true,
+                onTap: () {
+                  Navigator.of(dialogContext).pop();
+                  onDeleteSession();
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isOngoing = this.isOngoing ?? session.isOngoing;
@@ -130,8 +216,11 @@ class TimelineSessionCard extends StatelessWidget {
         onDelete: onDeleteSession,
         onEdit: onEditNote,
         child: PressableScale(
-          onTap: onTapCard ?? onEditNote,
-          onLongPress: onLongPressCard,
+          onTap:
+              onTapCard ??
+              () => _showDefaultPeekSheet(context, cat, durationStr),
+          onLongPress:
+              onLongPressCard ?? () => _showDefaultContextMenu(context),
           child: Container(
             padding: compact
                 ? const EdgeInsets.symmetric(horizontal: 11, vertical: 8)
