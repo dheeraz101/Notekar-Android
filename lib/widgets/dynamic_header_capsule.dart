@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:notekar/models/checkpoint.dart';
 import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -103,7 +103,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
   }
 
   void _toggleExpanded() {
-    HapticFeedback.selectionClick();
+    NkHaptics.selection();
     final next = !_expanded;
     setState(() => _expanded = next);
     widget.onExpansionChanged?.call(next);
@@ -791,7 +791,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
     final effectiveColor = customColor ?? p.accent;
     return PressableScale(
       onTap: () {
-        HapticFeedback.selectionClick();
+        NkHaptics.selection();
         onTap();
       },
       child: Container(

@@ -2,8 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
@@ -157,10 +157,10 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
                   onHorizontalDragEnd: (details) {
                     if (details.primaryVelocity != null) {
                       if (details.primaryVelocity! > 80) {
-                        HapticFeedback.selectionClick();
+                        NkHaptics.selection();
                         widget.onNextGoal?.call();
                       } else if (details.primaryVelocity! < -80) {
-                        HapticFeedback.selectionClick();
+                        NkHaptics.selection();
                         widget.onPrevGoal?.call();
                       }
                     }
@@ -239,10 +239,10 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
             onHorizontalDragEnd: (details) {
               if (details.primaryVelocity != null) {
                 if (details.primaryVelocity! > 80) {
-                  HapticFeedback.selectionClick();
+                  NkHaptics.selection();
                   widget.onNextGoal?.call();
                 } else if (details.primaryVelocity! < -80) {
-                  HapticFeedback.selectionClick();
+                  NkHaptics.selection();
                   widget.onPrevGoal?.call();
                 }
               }
