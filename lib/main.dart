@@ -365,7 +365,7 @@ class NoteKarAppState extends State<NoteKarApp> {
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),
@@ -404,6 +404,7 @@ class NoteKarAppState extends State<NoteKarApp> {
         locale: _locale == 'system' ? null : Locale(_locale),
         themeMode: _theme == 'light' ? ThemeMode.light : ThemeMode.dark,
         theme: _buildThemeData(_theme, _accent, _highContrast),
+        scrollBehavior: const NoteKarScrollBehavior(),
         builder: (context, child) {
           final media = MediaQuery.of(context);
           final clampedScaler = media.textScaler.clamp(
@@ -419,5 +420,20 @@ class NoteKarAppState extends State<NoteKarApp> {
         home: NoteKarHome(preloadedPrefs: widget.prefs),
       ),
     );
+  }
+}
+
+/// App-wide scroll behavior that applies iOS-style bouncing physics on Android.
+class NoteKarScrollBehavior extends MaterialScrollBehavior {
+  const NoteKarScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    if (getPlatform(context) == TargetPlatform.android) {
+      return const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      );
+    }
+    return super.getScrollPhysics(context);
   }
 }
