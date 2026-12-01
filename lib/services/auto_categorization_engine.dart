@@ -96,6 +96,10 @@ class AutoCategorizationEngine {
   final Map<String, int> _totalWordsPerCategory = {};
   // Total moments per category: category -> moment count
   final Map<String, int> _momentCounts = {};
+  // Time-of-day bucket (0..3, 6-hour windows) counts per category: category -> bucket -> count
+  final Map<String, Map<int, int>> _timeBucketCounts = {};
+  // Total moments per time-of-day bucket: bucket -> count
+  final Map<int, int> _totalTimeBucketMoments = {};
   // Set of all unique words seen across all categories (vocabulary)
   final Set<String> _vocabulary = {};
 
@@ -118,10 +122,14 @@ class AutoCategorizationEngine {
     _wordCounts.clear();
     _totalWordsPerCategory.clear();
     _momentCounts.clear();
+    _timeBucketCounts.clear();
+    _totalTimeBucketMoments.clear();
     _vocabulary.clear();
     _totalMoments = 0;
     _isTrained = false;
   }
+
+  static int _timeBucket(DateTime time) => time.hour ~/ 6;
 
   /// Trains the classifier over historical moments.
   /// Ignores moments without a category or notes that are empty.
@@ -137,6 +145,14 @@ class AutoCategorizationEngine {
       _totalMoments++;
       _momentCounts[cat] = (_momentCounts[cat] ?? 0) + 1;
 
+      final bucket = _timeBucket(
+        DateTime.fromMillisecondsSinceEpoch(moment.timestamp),
+      );
+      final catBuckets = _timeBucketCounts.putIfAbsent(cat, () => <int, int>{});
+      catBuckets[bucket] = (catBuckets[bucket] ?? 0) + 1;
+      _totalTimeBucketMoments[bucket] =
+          (_totalTimeBucketMoments[bucket] ?? 0) + 1;
+
       final catWords = _wordCounts.putIfAbsent(cat, () => <String, int>{});
       for (final word in tokens) {
         catWords[word] = (catWords[word] ?? 0) + 1;
@@ -149,7 +165,10 @@ class AutoCategorizationEngine {
   }
 
   /// Predicts the most likely category for [noteText] using Laplace-smoothed Naive Bayes.
-  CategoryPrediction predict(String noteText) {
+  ///
+  /// When [sessionTime] is provided, incorporates a smoothed time-of-day prior
+  /// based on the 6-hour bucket of [sessionTime].
+  CategoryPrediction predict(String noteText, {DateTime? sessionTime}) {
     if (!_isTrained || _totalMoments == 0 || _vocabulary.isEmpty) {
       return const CategoryPrediction(category: null, confidence: 0.0);
     }
@@ -164,10 +183,23 @@ class AutoCategorizationEngine {
 
     final vocabSize = _vocabulary.length;
     final Map<String, double> logLikelihoods = {};
+    final int? sessionBucket = sessionTime != null
+        ? _timeBucket(sessionTime)
+        : null;
+    final bool hasBucketData =
+        sessionBucket != null &&
+        (_totalTimeBucketMoments[sessionBucket] ?? 0) > 0;
 
     for (final cat in _wordCounts.keys) {
       final prior = (_momentCounts[cat] ?? 0) / _totalMoments;
       double logProb = math.log(prior);
+
+      if (hasBucketData) {
+        final catBucketCount = _timeBucketCounts[cat]?[sessionBucket] ?? 0;
+        final catTotal = _momentCounts[cat] ?? 0;
+        final timeProb = (catBucketCount + 1) / (catTotal + 4);
+        logProb += math.log(timeProb);
+      }
 
       final catWords = _wordCounts[cat]!;
       final totalCatWords = _totalWordsPerCategory[cat] ?? 0;
@@ -214,6 +246,27 @@ class AutoCategorizationEngine {
     );
   }
 
+  /// Adjusts the model downward when a user rejects a predicted [category] for [note].
+  void rejectPrediction(String category, String note) {
+    if (!_isTrained) return;
+    final catWords = _wordCounts[category];
+    if (catWords == null) return;
+
+    final tokens = tokenize(note);
+    if (tokens.isEmpty) return;
+
+    for (final token in tokens) {
+      final current = catWords[token] ?? 0;
+      if (current > 0) {
+        catWords[token] = current - 1;
+        _totalWordsPerCategory[category] = math.max(
+          0,
+          (_totalWordsPerCategory[category] ?? 0) - 1,
+        );
+      }
+    }
+  }
+
   /// Serializes model to SharedPreferences for fast instant warmup on boot.
   Future<void> saveToPrefs({SharedPreferences? prefs}) async {
     if (!_isTrained) return;
@@ -222,6 +275,15 @@ class AutoCategorizationEngine {
       'wordCounts': _wordCounts,
       'totalWords': _totalWordsPerCategory,
       'momentCounts': _momentCounts,
+      'timeBucketCounts': _timeBucketCounts.map(
+        (cat, buckets) => MapEntry(
+          cat,
+          buckets.map((b, count) => MapEntry(b.toString(), count)),
+        ),
+      ),
+      'totalTimeBucketMoments': _totalTimeBucketMoments.map(
+        (b, count) => MapEntry(b.toString(), count),
+      ),
       'vocabulary': _vocabulary.toList(),
       'totalMoments': _totalMoments,
     };
@@ -255,6 +317,22 @@ class AutoCategorizationEngine {
           data['momentCounts'] as Map<String, dynamic>? ?? {};
       for (final cat in rawMomentCounts.keys) {
         _momentCounts[cat] = (rawMomentCounts[cat] as num).toInt();
+      }
+
+      final rawTimeBuckets =
+          data['timeBucketCounts'] as Map<String, dynamic>? ?? {};
+      for (final cat in rawTimeBuckets.keys) {
+        final bucketsMap = rawTimeBuckets[cat] as Map<String, dynamic>? ?? {};
+        _timeBucketCounts[cat] = bucketsMap.map(
+          (k, v) => MapEntry(int.parse(k), (v as num).toInt()),
+        );
+      }
+
+      final rawTotalTimeBuckets =
+          data['totalTimeBucketMoments'] as Map<String, dynamic>? ?? {};
+      for (final b in rawTotalTimeBuckets.keys) {
+        _totalTimeBucketMoments[int.parse(b)] = (rawTotalTimeBuckets[b] as num)
+            .toInt();
       }
 
       final rawVocab = data['vocabulary'] as List<dynamic>? ?? [];
