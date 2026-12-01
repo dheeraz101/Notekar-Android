@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.media.RingtoneManager
@@ -1071,6 +1072,45 @@ class MainActivity : FlutterActivity() {
                 }
                 else -> result.notImplemented()
             }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.notekar.notekar/sound"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "sessionStart", "sessionEnd", "tapLight", "tapConfirm",
+                "habitCheck", "milestone", "destructive", "error" -> {
+                    playNativeSound(call.method)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun playNativeSound(type: String) {
+        try {
+            val audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            if (audioManager != null && audioManager.ringerMode == AudioManager.RINGER_MODE_SILENT) {
+                return
+            }
+            if (soundPool == null || (clickSoundId == 0 && shhhSoundId == 0)) {
+                initSoundPool()
+            }
+            val sp = soundPool ?: return
+            when (type) {
+                "destructive" -> if (shhhSoundId != 0) sp.play(shhhSoundId, 0.9f, 0.9f, 1, 0, 1.0f)
+                "sessionStart" -> if (clickSoundId != 0) sp.play(clickSoundId, 1.0f, 1.0f, 1, 0, 1.05f)
+                "sessionEnd" -> if (clickSoundId != 0) sp.play(clickSoundId, 0.9f, 0.9f, 1, 0, 0.95f)
+                "tapLight" -> if (clickSoundId != 0) sp.play(clickSoundId, 0.6f, 0.6f, 1, 0, 1.05f)
+                "tapConfirm" -> if (clickSoundId != 0) sp.play(clickSoundId, 0.85f, 0.85f, 1, 0, 1.0f)
+                "habitCheck" -> if (clickSoundId != 0) sp.play(clickSoundId, 1.0f, 1.0f, 1, 0, 1.1f)
+                "milestone" -> if (clickSoundId != 0) sp.play(clickSoundId, 1.0f, 1.0f, 1, 0, 1.15f)
+                "error" -> if (clickSoundId != 0) sp.play(clickSoundId, 0.9f, 0.9f, 1, 0, 0.8f)
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Failed to play native sound", e)
         }
     }
 
