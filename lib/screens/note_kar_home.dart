@@ -48,11 +48,14 @@ import 'package:notekar/screens/checkpoints_dashboard_screen.dart';
 import 'package:notekar/screens/device_health_intro_screen.dart';
 import 'package:notekar/screens/end_of_support_screen.dart';
 import 'package:notekar/screens/executive_intelligence_hub_screen.dart';
+import 'package:notekar/screens/home/forgotten_timer_sheet.dart';
 import 'package:notekar/screens/welcome_screen.dart';
 import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/services/device_health_manager.dart';
 import 'package:notekar/services/digital_wellbeing_service.dart';
 import 'package:notekar/services/goals_service.dart';
+import 'package:notekar/services/nk_haptics.dart';
+import 'package:notekar/services/nk_sound_service.dart';
 import 'package:notekar/services/project_service.dart';
 import 'package:notekar/services/user_profile_service.dart';
 import 'package:notekar/services/vault_encryption_service.dart';
@@ -149,6 +152,7 @@ class NoteKarHomeState extends State<NoteKarHome>
   String _inout = 'in';
   String _locale = 'system';
   int? _sessionStart;
+  int? _forgottenTimerPromptedSessionStart;
   Duration? _sessionTargetDuration;
   String? _activeHabitSessionPresetId;
   bool _hasTriggeredRoutineAlarm = false;
@@ -603,6 +607,37 @@ class NoteKarHomeState extends State<NoteKarHome>
         );
   }
 
+  void _maybeShowForgottenTimerSheet() {
+    if (!mounted) return;
+    final sessionStart = _sessionStart;
+    if (_mode != 'two-way' || _inout != 'out' || sessionStart == null) return;
+    if (_forgottenTimerPromptedSessionStart == sessionStart) return;
+
+    final startedAt = DateTime.fromMillisecondsSinceEpoch(sessionStart);
+    final elapsed = DateTime.now().difference(startedAt);
+    if (elapsed <= ForgottenTimerSheet.threshold) return;
+
+    _forgottenTimerPromptedSessionStart = sessionStart;
+    unawaited(
+      ForgottenTimerSheet.show(
+        context,
+        sessionLabel: _activeCategory.isNotEmpty
+            ? _activeCategory
+            : 'Session'.localized(context),
+        startedAt: startedAt,
+        elapsed: elapsed,
+        onEndNow: () => unawaited(_logEntry(forcedType: 'out')),
+        onSetCustomEndTime: (customEnd) => unawaited(
+          _logEntry(
+            forcedType: 'out',
+            timestamp: customEnd.millisecondsSinceEpoch,
+          ),
+        ),
+        onKeepRunning: () {},
+      ),
+    );
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -626,8 +661,11 @@ class NoteKarHomeState extends State<NoteKarHome>
               _isPaused = savedPaused;
               _pausedAt = savedPausedAt;
             });
+            _maybeShowForgottenTimerSheet();
           }
         }());
+      } else {
+        _maybeShowForgottenTimerSheet();
       }
 
       if (_startupComplete) {
@@ -1572,6 +1610,14 @@ class NoteKarHomeState extends State<NoteKarHome>
         unawaited(_prefs?.remove('m-paused-at'));
         _clearActiveHabitAndCategorySessionState();
       }
+    }
+
+    if (type == 'in') {
+      unawaited(NkHaptics.sessionStart());
+      unawaited(NkSoundService.play(NkSound.sessionStart));
+    } else if (type == 'out') {
+      unawaited(NkHaptics.sessionEnd());
+      unawaited(NkSoundService.play(NkSound.sessionEnd));
     }
 
     String? singleCount;
