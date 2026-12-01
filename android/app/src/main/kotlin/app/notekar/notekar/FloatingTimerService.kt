@@ -114,20 +114,14 @@ class FloatingTimerService : Service() {
                 nm?.createNotificationChannel(channel)
             }
 
-            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Notification.Builder(this, channelId)
-            } else {
-                @Suppress("DEPRECATION")
-                Notification.Builder(this)
-            }
-
-            val notification = builder
-                .setContentTitle("NoteKar Bubble Active")
-                .setContentText("Tap bubble or QS tile to manage")
-                .setSmallIcon(R.drawable.ic_stat_notekar)
-                .setOngoing(true)
-                .setPriority(Notification.PRIORITY_MIN)
-                .build()
+            val notification = NkLiveNotificationHelper.buildSessionNotification(
+                context = this,
+                channelId = channelId,
+                title = "NoteKar Bubble Active",
+                contentText = "Tap bubble or QS tile to manage",
+                progress = 0,
+                ongoing = true
+            )
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startForeground(
@@ -281,11 +275,12 @@ class FloatingTimerService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (isDraggingEdge) {
                         isDraggingEdge = false
-                        val targetX = if (p.x + circleSize / 2 < screenWidth / 2) {
-                            (12 * density).toInt()
-                        } else {
-                            (screenWidth - circleSize - (12 * density).toInt()).coerceAtLeast((12 * density).toInt())
-                        }
+                        val targetX = NkBubblePhysics.computeEdgeSnapX(
+                            currentX = p.x.toFloat(),
+                            screenWidth = screenWidth,
+                            bubbleWidth = circleSize,
+                            edgeMarginPx = (12 * density).toInt()
+                        ).toInt()
                         android.animation.ValueAnimator.ofInt(p.x, targetX).apply {
                             duration = 200
                             interpolator = DecelerateInterpolator()
@@ -924,11 +919,12 @@ class FloatingTimerService : Service() {
                         // Magnetic edge snapping
                         val screenWidth = resources.displayMetrics.widthPixels
                         val currentWidth = if (isExpanded) cardWidth else circleSize
-                        val targetX = if (params.x + currentWidth / 2 < screenWidth / 2) {
-                            (12 * density).toInt()
-                        } else {
-                            (screenWidth - currentWidth - (12 * density).toInt()).coerceAtLeast((12 * density).toInt())
-                        }
+                        val targetX = NkBubblePhysics.computeEdgeSnapX(
+                            currentX = params.x.toFloat(),
+                            screenWidth = screenWidth,
+                            bubbleWidth = currentWidth,
+                            edgeMarginPx = (12 * density).toInt()
+                        ).toInt()
                         android.animation.ValueAnimator.ofInt(params.x, targetX).apply {
                             duration = 220
                             interpolator = android.view.animation.DecelerateInterpolator()
