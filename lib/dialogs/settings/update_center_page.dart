@@ -1912,7 +1912,7 @@ class UpdatesNoticesSettingsPage extends StatelessWidget {
               SettingsSwitchRow(
                 p: p,
                 icon: CupertinoIcons.trash,
-                title: 'Rm -rf Cache',
+                title: 'Clear update cache',
                 color: p.orange,
                 value: autoDeleteUpdateCache,
                 onChanged: onAutoDeleteUpdateCacheChanged!,

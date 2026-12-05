@@ -721,18 +721,9 @@ class _SettingsDialogState extends State<SettingsDialog> {
             ? profile.name.trim()
             : 'Your Identity'.localized(context);
 
-        String subtitle;
-        if (horizon.hasDob) {
-          final weeksStr = horizon.remainingWeeks.toString().replaceAllMapped(
-            RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-            (m) => '${m[1]},',
-          );
-          subtitle = 'Age ${horizon.ageYears} • $weeksStr wks left';
-        } else {
-          subtitle = 'Set up your profile, age & life horizon'.localized(
-            context,
-          );
-        }
+        final subtitle = horizon.hasDob
+            ? 'Personal profile & life horizon'.localized(context)
+            : 'Set up your profile, age & life horizon'.localized(context);
 
         return Container(
           margin: const EdgeInsets.only(bottom: spacing12),
@@ -3005,7 +2996,7 @@ $cleanStack
                                         status:
                                             theme[0].toUpperCase() +
                                             theme.substring(1),
-                                        color: p.accent,
+                                        color: const Color(0xFFAF52DE),
                                         onTap: () =>
                                             _openCategory('Personalization'),
                                       ),
@@ -3022,7 +3013,7 @@ $cleanStack
                                         icon: CupertinoIcons.shield,
                                         title: 'Data safety',
                                         status: privacyLock ? 'On' : 'Off',
-                                        color: p.green,
+                                        color: p.blue,
                                         onTap: () =>
                                             _openCategory('Data safety'),
                                       ),
@@ -3031,7 +3022,7 @@ $cleanStack
                                         icon: CupertinoIcons.arrow_2_circlepath,
                                         title: 'Updates & Notices',
                                         status: _betaTrack ? 'Beta' : 'Stable',
-                                        color: p.accent,
+                                        color: const Color(0xFF30B0C7),
                                         onTap: () =>
                                             _openCategory('Updates & Notices'),
                                       ),
@@ -3040,7 +3031,7 @@ $cleanStack
                                         icon: CupertinoIcons.book,
                                         title: 'About',
                                         status: 'Docs',
-                                        color: p.accent,
+                                        color: const Color(0xFF5856D6),
                                         onTap: () => _openCategory('About'),
                                       ),
                                       SettingsRow(
@@ -3057,7 +3048,7 @@ $cleanStack
                                   SettingsPageDescription(
                                     p: p,
                                     text:
-                                        'Personalize and configure NoteKar to fit your specific workflow.',
+                                        'Customize NoteKar for your workflow.',
                                   ),
                                   const SizedBox(height: spacing16),
                                   SettingsGroup(
@@ -3087,7 +3078,7 @@ $cleanStack
                                         p: p,
                                         icon: CupertinoIcons.mail,
                                         title: 'Email Support',
-                                        color: p.accent,
+                                        color: p.blue,
                                         rowKind: 'link',
                                         onTap: () =>
                                             widget.onOpenLink(supportEmail),

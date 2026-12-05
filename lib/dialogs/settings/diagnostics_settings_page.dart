@@ -1393,10 +1393,6 @@ class _LiveNetworkStatusCardState extends State<_LiveNetworkStatusCard>
     );
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       _evaluateConnectivity();
-      _connectivityTimer = Timer.periodic(
-        const Duration(seconds: 4),
-        (_) => _evaluateConnectivity(),
-      );
     }
   }
 
