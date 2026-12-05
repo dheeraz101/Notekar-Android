@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/user_profile_service.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/dashboard_metrics_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/nk_pill_segmented_control.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 /// Segmented tab control for switching dashboard timeframes (Today, Week, Month, All).
@@ -24,85 +26,25 @@ class TimeframeSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final values = DashboardTimeframe.values;
-    final selectedIndex = values.indexOf(selected);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: p.surface2,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: p.border.withValues(alpha: 0.6)),
+    final theme = Theme.of(context);
+    final hasMatchingPalette = theme.extension<Palette>() == p;
+    final control = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: NkPillSegmentedControl<DashboardTimeframe>(
+        options: DashboardTimeframe.values,
+        selected: selected,
+        onChanged: onChanged,
+        labelBuilder: (tf) => tf.label.localized(context),
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final tabWidth = constraints.maxWidth / values.length;
+    );
 
-          return Stack(
-            children: [
-              // Single sliding thumb indicator (smooth iOS UISegmentedControl physics)
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                left: selectedIndex * tabWidth,
-                top: 0,
-                bottom: 0,
-                width: tabWidth,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: p.accent,
-                    borderRadius: BorderRadius.circular(999),
-                    boxShadow: [
-                      BoxShadow(
-                        color: p.accent.withValues(alpha: 0.28),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+    if (hasMatchingPalette) return control;
 
-              // Tab text buttons
-              Row(
-                children: [
-                  for (final tf in values)
-                    Expanded(
-                      child: PressableScale(
-                        onTap: () {
-                          if (tf != selected) {
-                            NotekarHaptics.selection('standard');
-                            onChanged(tf);
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          alignment: Alignment.center,
-                          color: Colors.transparent,
-                          child: AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 180),
-                            style: TextStyle(
-                              color: tf == selected ? Colors.white : p.text3,
-                              fontSize: 12.5,
-                              fontWeight: tf == selected
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                            ),
-                            child: Text(
-                              tf.label.localized(context),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          );
-        },
+    return Theme(
+      data: theme.copyWith(
+        extensions: [...theme.extensions.values.where((e) => e is! Palette), p],
       ),
+      child: control,
     );
   }
 }
@@ -123,7 +65,7 @@ class HeroActivityRingCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.border.withValues(alpha: 0.6)),
       ),
       child: Row(
@@ -151,12 +93,9 @@ class HeroActivityRingCard extends StatelessWidget {
                   children: [
                     Text(
                       '$ringPct%',
-                      style: TextStyle(
-                        color: p.text,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                      style: NkTokens.typography
+                          .calloutTabular(p.text)
+                          .copyWith(fontWeight: FontWeight.w900),
                     ),
                   ],
                 ),
@@ -177,22 +116,16 @@ class HeroActivityRingCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text(
                       'Total Tracked: '.localized(context),
-                      style: TextStyle(
-                        color: p.text3,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: NkTokens.typography
+                          .caption(p.text3)
+                          .copyWith(fontWeight: FontWeight.w600),
                     ),
                     Expanded(
                       child: Text(
                         data.formattedTotalTracked,
-                        style: TextStyle(
-                          color: p.text,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -0.6,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: NkTokens.typography
+                            .title2Tabular(p.text)
+                            .copyWith(fontWeight: FontWeight.w900),
                       ),
                     ),
                   ],
@@ -206,7 +139,7 @@ class HeroActivityRingCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: p.surface3.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: NkTokens.radii.sm,
                     border: Border.all(color: p.border.withValues(alpha: 0.4)),
                   ),
                   child: Row(
@@ -220,12 +153,9 @@ class HeroActivityRingCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         '${data.totalMoments} logs',
-                        style: TextStyle(
-                          color: p.text,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: NkTokens.typography
+                            .caption2Tabular(p.text)
+                            .copyWith(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -240,7 +170,7 @@ class HeroActivityRingCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: (data.paceIsPositive ? p.green : p.orange)
                         .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: NkTokens.radii.sm,
                     border: Border.all(
                       color: (data.paceIsPositive ? p.green : p.orange)
                           .withValues(alpha: 0.3),
@@ -262,12 +192,11 @@ class HeroActivityRingCard extends StatelessWidget {
                           data.paceText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: data.paceIsPositive ? p.green : p.orange,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                          style: NkTokens.typography
+                              .caption2Tabular(
+                                data.paceIsPositive ? p.green : p.orange,
+                              )
+                              .copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),
                     ],
@@ -300,7 +229,7 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.accent.withValues(alpha: 0.35), width: 1.2),
       ),
       child: Column(
@@ -326,11 +255,9 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Rhythm of the Day'.localized(context),
-                  style: TextStyle(
-                    color: p.text,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: NkTokens.typography
+                      .subheadline(p.text)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
               if (data.peakSlotName != 'None')
@@ -341,7 +268,7 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: p.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: NkTokens.radii.pill,
                     border: Border.all(
                       color: p.accent.withValues(alpha: 0.4),
                       width: 0.8,
@@ -349,12 +276,13 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
                   ),
                   child: Text(
                     '★ ${data.peakSlotName.toUpperCase()}',
-                    style: TextStyle(
-                      color: p.accent,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.4,
-                    ),
+                    style: NkTokens.typography
+                        .caption2(p.accent)
+                        .copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.4,
+                        ),
                   ),
                 ),
             ],
@@ -365,13 +293,14 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
           // Dynamic Narrative
           Text(
             '"${data.headline}"',
-            style: TextStyle(
-              color: p.text2,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              fontStyle: FontStyle.italic,
-              height: 1.35,
-            ),
+            style: NkTokens.typography
+                .caption(p.text2)
+                .copyWith(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  fontStyle: FontStyle.italic,
+                  height: 1.35,
+                ),
           ),
 
           const SizedBox(height: 16),
@@ -400,13 +329,13 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
                 children: [
                   Text(
                     slot.name.localized(context),
-                    style: TextStyle(
-                      color: slot.isPeak ? p.text : p.text2,
-                      fontSize: 12,
-                      fontWeight: slot.isPeak
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                    ),
+                    style: NkTokens.typography
+                        .caption(slot.isPeak ? p.text : p.text2)
+                        .copyWith(
+                          fontWeight: slot.isPeak
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                        ),
                   ),
                   const SizedBox(width: 6),
                   Flexible(
@@ -414,7 +343,7 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
                       '(${slot.rangeLabel})',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: p.text3, fontSize: 11),
+                      style: NkTokens.typography.caption2(p.text3),
                     ),
                   ),
                 ],
@@ -426,12 +355,9 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
               children: [
                 Text(
                   '${slot.percentage}%',
-                  style: TextStyle(
-                    color: slot.isPeak ? p.accent : p.text2,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: NkTokens.typography
+                      .captionTabular(slot.isPeak ? p.accent : p.text2)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
                 if (slot.isPeak) ...[
                   const SizedBox(width: 4),
@@ -444,7 +370,7 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
         const SizedBox(height: 5),
         // Horizontal Bar
         ClipRRect(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: NkTokens.radii.pill,
           child: Container(
             height: 7,
             width: double.infinity,
@@ -457,7 +383,7 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
                   color: slot.isPeak
                       ? p.accent
                       : p.text3.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: NkTokens.radii.pill,
                 ),
               ),
             ),
@@ -486,7 +412,7 @@ class DailyRhythmBarChart extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.border.withValues(alpha: 0.6)),
       ),
       child: Column(
@@ -498,11 +424,9 @@ class DailyRhythmBarChart extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'Daily Rhythm (Mon – Sun)'.localized(context),
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: NkTokens.typography
+                    .subheadline(p.text)
+                    .copyWith(fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -529,14 +453,14 @@ class DailyRhythmBarChart extends StatelessWidget {
                                 : (day.trackedDuration.inMinutes > 0
                                       ? '${day.trackedDuration.inMinutes}m'
                                       : (day.count > 0 ? '${day.count}' : '')),
-                            style: TextStyle(
-                              color: day.isToday ? p.accent : p.text3,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            style: NkTokens.typography
+                                .caption2Tabular(
+                                  day.isToday ? p.accent : p.text3,
+                                )
+                                .copyWith(
+                                  fontSize: 9.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -556,7 +480,7 @@ class DailyRhythmBarChart extends StatelessWidget {
                                     : (day.count > 0
                                           ? p.accent.withValues(alpha: 0.4)
                                           : p.surface3),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: NkTokens.radii.xs,
                               ),
                             ),
                           ),
@@ -565,13 +489,13 @@ class DailyRhythmBarChart extends StatelessWidget {
                         // Weekday label
                         Text(
                           day.dayLabel,
-                          style: TextStyle(
-                            color: day.isToday ? p.accent : p.text2,
-                            fontSize: 11,
-                            fontWeight: day.isToday
-                                ? FontWeight.w900
-                                : FontWeight.w600,
-                          ),
+                          style: NkTokens.typography
+                              .caption2(day.isToday ? p.accent : p.text2)
+                              .copyWith(
+                                fontWeight: day.isToday
+                                    ? FontWeight.w900
+                                    : FontWeight.w600,
+                              ),
                         ),
                       ],
                     ),
@@ -588,7 +512,7 @@ class DailyRhythmBarChart extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: p.surface3.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: NkTokens.radii.md,
             ),
             child: Row(
               children: [
@@ -597,11 +521,9 @@ class DailyRhythmBarChart extends StatelessWidget {
                 Expanded(
                   child: Text(
                     data.comparisonText.localized(context),
-                    style: TextStyle(
-                      color: p.text2,
-                      fontSize: 11.5,
-                      height: 1.3,
-                    ),
+                    style: NkTokens.typography
+                        .caption2(p.text2)
+                        .copyWith(fontSize: 11.5, height: 1.3),
                   ),
                 ),
               ],
@@ -631,7 +553,7 @@ class FocusTagBreakdownCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.border.withValues(alpha: 0.6)),
       ),
       child: Column(
@@ -643,11 +565,9 @@ class FocusTagBreakdownCard extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 'Focus Breakdown'.localized(context),
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: NkTokens.typography
+                    .subheadline(p.text)
+                    .copyWith(fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -656,7 +576,7 @@ class FocusTagBreakdownCard extends StatelessWidget {
 
           // Multi-color segmented distribution bar
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: NkTokens.radii.pill,
             child: SizedBox(
               height: 10,
               width: double.infinity,
@@ -695,22 +615,17 @@ class FocusTagBreakdownCard extends StatelessWidget {
                     cat.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: p.text,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: NkTokens.typography
+                        .caption(p.text)
+                        .copyWith(fontSize: 12.5, fontWeight: FontWeight.w700),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '${_formatDuration(cat.duration)} (${cat.percentage}%)',
-                  style: TextStyle(
-                    color: p.text2,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: NkTokens.typography
+                      .captionTabular(p.text2)
+                      .copyWith(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -752,7 +667,7 @@ class YearlyActivityGridCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.border.withValues(alpha: 0.6)),
       ),
       child: Column(
@@ -774,19 +689,15 @@ class YearlyActivityGridCard extends StatelessWidget {
                             'Activity Grid'.localized(context),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: p.text,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: NkTokens.typography
+                                .subheadline(p.text)
+                                .copyWith(fontWeight: FontWeight.w800),
                           ),
                           Text(
                             '(Last 90 Days)'.localized(context),
-                            style: TextStyle(
-                              color: p.text3,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: NkTokens.typography
+                                .caption2(p.text3)
+                                .copyWith(fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -799,16 +710,13 @@ class YearlyActivityGridCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: p.green.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: NkTokens.radii.pill,
                 ),
                 child: Text(
                   '${stats.activeDaysCount}/${stats.totalDaysCount} Days',
-                  style: TextStyle(
-                    color: p.green,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: NkTokens.typography
+                      .caption2Tabular(p.green)
+                      .copyWith(fontSize: 10.5, fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -918,7 +826,7 @@ class YearlyActivityGridCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: p.surface3.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: NkTokens.radii.md,
         border: Border.all(color: p.border.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -933,11 +841,9 @@ class YearlyActivityGridCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: p.text3,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: NkTokens.typography
+                      .caption2(p.text3)
+                      .copyWith(fontSize: 10.5, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -945,12 +851,9 @@ class YearlyActivityGridCard extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             value,
-            style: TextStyle(
-              color: p.text,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style: NkTokens.typography
+                .captionTabular(p.text)
+                .copyWith(fontSize: 12.5, fontWeight: FontWeight.w800),
           ),
         ],
       ),
@@ -1002,7 +905,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: p.surface2,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: NkTokens.radii.cardGrouped,
             border: Border.all(color: p.border.withValues(alpha: 0.6)),
           ),
           child: Column(
@@ -1015,7 +918,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
                       color: p.accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: NkTokens.radii.md,
                     ),
                     child: Icon(
                       Icons.hourglass_bottom_rounded,
@@ -1030,21 +933,19 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                       children: [
                         Text(
                           'MEMENTO MORI'.localized(context),
-                          style: TextStyle(
-                            color: p.accent,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                          ),
+                          style: NkTokens.typography
+                              .caption2(p.accent)
+                              .copyWith(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.1,
+                              ),
                         ),
                         Text(
                           'Life Horizon'.localized(context),
-                          style: TextStyle(
-                            color: p.text,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.3,
-                          ),
+                          style: NkTokens.typography
+                              .callout(p.text)
+                              .copyWith(fontWeight: FontWeight.w800),
                         ),
                       ],
                     ),
@@ -1065,7 +966,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: p.surface3,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: NkTokens.radii.pill,
                         border: Border.all(
                           color: p.border.withValues(alpha: 0.4),
                         ),
@@ -1077,11 +978,9 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                             horizon.hasDob
                                 ? '${horizon.targetYears}y max 100y'
                                 : 'Configure'.localized(context),
-                            style: TextStyle(
-                              color: p.text2,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: NkTokens.typography
+                                .caption2(p.text2)
+                                .copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(width: 4),
                           Icon(Icons.edit_rounded, size: 11, color: p.text3),
@@ -1102,7 +1001,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: p.surface3.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: NkTokens.radii.md,
                     border: Border.all(color: p.border.withValues(alpha: 0.35)),
                   ),
                   child: Row(
@@ -1171,7 +1070,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: p.surface3.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: NkTokens.radii.md,
                     border: Border.all(color: p.border.withValues(alpha: 0.3)),
                   ),
                   child: Row(
@@ -1200,7 +1099,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
 
                 // Life Horizon progress bar
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: NkTokens.radii.pill,
                   child: Container(
                     height: 10,
                     color: p.surface3,
@@ -1231,7 +1130,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: p.surface3.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: NkTokens.radii.button,
                     border: Border.all(color: p.border.withValues(alpha: 0.3)),
                   ),
                   child: Column(
@@ -1264,7 +1163,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
 
                       // Segmented Bar
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: NkTokens.radii.xs,
                         child: SizedBox(
                           height: 8,
                           child: Row(
@@ -1341,7 +1240,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: p.accent.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: NkTokens.radii.md,
                     border: Border.all(color: p.accent.withValues(alpha: 0.2)),
                   ),
                   child: Row(
@@ -1448,7 +1347,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: p.surface3.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: NkTokens.radii.button,
                     border: Border.all(color: p.border.withValues(alpha: 0.35)),
                   ),
                   child: Column(
@@ -1513,7 +1412,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: p.surface3.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: NkTokens.radii.md,
         border: Border.all(color: p.border.withValues(alpha: 0.35)),
       ),
       child: Column(
@@ -1543,13 +1442,9 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(
               value,
-              style: TextStyle(
-                color: p.text,
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.6,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+              style: NkTokens.typography
+                  .title2Tabular(p.text)
+                  .copyWith(fontWeight: FontWeight.w900),
             ),
           ),
           const SizedBox(height: 2),
@@ -1643,7 +1538,7 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.border.withValues(alpha: 0.6)),
       ),
       child: Column(
@@ -1662,12 +1557,13 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     'COGNITIVE BALANCE & RECOVERY'.localized(context),
-                    style: TextStyle(
-                      color: p.text3,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    ),
+                    style: NkTokens.typography
+                        .caption2(p.text3)
+                        .copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
                   ),
                 ],
               ),
@@ -1680,7 +1576,7 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                   color: (isOptimal ? p.green : p.orange).withValues(
                     alpha: 0.14,
                   ),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: NkTokens.radii.pill,
                   border: Border.all(
                     color: (isOptimal ? p.green : p.orange).withValues(
                       alpha: 0.35,
@@ -1689,11 +1585,9 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                 ),
                 child: Text(
                   statusLabel,
-                  style: TextStyle(
-                    color: isOptimal ? p.green : p.orange,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: NkTokens.typography
+                      .caption2(isOptimal ? p.green : p.orange)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -1706,7 +1600,7 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: p.surface3.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: NkTokens.radii.button,
                     border: Border.all(color: p.border.withValues(alpha: 0.3)),
                   ),
                   child: Column(
@@ -1714,27 +1608,27 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                     children: [
                       Text(
                         'FOCUS WORK'.localized(context),
-                        style: TextStyle(
-                          color: p.text3,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
+                        style: NkTokens.typography
+                            .caption2(p.text3)
+                            .copyWith(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${workHours}h',
-                        style: TextStyle(
-                          color: p.text,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: NkTokens.typography
+                            .title3Tabular(p.text)
+                            .copyWith(fontWeight: FontWeight.w900),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Tracked focus'.localized(context),
-                        style: TextStyle(color: p.text3, fontSize: 10),
+                        style: NkTokens.typography
+                            .caption2(p.text3)
+                            .copyWith(fontSize: 10),
                       ),
                     ],
                   ),
@@ -1746,7 +1640,7 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: p.surface3.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: NkTokens.radii.button,
                     border: Border.all(color: p.border.withValues(alpha: 0.3)),
                   ),
                   child: Column(
@@ -1754,27 +1648,27 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                     children: [
                       Text(
                         'REST REDEEMED'.localized(context),
-                        style: TextStyle(
-                          color: p.text3,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
+                        style: NkTokens.typography
+                            .caption2(p.text3)
+                            .copyWith(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${restHours}h',
-                        style: TextStyle(
-                          color: p.green,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: NkTokens.typography
+                            .title3Tabular(p.green)
+                            .copyWith(fontWeight: FontWeight.w900),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Conscious pause'.localized(context),
-                        style: TextStyle(color: p.text3, fontSize: 10),
+                        style: NkTokens.typography
+                            .caption2(p.text3)
+                            .copyWith(fontSize: 10),
                       ),
                     ],
                   ),
@@ -1788,7 +1682,7 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
                 color: p.surface3.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: NkTokens.radii.md,
               ),
               child: Row(
                 children: [
@@ -1798,11 +1692,9 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
                     child: Text(
                       'Rest Recovery: $recoveryPct% of potential drift reclaimed as intentional renewal.'
                           .localized(context),
-                      style: TextStyle(
-                        color: p.text2,
-                        fontSize: 11,
-                        height: 1.25,
-                      ),
+                      style: NkTokens.typography
+                          .caption2(p.text2)
+                          .copyWith(height: 1.25),
                     ),
                   ),
                 ],
@@ -1840,7 +1732,7 @@ class FlowStateQualityCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.border.withValues(alpha: 0.6)),
       ),
       child: Column(
@@ -1855,12 +1747,13 @@ class FlowStateQualityCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     'FLOW STATE QUALITY INDEX'.localized(context),
-                    style: TextStyle(
-                      color: p.text3,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    ),
+                    style: NkTokens.typography
+                        .caption2(p.text3)
+                        .copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
                   ),
                 ],
               ),
@@ -1871,15 +1764,13 @@ class FlowStateQualityCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: p.accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: NkTokens.radii.pill,
                 ),
                 child: Text(
                   '${data.deepFocusPercentage}% Deep Focus',
-                  style: TextStyle(
-                    color: p.accent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: NkTokens.typography
+                      .caption2(p.accent)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -1887,7 +1778,7 @@ class FlowStateQualityCard extends StatelessWidget {
           const SizedBox(height: 12),
           // Multi-segment proportional bar
           ClipRRect(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: NkTokens.radii.pill,
             child: SizedBox(
               height: 10,
               child: Row(
@@ -1961,7 +1852,7 @@ class FlowStateQualityCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: p.surface3.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: NkTokens.radii.md,
         border: Border.all(color: p.border.withValues(alpha: 0.25)),
       ),
       child: Column(
@@ -1980,11 +1871,9 @@ class FlowStateQualityCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: p.text3,
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: NkTokens.typography
+                      .caption2(p.text3)
+                      .copyWith(fontSize: 8.5, fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -1992,12 +1881,9 @@ class FlowStateQualityCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             timeStr,
-            style: TextStyle(
-              color: p.text,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+            style: NkTokens.typography
+                .footnoteTabular(p.text)
+                .copyWith(fontWeight: FontWeight.w800),
           ),
         ],
       ),
@@ -2018,7 +1904,7 @@ class DynamicPacingCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(color: p.border.withValues(alpha: 0.6)),
       ),
       child: Column(
@@ -2033,12 +1919,13 @@ class DynamicPacingCard extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     'PACING & BURN-DOWN VELOCITY'.localized(context),
-                    style: TextStyle(
-                      color: p.text3,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    ),
+                    style: NkTokens.typography
+                        .caption2(p.text3)
+                        .copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
                   ),
                 ],
               ),
@@ -2051,7 +1938,7 @@ class DynamicPacingCard extends StatelessWidget {
                   color: (data.isAhead ? p.green : p.orange).withValues(
                     alpha: 0.15,
                   ),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: NkTokens.radii.pill,
                   border: Border.all(
                     color: (data.isAhead ? p.green : p.orange).withValues(
                       alpha: 0.35,
@@ -2060,11 +1947,9 @@ class DynamicPacingCard extends StatelessWidget {
                 ),
                 child: Text(
                   data.velocityLabel,
-                  style: TextStyle(
-                    color: data.isAhead ? p.green : p.orange,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: NkTokens.typography
+                      .caption2(data.isAhead ? p.green : p.orange)
+                      .copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -2074,7 +1959,7 @@ class DynamicPacingCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: p.surface3.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: NkTokens.radii.button,
               border: Border.all(color: p.border.withValues(alpha: 0.3)),
             ),
             child: Row(
@@ -2085,22 +1970,23 @@ class DynamicPacingCard extends StatelessWidget {
                     children: [
                       Text(
                         'PACE CADENCE'.localized(context),
-                        style: TextStyle(
-                          color: p.text3,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.4,
-                        ),
+                        style: NkTokens.typography
+                            .caption2(p.text3)
+                            .copyWith(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
+                            ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${(data.dailyNeededMinutes / 60.0).toStringAsFixed(1)}h / day',
-                        style: TextStyle(
-                          color: p.text,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w900,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: NkTokens.typography
+                            .title3Tabular(p.text)
+                            .copyWith(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                            ),
                       ),
                     ],
                   ),
@@ -2108,11 +1994,9 @@ class DynamicPacingCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     data.paceDescription,
-                    style: TextStyle(
-                      color: p.text2,
-                      fontSize: 11.5,
-                      height: 1.3,
-                    ),
+                    style: NkTokens.typography
+                        .caption2(p.text2)
+                        .copyWith(fontSize: 11.5, height: 1.3),
                   ),
                 ),
               ],

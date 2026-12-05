@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/nk_card.dart';
 import 'package:notekar/widgets/design_system/nk_ios_switch.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
@@ -29,23 +31,18 @@ class HigSectionHeader extends StatelessWidget {
         children: [
           Text(
             title.localized(context).toUpperCase(),
-            style: TextStyle(
-              color: p.text3,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.6,
-            ),
+            style: NkTokens.typography
+                .caption(p.text3)
+                .copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.6),
           ),
           if (actionText != null && onAction != null)
             GestureDetector(
               onTap: onAction,
               child: Text(
                 actionText!.localized(context),
-                style: TextStyle(
-                  color: p.accent,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: NkTokens.typography
+                    .footnote(p.accent)
+                    .copyWith(fontWeight: FontWeight.w600),
               ),
             ),
         ],
@@ -67,12 +64,9 @@ class HigSectionFooter extends StatelessWidget {
       padding: const EdgeInsets.only(left: 14, right: 14, top: 6, bottom: 12),
       child: Text(
         text.localized(context),
-        style: TextStyle(
-          color: p.text3,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w400,
-          height: 1.35,
-        ),
+        style: NkTokens.typography
+            .footnote(p.text3)
+            .copyWith(fontSize: 12.5, height: 1.35),
       ),
     );
   }
@@ -93,40 +87,7 @@ class HigGroupedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (children.isEmpty) return const SizedBox.shrink();
-
-    final dividedChildren = <Widget>[];
-    for (int i = 0; i < children.length; i++) {
-      dividedChildren.add(children[i]);
-      if (i < children.length - 1) {
-        dividedChildren.add(
-          Padding(
-            padding: const EdgeInsets.only(left: 56),
-            child: Divider(
-              height: 0.5,
-              thickness: 0.5,
-              color: p.border.withValues(alpha: 0.35),
-            ),
-          ),
-        );
-      }
-    }
-
-    return Container(
-      margin: margin,
-      decoration: BoxDecoration(
-        color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: p.border.withValues(
-            alpha: p.name == 'amoled' ? 0.45 : (!p.isDark ? 0.35 : 0.40),
-          ),
-          width: 0.5,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(mainAxisSize: MainAxisSize.min, children: dividedChildren),
-    );
+    return NkCard(p: p, margin: margin, children: children);
   }
 }
 

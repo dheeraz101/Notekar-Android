@@ -14,12 +14,17 @@ void main() {
     return MaterialApp(home: Scaffold(body: child));
   }
 
-  group('NkEmptyState', () {
+  group('NkIllustratedEmptyState', () {
     testWidgets('renders timeline default copy and CustomPaint', (
       tester,
     ) async {
       await tester.pumpWidget(
-        wrap(NkEmptyState(kind: NkEmptyStateKind.timeline, p: darkPalette)),
+        wrap(
+          NkIllustratedEmptyState(
+            kind: NkEmptyStateKind.timeline,
+            p: darkPalette,
+          ),
+        ),
       );
 
       expect(find.text('Your timeline is quiet'), findsOneWidget);
@@ -34,7 +39,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        wrap(NkEmptyState(kind: NkEmptyStateKind.insights, p: darkPalette)),
+        wrap(
+          NkIllustratedEmptyState(
+            kind: NkEmptyStateKind.insights,
+            p: darkPalette,
+          ),
+        ),
       );
 
       expect(find.text('No patterns to surface yet'), findsOneWidget);
@@ -49,7 +59,12 @@ void main() {
 
     testWidgets('renders habits default copy and CustomPaint', (tester) async {
       await tester.pumpWidget(
-        wrap(NkEmptyState(kind: NkEmptyStateKind.habits, p: darkPalette)),
+        wrap(
+          NkIllustratedEmptyState(
+            kind: NkEmptyStateKind.habits,
+            p: darkPalette,
+          ),
+        ),
       );
 
       expect(find.text('No habits tracked yet'), findsOneWidget);
@@ -65,7 +80,7 @@ void main() {
     testWidgets('supports custom title and subtitle overrides', (tester) async {
       await tester.pumpWidget(
         wrap(
-          NkEmptyState(
+          NkIllustratedEmptyState(
             kind: NkEmptyStateKind.timeline,
             p: darkPalette,
             title: 'Nothing logged today',
@@ -84,7 +99,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         wrap(
-          NkEmptyState(
+          NkIllustratedEmptyState(
             kind: NkEmptyStateKind.habits,
             p: darkPalette,
             ctaLabel: 'Add habit',
@@ -103,7 +118,7 @@ void main() {
 
         await tester.pumpWidget(
           wrap(
-            NkEmptyState(
+            NkIllustratedEmptyState(
               kind: NkEmptyStateKind.timeline,
               p: darkPalette,
               ctaLabel: 'Log a moment',
@@ -132,7 +147,7 @@ void main() {
       for (final palette in [lightPalette, darkPalette, amoledPalette]) {
         await tester.pumpWidget(
           wrap(
-            NkEmptyState(
+            NkIllustratedEmptyState(
               kind: NkEmptyStateKind.insights,
               p: palette,
               ctaLabel: 'Explore',

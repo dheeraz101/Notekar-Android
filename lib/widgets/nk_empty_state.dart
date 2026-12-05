@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/nk_tokens.dart';
 
-/// Semantic variants for [NkEmptyState], each with its own line-art
+/// Semantic variants for [NkIllustratedEmptyState], each with its own line-art
 /// illustration and human-voiced default copy.
 enum NkEmptyStateKind {
   /// Empty state for the daily timeline / moments feed.
@@ -20,8 +20,8 @@ enum NkEmptyStateKind {
 /// A calm, Apple HIG-aligned empty state widget with a lightweight
 /// [CustomPainter] line-art illustration, human-voiced copy, and an optional
 /// call-to-action button.
-class NkEmptyState extends StatelessWidget {
-  const NkEmptyState({
+class NkIllustratedEmptyState extends StatelessWidget {
+  const NkIllustratedEmptyState({
     super.key,
     required this.kind,
     required this.p,
@@ -96,7 +96,7 @@ class NkEmptyState extends StatelessWidget {
                   width: illustrationSize,
                   height: illustrationSize,
                   child: CustomPaint(
-                    painter: _NkEmptyStatePainter(
+                    painter: _NkIllustratedEmptyStatePainter(
                       kind: kind,
                       strokeColor: p.text3,
                       accentColor: p.accent,
@@ -154,8 +154,8 @@ class NkEmptyState extends StatelessWidget {
   }
 }
 
-class _NkEmptyStatePainter extends CustomPainter {
-  const _NkEmptyStatePainter({
+class _NkIllustratedEmptyStatePainter extends CustomPainter {
+  const _NkIllustratedEmptyStatePainter({
     required this.kind,
     required this.strokeColor,
     required this.accentColor,
@@ -262,7 +262,7 @@ class _NkEmptyStatePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _NkEmptyStatePainter oldDelegate) {
+  bool shouldRepaint(covariant _NkIllustratedEmptyStatePainter oldDelegate) {
     return oldDelegate.kind != kind ||
         oldDelegate.strokeColor != strokeColor ||
         oldDelegate.accentColor != accentColor;

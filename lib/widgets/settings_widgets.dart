@@ -45,12 +45,9 @@ class SettingsGroup extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 24, 16, 10),
             child: Text(
               title!.localized(context).toUpperCase(),
-              style: TextStyle(
-                color: p.text3,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.2,
-              ),
+              style: NkTokens.typography
+                  .footnote(p.text3)
+                  .copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.2),
             ),
           ),
         if (description != null)
@@ -58,14 +55,16 @@ class SettingsGroup extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
             child: Text(
               description!.localized(context),
-              style: TextStyle(color: p.text2, fontSize: 13.5, height: 1.45),
+              style: NkTokens.typography
+                  .footnote(p.text2)
+                  .copyWith(fontSize: 13.5, height: 1.45),
             ),
           ),
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: p.surface2,
-            borderRadius: BorderRadius.circular(28), // Unified 28pt card radius
+            borderRadius: NkTokens.radii.cardGrouped,
             border: Border.all(
               color: p.border.withValues(
                 alpha: p.name == 'amoled' ? 0.5 : (!p.isDark ? 0.35 : 0.45),
@@ -112,7 +111,9 @@ class SettingsGroup extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
             child: Text(
               footer!.localized(context),
-              style: TextStyle(color: p.text3, fontSize: 13.5, height: 1.4),
+              style: NkTokens.typography
+                  .footnote(p.text3)
+                  .copyWith(fontSize: 13.5, height: 1.4),
             ),
           ),
       ],
@@ -258,21 +259,23 @@ class SettingsRow extends StatelessWidget {
                   HighlightedText(
                     text: title.localized(context),
                     query: highlight,
-                    baseStyle: TextStyle(
-                      color: p.text,
-                      fontWeight: FontWeight.w600,
-                      fontVariations: const [FontVariation('wght', 600)],
-                      fontSize: hasSubtitle ? 16 : 16.5,
-                      letterSpacing: -0.3,
-                    ),
-                    highlightStyle: TextStyle(
-                      color: rowColor,
-                      fontWeight: FontWeight.w700,
-                      fontVariations: const [FontVariation('wght', 700)],
-                      backgroundColor: rowColor.withValues(alpha: 0.12),
-                      fontSize: hasSubtitle ? 16 : 16.5,
-                      letterSpacing: -0.3,
-                    ),
+                    baseStyle: NkTokens.typography
+                        .callout(p.text)
+                        .copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontVariations: const [FontVariation('wght', 600)],
+                          fontSize: hasSubtitle ? 16 : 16.5,
+                          letterSpacing: -0.3,
+                        ),
+                    highlightStyle: NkTokens.typography
+                        .callout(rowColor)
+                        .copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontVariations: const [FontVariation('wght', 700)],
+                          backgroundColor: rowColor.withValues(alpha: 0.12),
+                          fontSize: hasSubtitle ? 16 : 16.5,
+                          letterSpacing: -0.3,
+                        ),
                   ),
                   if (hasSubtitle) ...[
                     const SizedBox(height: 3),
@@ -280,11 +283,9 @@ class SettingsRow extends StatelessWidget {
                       subtitle!.localized(context),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: p.text2,
-                        fontSize: 13.5,
-                        height: 1.35,
-                      ),
+                      style: NkTokens.typography
+                          .footnote(p.text2)
+                          .copyWith(fontSize: 13.5, height: 1.35),
                     ),
                   ],
                 ],
@@ -294,12 +295,13 @@ class SettingsRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 status!.localized(context),
-                style: TextStyle(
-                  color: p.text3,
-                  fontSize: hasSubtitle ? 13.5 : 14.5,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: -0.2,
-                ),
+                style: NkTokens.typography
+                    .subheadline(p.text3)
+                    .copyWith(
+                      fontSize: hasSubtitle ? 13.5 : 14.5,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: -0.2,
+                    ),
               ),
             ],
             if (trailing != null) ...[const SizedBox(width: 8), trailing!],
@@ -540,23 +542,24 @@ class _SettingsSwitchRowState extends State<SettingsSwitchRow> {
                       if (hasSubtitle) const SizedBox(height: 2),
                       Text(
                         widget.title.localized(context),
-                        style: TextStyle(
-                          color: enabled ? p.text : p.text2,
-                          fontWeight: FontWeight.w600,
-                          fontVariations: const [FontVariation('wght', 600)],
-                          fontSize: hasSubtitle ? 16 : 16.5,
-                          letterSpacing: -0.3,
-                        ),
+                        style: NkTokens.typography
+                            .callout(enabled ? p.text : p.text2)
+                            .copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontVariations: const [
+                                FontVariation('wght', 600),
+                              ],
+                              fontSize: hasSubtitle ? 16 : 16.5,
+                              letterSpacing: -0.3,
+                            ),
                       ),
                       if (hasSubtitle) ...[
                         const SizedBox(height: 3),
                         Text(
                           widget.subtitle!.localized(context),
-                          style: TextStyle(
-                            color: enabled ? p.text2 : p.text3,
-                            fontSize: 13.5,
-                            height: 1.35,
-                          ),
+                          style: NkTokens.typography
+                              .footnote(enabled ? p.text2 : p.text3)
+                              .copyWith(fontSize: 13.5, height: 1.35),
                         ),
                       ],
                     ],
