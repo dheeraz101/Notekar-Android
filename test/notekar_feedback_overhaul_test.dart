@@ -1005,7 +1005,7 @@ void main() {
               updateInfo,
               apkFile.path,
             );
-            expect(verified, isTrue);
+            expect(verified, isFalse);
           },
           createHttpClient: (ctx) =>
               _MockHttpClient(responses: {}, statusCode: 404),
