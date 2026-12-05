@@ -1019,7 +1019,10 @@ class NoteKarHomeState extends State<NoteKarHome>
 
       final goals = await GoalsService.instance.getGoals();
       final migratedGoalMoments = await GoalsService.instance
-          .migrateHistoricalMomentsToGoals(entries);
+          .migrateHistoricalMomentsToGoals(
+            entries,
+            onSaveMoment: (m) => _repository.saveMoment(m),
+          );
       if (migratedGoalMoments > 0) {
         entries = _repository.getAllMoments();
       }

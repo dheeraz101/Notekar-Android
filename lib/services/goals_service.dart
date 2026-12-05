@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -13,7 +14,30 @@ class GoalsService {
 
   static const String _storageKey = 'notekar_goals_list_v1';
 
-  List<Goal> _loadGoalsFromPrefs(SharedPreferences prefs) {
+  Future<void> _writeQueue = Future<void>.value();
+  int _milestoneCounter = 0;
+
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _writeQueue = _writeQueue.then((_) async {
+      try {
+        final result = await action();
+        if (!completer.isCompleted) {
+          completer.complete(result);
+        }
+      } catch (e, st) {
+        if (!completer.isCompleted) {
+          completer.completeError(e, st);
+        }
+      }
+    });
+    return completer.future;
+  }
+
+  List<Goal> _loadGoalsFromPrefs(
+    SharedPreferences prefs, {
+    bool throwOnError = false,
+  }) {
     final raw = prefs.getString(_storageKey);
     if (raw == null || raw.isEmpty) {
       return [];
@@ -29,6 +53,7 @@ class GoalsService {
           .toList();
       return list;
     } catch (_) {
+      if (throwOnError) rethrow;
       return [];
     }
   }
@@ -43,120 +68,170 @@ class GoalsService {
   }
 
   /// Saves or updates a goal.
-  Future<void> saveGoal(Goal goal) async {
-    final list = await getGoals();
-    final idx = list.indexWhere((g) => g.id == goal.id);
-    if (idx >= 0) {
-      list[idx] = goal;
-    } else {
-      list.insert(0, goal);
-    }
-    await _persistGoals(list);
+  Future<void> saveGoal(Goal goal) {
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey('notekar_projects_list_v1')) {
+        await _autoMigrateLegacyProjectsUnlocked(prefs);
+      }
+      final list = _loadGoalsFromPrefs(prefs, throwOnError: true);
+      final idx = list.indexWhere((g) => g.id == goal.id);
+      if (idx >= 0) {
+        list[idx] = goal;
+      } else {
+        list.insert(0, goal);
+      }
+      await _persistGoals(list);
+    });
   }
 
   /// Deletes a goal by ID.
-  Future<void> deleteGoal(String id) async {
-    final list = await getGoals();
-    list.removeWhere((g) => g.id == id);
-    await _persistGoals(list);
+  Future<void> deleteGoal(String id) {
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey('notekar_projects_list_v1')) {
+        await _autoMigrateLegacyProjectsUnlocked(prefs);
+      }
+      final list = _loadGoalsFromPrefs(prefs, throwOnError: true);
+      list.removeWhere((g) => g.id == id);
+      await _persistGoals(list);
+    });
   }
 
   /// Toggles archived state for a goal.
-  Future<void> toggleArchiveGoal(String id) async {
-    final list = await getGoals();
-    final idx = list.indexWhere((g) => g.id == id);
-    if (idx >= 0) {
-      list[idx] = list[idx].copyWith(isArchived: !list[idx].isArchived);
-      await _persistGoals(list);
-    }
+  Future<void> toggleArchiveGoal(String id) {
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey('notekar_projects_list_v1')) {
+        await _autoMigrateLegacyProjectsUnlocked(prefs);
+      }
+      final list = _loadGoalsFromPrefs(prefs, throwOnError: true);
+      final idx = list.indexWhere((g) => g.id == id);
+      if (idx >= 0) {
+        list[idx] = list[idx].copyWith(isArchived: !list[idx].isArchived);
+        await _persistGoals(list);
+      }
+    });
   }
 
   /// Toggles a milestone within a goal.
-  Future<void> toggleMilestone(String goalId, String milestoneId) async {
-    final list = await getGoals();
-    final idx = list.indexWhere((g) => g.id == goalId);
-    if (idx < 0) return;
-
-    final goal = list[idx];
-    final updatedMilestones = goal.milestones.map((m) {
-      if (m.id == milestoneId) {
-        final nextState = !m.isCompleted;
-        return m.copyWith(
-          isCompleted: nextState,
-          completedAt: nextState ? DateTime.now().millisecondsSinceEpoch : null,
-        );
+  Future<void> toggleMilestone(String goalId, String milestoneId) {
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey('notekar_projects_list_v1')) {
+        await _autoMigrateLegacyProjectsUnlocked(prefs);
       }
-      return m;
-    }).toList();
+      final list = _loadGoalsFromPrefs(prefs, throwOnError: true);
+      final idx = list.indexWhere((g) => g.id == goalId);
+      if (idx < 0) return;
 
-    final allDone =
-        updatedMilestones.isNotEmpty &&
-        updatedMilestones.every((m) => m.isCompleted);
+      final goal = list[idx];
+      final updatedMilestones = goal.milestones.map((m) {
+        if (m.id == milestoneId) {
+          final nextState = !m.isCompleted;
+          return m.copyWith(
+            isCompleted: nextState,
+            completedAt: nextState
+                ? DateTime.now().millisecondsSinceEpoch
+                : null,
+          );
+        }
+        return m;
+      }).toList();
 
-    list[idx] = goal.copyWith(
-      milestones: updatedMilestones,
-      isCompleted: allDone,
-      completedAt: allDone ? DateTime.now().millisecondsSinceEpoch : null,
-    );
-    await _persistGoals(list);
+      final allDone =
+          updatedMilestones.isNotEmpty &&
+          updatedMilestones.every((m) => m.isCompleted);
+
+      list[idx] = goal.copyWith(
+        milestones: updatedMilestones,
+        isCompleted: allDone,
+        completedAt: allDone ? DateTime.now().millisecondsSinceEpoch : null,
+      );
+      await _persistGoals(list);
+    });
   }
 
   /// Adds a milestone to a goal.
-  Future<void> addMilestone(String goalId, String title) async {
-    if (title.trim().isEmpty) return;
-    final list = await getGoals();
-    final idx = list.indexWhere((g) => g.id == goalId);
-    if (idx < 0) return;
+  Future<void> addMilestone(String goalId, String title) {
+    if (title.trim().isEmpty) return Future<void>.value();
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey('notekar_projects_list_v1')) {
+        await _autoMigrateLegacyProjectsUnlocked(prefs);
+      }
+      final list = _loadGoalsFromPrefs(prefs, throwOnError: true);
+      final idx = list.indexWhere((g) => g.id == goalId);
+      if (idx < 0) return;
 
-    final goal = list[idx];
-    final newMilestone = GoalMilestone(
-      id: 'ms_${DateTime.now().millisecondsSinceEpoch}',
-      title: title.trim(),
-    );
-    list[idx] = goal.copyWith(
-      milestones: [...goal.milestones, newMilestone],
-      isCompleted: false,
-      completedAt: null,
-    );
-    await _persistGoals(list);
+      final goal = list[idx];
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final counter = ++_milestoneCounter;
+      final newMilestone = GoalMilestone(
+        id: 'ms_${nowMs}_$counter',
+        title: title.trim(),
+      );
+      list[idx] = goal.copyWith(
+        milestones: [...goal.milestones, newMilestone],
+        isCompleted: false,
+        completedAt: null,
+      );
+      await _persistGoals(list);
+    });
   }
 
   /// Deletes a milestone from a goal.
-  Future<void> deleteMilestone(String goalId, String milestoneId) async {
-    final list = await getGoals();
-    final idx = list.indexWhere((g) => g.id == goalId);
-    if (idx < 0) return;
+  Future<void> deleteMilestone(String goalId, String milestoneId) {
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey('notekar_projects_list_v1')) {
+        await _autoMigrateLegacyProjectsUnlocked(prefs);
+      }
+      final list = _loadGoalsFromPrefs(prefs, throwOnError: true);
+      final idx = list.indexWhere((g) => g.id == goalId);
+      if (idx < 0) return;
 
-    final goal = list[idx];
-    final updated = goal.milestones.where((m) => m.id != milestoneId).toList();
-    final allDone = updated.isNotEmpty && updated.every((m) => m.isCompleted);
-    list[idx] = goal.copyWith(
-      milestones: updated,
-      isCompleted: allDone,
-      completedAt: allDone
-          ? (goal.completedAt ?? DateTime.now().millisecondsSinceEpoch)
-          : null,
-    );
-    await _persistGoals(list);
+      final goal = list[idx];
+      final updated = goal.milestones
+          .where((m) => m.id != milestoneId)
+          .toList();
+      final allDone = updated.isNotEmpty && updated.every((m) => m.isCompleted);
+      list[idx] = goal.copyWith(
+        milestones: updated,
+        isCompleted: allDone,
+        completedAt: allDone
+            ? (goal.completedAt ?? DateTime.now().millisecondsSinceEpoch)
+            : null,
+      );
+      await _persistGoals(list);
+    });
   }
 
   /// Automatically migrates legacy projects into unified Goals without data loss.
-  Future<void> autoMigrateLegacyProjects() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void> autoMigrateLegacyProjects() {
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      await _autoMigrateLegacyProjectsUnlocked(prefs);
+    });
+  }
+
+  Future<void> _autoMigrateLegacyProjectsUnlocked(
+    SharedPreferences prefs,
+  ) async {
     final raw = prefs.getString('notekar_projects_list_v1');
     if (raw == null || raw.isEmpty) {
       await prefs.remove('notekar_projects_list_v1');
       return;
     }
 
-    // Immediately remove key from SharedPreferences so re-entrant calls are impossible
-    await prefs.remove('notekar_projects_list_v1');
-
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      if (decoded.isEmpty) return;
+      if (decoded.isEmpty) {
+        await prefs.remove('notekar_projects_list_v1');
+        return;
+      }
 
-      final currentGoals = _loadGoalsFromPrefs(prefs);
+      final currentGoals = _loadGoalsFromPrefs(prefs, throwOnError: true);
       bool modified = false;
 
       for (final item in decoded) {
@@ -198,6 +273,7 @@ class GoalsService {
       if (modified) {
         await _persistGoals(currentGoals);
       }
+      await prefs.remove('notekar_projects_list_v1');
     } catch (_) {}
   }
 
