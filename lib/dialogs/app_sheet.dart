@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -135,7 +135,7 @@ class _AppSheetState extends State<AppSheet> {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-      HapticFeedback.selectionClick();
+      NkHaptics.selection();
       return;
     }
     final primary = PrimaryScrollController.maybeOf(context);
@@ -145,7 +145,7 @@ class _AppSheetState extends State<AppSheet> {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-      HapticFeedback.selectionClick();
+      NkHaptics.selection();
       return;
     }
     final scrollable = Scrollable.maybeOf(context);
@@ -155,7 +155,7 @@ class _AppSheetState extends State<AppSheet> {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-      HapticFeedback.selectionClick();
+      NkHaptics.selection();
     }
   }
 
@@ -189,6 +189,11 @@ class _AppSheetState extends State<AppSheet> {
                 top: Radius.circular(NkTokens.radii.squircleSheetVal),
               )
             : null,
+        shape: widget.docked
+            ? NkTokens.radii.squircleSheetBorder()
+            : NkTokens.radii.squircleCardBorder(
+                radius: NkTokens.radii.squircleSheetVal,
+              ),
         padding: EdgeInsets.fromLTRB(
           12.0,
           spacing8,
@@ -222,24 +227,22 @@ class _AppSheetState extends State<AppSheet> {
 
               // Header Area (Stack for absolute horizontal centering)
               () {
-                final hasLeading =
-                    widget.onBack != null ||
-                    widget.leadingAction != null ||
-                    widget.scrollLeadingAction != null;
-                final hasTrailingAction = widget.trailingAction != null;
-                final leadingWidth = hasLeading ? 40.0 : 0.0;
-                final trailingWidth = 40.0 + (hasTrailingAction ? 40.0 : 0.0);
-                final symmetricalMargin =
-                    (leadingWidth > trailingWidth
-                        ? leadingWidth
-                        : trailingWidth) +
-                    12.0;
-                final horizontalPadding = symmetricalMargin > 88.0
-                    ? symmetricalMargin
-                    : 88.0;
+                final leadingCount =
+                    (widget.onBack != null ||
+                        widget.leadingAction != null ||
+                        widget.scrollLeadingAction != null)
+                    ? 1
+                    : 0;
+                final trailingCount = widget.trailingAction != null ? 2 : 1;
+                final maxButtonCount = leadingCount > trailingCount
+                    ? leadingCount
+                    : trailingCount;
+                final horizontalPadding =
+                    (maxButtonCount * NkTokens.touchTarget.minInteractive) +
+                    spacing4;
 
                 return SizedBox(
-                  height: 44,
+                  height: NkTokens.touchTarget.minInteractive,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -386,6 +389,77 @@ class _AppSheetState extends State<AppSheet> {
   }
 }
 
+/// Reusable 48x48 minimum hit target wrapper around a 36x36 visual circle icon button.
+class NkCircleIconButton extends StatelessWidget {
+  const NkCircleIconButton({
+    super.key,
+    required this.p,
+    required this.icon,
+    required this.onTap,
+    this.tooltip,
+    this.semanticsLabel,
+    this.iconColor,
+    this.iconSize = 20,
+    this.circleSize = 36,
+    this.backgroundColor,
+    this.borderColor,
+  });
+
+  final Palette p;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+  final String? semanticsLabel;
+  final Color? iconColor;
+  final double iconSize;
+  final double circleSize;
+  final Color? backgroundColor;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button = ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: NkTokens.touchTarget.minInteractive,
+        minHeight: NkTokens.touchTarget.minInteractive,
+      ),
+      child: Center(
+        widthFactor: 1.0,
+        heightFactor: 1.0,
+        child: Container(
+          width: circleSize,
+          height: circleSize,
+          decoration: BoxDecoration(
+            color: backgroundColor ?? p.surface3,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: borderColor ?? p.border.withValues(alpha: 0.5),
+              width: NkTokens.borders.hairline,
+            ),
+          ),
+          child: Icon(icon, color: iconColor ?? p.text2, size: iconSize),
+        ),
+      ),
+    );
+
+    if (semanticsLabel != null) {
+      button = Semantics(label: semanticsLabel, button: true, child: button);
+    }
+
+    if (tooltip != null) {
+      button = Tooltip(message: tooltip!, child: button);
+    }
+
+    return PressableScale(
+      onTap: () {
+        AppHaptics.tap();
+        onTap();
+      },
+      child: button,
+    );
+  }
+}
+
 class _HeaderCircleButton extends StatelessWidget {
   const _HeaderCircleButton({
     required this.p,
@@ -407,38 +481,12 @@ class _HeaderCircleButton extends StatelessWidget {
         ? 'Back'.localized(context)
         : 'Close sheet'.localized(context);
 
-    return PressableScale(
-      onTap: () {
-        AppHaptics.tap();
-        onTap();
-      },
-      child: Tooltip(
-        message: tooltipText,
-        child: Semantics(
-          label: semanticsText,
-          button: true,
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Align(
-              alignment: Alignment.center,
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: p.surface3,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: p.border.withValues(alpha: 0.5),
-                    width: 0.5,
-                  ),
-                ),
-                child: Icon(icon, color: p.text2, size: 20),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return NkCircleIconButton(
+      p: p,
+      icon: icon,
+      onTap: onTap,
+      tooltip: tooltipText,
+      semanticsLabel: semanticsText,
     );
   }
 }
@@ -470,7 +518,7 @@ class AppSheetLargeTitle extends StatelessWidget {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-      HapticFeedback.selectionClick();
+      NkHaptics.selection();
       return;
     }
     final primary = PrimaryScrollController.maybeOf(context);
@@ -480,7 +528,7 @@ class AppSheetLargeTitle extends StatelessWidget {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-      HapticFeedback.selectionClick();
+      NkHaptics.selection();
       return;
     }
     final scrollable = Scrollable.maybeOf(context);
@@ -490,7 +538,7 @@ class AppSheetLargeTitle extends StatelessWidget {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
       );
-      HapticFeedback.selectionClick();
+      NkHaptics.selection();
     }
   }
 

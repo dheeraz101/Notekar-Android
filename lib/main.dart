@@ -7,6 +7,7 @@ import 'package:notekar/l10n/app_localizations.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/screens/note_kar_home.dart';
 import 'package:notekar/services/media_storage_service.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
 import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/utils/update_service.dart';
@@ -240,8 +241,7 @@ class NoteKarAppState extends State<NoteKarApp> {
       dialogTheme: DialogThemeData(
         backgroundColor: p.surface2,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+        shape: NkTokens.radii.squircleCardBorder(
           side: BorderSide(
             color: p.border.withValues(alpha: isAmoled ? 0.8 : 0.4),
           ),
