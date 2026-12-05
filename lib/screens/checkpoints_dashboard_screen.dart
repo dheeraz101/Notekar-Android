@@ -327,86 +327,101 @@ class _CheckpointsDashboardScreenState
   }
 
   Widget _buildHabitFilterBar(Palette p, List<CheckpointPreset> presets) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        children: [
-          // "All Habits" Chip
-          PressableScale(
-            onTap: () {
-              HapticFeedback.selectionClick();
-              setState(() => _selectedPresetId = null);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              margin: const EdgeInsets.only(right: 8),
-              decoration: BoxDecoration(
-                color: _selectedPresetId == null ? p.accent : p.surface2,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: _selectedPresetId == null
-                      ? p.accent
-                      : p.border.withValues(alpha: 0.5),
-                ),
-              ),
-              child: Text(
-                'All Habits'.localized(context),
-                style: TextStyle(
-                  color: _selectedPresetId == null ? Colors.white : p.text,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-          ...presets.map((preset) {
-            final isSelected = _selectedPresetId == preset.id;
-            return PressableScale(
-              key: ValueKey('filter_${preset.id}'),
+    return ShaderMask(
+      shaderCallback: (Rect bounds) {
+        return const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Colors.white, Colors.white, Colors.transparent],
+          stops: [0.0, 0.90, 1.0],
+        ).createShader(bounds);
+      },
+      blendMode: BlendMode.dstIn,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.only(right: 16),
+        child: Row(
+          children: [
+            // "All Habits" Chip
+            PressableScale(
               onTap: () {
                 HapticFeedback.selectionClick();
-                setState(() => _selectedPresetId = preset.id);
+                setState(() => _selectedPresetId = null);
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 14,
                   vertical: 8,
                 ),
                 margin: const EdgeInsets.only(right: 8),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? p.accent.withValues(alpha: 0.18)
-                      : p.surface2,
+                  color: _selectedPresetId == null ? p.accent : p.surface2,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: isSelected
+                    color: _selectedPresetId == null
                         ? p.accent
                         : p.border.withValues(alpha: 0.5),
-                    width: isSelected ? 1.5 : 1.0,
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(preset.emoji, style: const TextStyle(fontSize: 13)),
-                    const SizedBox(width: 5),
-                    Text(
-                      preset.label,
-                      style: TextStyle(
-                        color: isSelected ? p.accent : p.text,
-                        fontSize: 12.5,
-                        fontWeight: isSelected
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'All Habits'.localized(context),
+                  style: TextStyle(
+                    color: _selectedPresetId == null ? Colors.white : p.text,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            );
-          }),
-        ],
+            ),
+            ...presets.map((preset) {
+              final isSelected = _selectedPresetId == preset.id;
+              return PressableScale(
+                key: ValueKey('filter_${preset.id}'),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _selectedPresetId = preset.id);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  margin: const EdgeInsets.only(right: 8),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? p.accent.withValues(alpha: 0.18)
+                        : p.surface2,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: isSelected
+                          ? p.accent
+                          : p.border.withValues(alpha: 0.5),
+                      width: isSelected ? 1.5 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(preset.emoji, style: const TextStyle(fontSize: 13)),
+                      const SizedBox(width: 5),
+                      Text(
+                        preset.label,
+                        style: TextStyle(
+                          color: isSelected ? p.accent : p.text,
+                          fontSize: 12.5,
+                          fontWeight: isSelected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
@@ -468,7 +483,7 @@ class _CheckpointsDashboardScreenState
                         ),
                         Text(
                           stats.totalLoggedCount > 0
-                              ? '${stats.totalLoggedCount} logs • ${stats.consistencyLevel}'
+                              ? '${stats.totalLoggedCount == 1 ? '1 log' : '${stats.totalLoggedCount} logs'} • ${stats.consistencyLevel}'
                               : 'No logs recorded yet',
                           style: TextStyle(color: p.text2, fontSize: 12),
                         ),
@@ -791,7 +806,7 @@ class _CheckpointsDashboardScreenState
               // Matrix Header (Day Labels)
               Row(
                 children: [
-                  const SizedBox(width: 90), // Offset for habit label
+                  const SizedBox(width: 120), // Offset for habit label
                   ...last7Days.map((day) {
                     final dayLabel = _dayOfWeekShort(day.weekday);
                     final dayNum = day.day.toString();
@@ -832,7 +847,7 @@ class _CheckpointsDashboardScreenState
                   child: Row(
                     children: [
                       SizedBox(
-                        width: 90,
+                        width: 120,
                         child: Row(
                           children: [
                             Text(
@@ -1001,7 +1016,9 @@ class _CheckpointsDashboardScreenState
                           ),
                         ),
                         Text(
-                          '${stats.totalLoggedCount} logs',
+                          stats.totalLoggedCount == 1
+                              ? '1 log'
+                              : '${stats.totalLoggedCount} logs',
                           style: TextStyle(color: p.text3, fontSize: 10.5),
                         ),
                       ],
