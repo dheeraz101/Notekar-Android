@@ -14,10 +14,15 @@ class GoalsService {
 
   static const String _storageKey = 'notekar_goals_list_v1';
 
+  Zone? _writeZone;
   Future<void> _writeQueue = Future<void>.value();
   int _milestoneCounter = 0;
 
   Future<T> _enqueue<T>(Future<T> Function() action) {
+    if (_writeZone != null && _writeZone != Zone.current) {
+      _writeQueue = Future<void>.value();
+    }
+    _writeZone = Zone.current;
     final completer = Completer<T>();
     _writeQueue = _writeQueue.then((_) async {
       try {
