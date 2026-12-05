@@ -321,7 +321,7 @@ class _AppSheetState extends State<AppSheet> {
                             _HeaderCircleButton(
                               p: p,
                               icon: Icons.close_rounded,
-                              onTap: () => Navigator.of(context).pop(),
+                              onTap: () => Navigator.of(context).maybePop(),
                             ),
                           ],
                         ),

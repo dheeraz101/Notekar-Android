@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
 import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:notekar/dialogs/note_preview_sheet.dart';
 import 'package:notekar/dialogs/timeline_filter_sheet.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
@@ -54,9 +55,11 @@ class _NoteSearchDialogState extends State<NoteSearchDialog> {
       controller: _scrollController,
       showLargeTitle: false,
       removeBottomPadding: true,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 410),
-        height: math.min(MediaQuery.sizeOf(context).height * 0.68, 590),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 410,
+          maxHeight: math.min(MediaQuery.sizeOf(context).height * 0.68, 590),
+        ),
         child: NoteSearchContent(
           p: widget.p,
           entries: widget.entries,
@@ -110,7 +113,7 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
     super.initState();
     _knownTags = TagService.instance.getUsedTags(widget.entries);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _focusNode.requestFocus();
+      if (mounted) _focusNode.requestFocus();
     });
   }
 
@@ -344,24 +347,30 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
 
   Future<void> _openDateFilter() async {
     if (widget.entries.isEmpty) return;
-    final latest = _selectedDateKey == null
-        ? DateTime.fromMillisecondsSinceEpoch(widget.entries.first.timestamp)
-        : dateFromKey(_selectedDateKey!);
+    final timestamps = widget.entries.map((e) => e.timestamp).toList()..sort();
+    final earliest = DateTime.fromMillisecondsSinceEpoch(timestamps.first);
+    final latest = DateTime.fromMillisecondsSinceEpoch(timestamps.last);
     final now = DateTime.now();
-    final earliest = widget.entries.isNotEmpty
-        ? DateTime.fromMillisecondsSinceEpoch(widget.entries.last.timestamp)
-        : now.subtract(const Duration(days: 365));
+    final minDate = DateTime(earliest.year, earliest.month, earliest.day);
+    final maxDate = latest.isAfter(now)
+        ? DateTime(latest.year, latest.month, latest.day, 23, 59, 59)
+        : DateTime(now.year, now.month, now.day, 23, 59, 59);
+    var initial = _selectedDateKey == null
+        ? latest
+        : dateFromKey(_selectedDateKey!);
+    if (initial.isBefore(minDate)) initial = minDate;
+    if (initial.isAfter(maxDate)) initial = maxDate;
 
     final picked = await AppDatePickerSheet.show(
       context,
       p: widget.p,
       title: 'Pick Specific Date'.localized(context),
-      initialDateTime: latest,
+      initialDateTime: initial,
       mode: CupertinoDatePickerMode.date,
-      minimumDate: DateTime(earliest.year, earliest.month, earliest.day),
-      maximumDate: DateTime(now.year, now.month, now.day, 23, 59, 59),
+      minimumDate: minDate,
+      maximumDate: maxDate,
     );
-    if (picked == null) return;
+    if (!mounted || picked == null) return;
     setState(() {
       _selectedDateKey = dateKey(picked);
       _filter = 'date';
@@ -382,6 +391,7 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
       categories: cats,
       hashtags: _knownTags,
     );
+    if (!mounted) return;
     if (res != null) {
       setState(() {
         _filterCriteria = res;
@@ -594,6 +604,20 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
                                 b: entry,
                               );
                             }
+                          } else {
+                            HapticFeedback.selectionClick();
+                            NotePreviewSheet.show(
+                              context,
+                              p: widget.p,
+                              note: entry.note,
+                              title: timeOnly(entry.timestamp),
+                              category: entry.category,
+                              dateStr: formatMomentDateTime(entry.timestamp),
+                              imagePath: entry.imagePath,
+                              voicePath: entry.voicePath,
+                              voiceDurationMs: entry.voiceDurationMs,
+                              voicePaths: entry.voicePaths,
+                            );
                           }
                         },
                         onLongPress: () {
