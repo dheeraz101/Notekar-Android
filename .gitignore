@@ -184,6 +184,9 @@ BUG_AND_UX_AUDIT_REPORT.md
 **/*AUDIT*.md
 *UX_AUDIT*.md
 **/*UX_AUDIT*.md
+!.agents/
+!.agents/workflows/
+!.agents/workflows/*.md
 *BUG_REPORT*.md
 **/*BUG_REPORT*.md
 *QA_REPORT*.md

@@ -68,21 +68,21 @@ jobs:
 
       - name: Pre-cache Kotlin Compiler Embeddable Artifact
         run: |
-          KOTLIN_DIR="$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.2.20"
+          KOTLIN_DIR="$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.3.20"
           JAR_DIR="$KOTLIN_DIR/bb8331b7585e36ea311825b01a1c06860c055fd1"
           POM_DIR="$KOTLIN_DIR/b0e635c9dc54ff7f8bee3ffe88a6e0947332d14b"
           mkdir -p "$JAR_DIR" "$POM_DIR"
 
-          if [ ! -f "$JAR_DIR/kotlin-compiler-embeddable-2.2.20.jar" ]; then
-            echo "Pre-fetching kotlin-compiler-embeddable-2.2.20.jar from resilient mirrors..."
-            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.2.20.jar" || \
-            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.2.20.jar"
+          if [ ! -f "$JAR_DIR/kotlin-compiler-embeddable-2.3.20.jar" ]; then
+            echo "Pre-fetching kotlin-compiler-embeddable-2.3.20.jar from resilient mirrors..."
+            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.3.20.jar" || \
+            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.3.20.jar"
           fi
 
-          if [ ! -f "$POM_DIR/kotlin-compiler-embeddable-2.2.20.pom" ]; then
-            echo "Pre-fetching kotlin-compiler-embeddable-2.2.20.pom from resilient mirrors..."
-            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.2.20.pom" || \
-            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.2.20.pom"
+          if [ ! -f "$POM_DIR/kotlin-compiler-embeddable-2.3.20.pom" ]; then
+            echo "Pre-fetching kotlin-compiler-embeddable-2.3.20.pom from resilient mirrors..."
+            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.3.20.pom" || \
+            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.3.20.pom"
           fi
           echo "Kotlin compiler embeddable pre-cached successfully."
 
@@ -101,6 +101,10 @@ jobs:
 
       - name: Run tests with coverage
         run: flutter test --coverage
+
+      - name: Verify Android Kotlin Compilation
+        working-directory: android
+        run: ./gradlew :app:compileDebugKotlin --no-daemon
 
       - name: Verify Android Build Compilation
         run: flutter build apk --debug --no-pub --android-skip-build-dependency-validation

@@ -117,27 +117,28 @@ jobs:
 
       - name: Pre-cache Kotlin Compiler Embeddable Artifact
         run: |
-          KOTLIN_DIR="$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.2.20"
+          KOTLIN_DIR="$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.3.20"
           JAR_DIR="$KOTLIN_DIR/bb8331b7585e36ea311825b01a1c06860c055fd1"
           POM_DIR="$KOTLIN_DIR/b0e635c9dc54ff7f8bee3ffe88a6e0947332d14b"
           mkdir -p "$JAR_DIR" "$POM_DIR"
 
-          if [ ! -f "$JAR_DIR/kotlin-compiler-embeddable-2.2.20.jar" ]; then
-            echo "Pre-fetching kotlin-compiler-embeddable-2.2.20.jar from resilient mirrors..."
-            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.2.20.jar" || \
-            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.2.20.jar"
+          if [ ! -f "$JAR_DIR/kotlin-compiler-embeddable-2.3.20.jar" ]; then
+            echo "Pre-fetching kotlin-compiler-embeddable-2.3.20.jar from resilient mirrors..."
+            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.3.20.jar" || \
+            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.jar" -o "$JAR_DIR/kotlin-compiler-embeddable-2.3.20.jar"
           fi
 
-          if [ ! -f "$POM_DIR/kotlin-compiler-embeddable-2.2.20.pom" ]; then
-            echo "Pre-fetching kotlin-compiler-embeddable-2.2.20.pom from resilient mirrors..."
-            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.2.20.pom" || \
-            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.2.20/kotlin-compiler-embeddable-2.2.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.2.20.pom"
+          if [ ! -f "$POM_DIR/kotlin-compiler-embeddable-2.3.20.pom" ]; then
+            echo "Pre-fetching kotlin-compiler-embeddable-2.3.20.pom from resilient mirrors..."
+            curl -f -L --retry 3 "https://mirrors.tencent.com/nexus/repository/maven-public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.3.20.pom" || \
+            curl -f -L --retry 3 "https://maven.aliyun.com/repository/public/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.pom" -o "$POM_DIR/kotlin-compiler-embeddable-2.3.20.pom"
           fi
           echo "Kotlin compiler embeddable pre-cached successfully."
 
       - name: Run Quality Gate Verification
         run: |
-          flutter analyze
+          dart format --output=none --set-exit-if-changed lib/ test/
+          flutter analyze --fatal-infos --fatal-warnings
           curl -s -L https://github.com/isar/isar/releases/download/3.1.0+1/libisar_linux_x64.so -o libisar.so
           flutter test
 
@@ -269,12 +270,13 @@ jobs:
           UNIVERSAL_SHA=$(sha256sum "$UNIVERSAL_APK" | awk '{print $1}')
           VT_URL="https://www.virustotal.com/gui/file/${UNIVERSAL_SHA}"
 
-          # Initialize default/fallback virustotal values
+          # Initialize VirusTotal state (never emit false 0/60 when skipped or failed)
+          VT_SCANNED=false
           MALICIOUS=0
-          UNDETECTED=60
-          TOTAL=60
+          UNDETECTED=0
+          TOTAL=0
           SCAN_DATE=$(date +%s)
-          VT_JSON='{"url":"'"$VT_URL"'","malicious":0,"undetected":60,"total":60,"scanDate":'$SCAN_DATE'}'
+          VT_JSON='{"url":"'"$VT_URL"'","status":"unavailable","scanDate":'$SCAN_DATE'}'
 
           if [ -n "$VIRUSTOTAL_API_KEY" ]; then
             echo "🛡️ Fetching upload URL from VirusTotal..."
@@ -323,6 +325,7 @@ jobs:
                   SCAN_DATE_VAL=$(echo "$VT_REPORT" | jq -r '.data.attributes.last_analysis_date // 0')
           
                   if [ "$TOTAL_COUNT" -gt 0 ]; then
+                    VT_SCANNED=true
                     MALICIOUS=$MALICIOUS_COUNT
                     UNDETECTED=$UNDETECTED_COUNT
                     TOTAL=$TOTAL_COUNT
@@ -372,10 +375,18 @@ jobs:
           # Format the last scan date
           SCAN_DATE_STR=$(date -d "@$SCAN_DATE" +"%B %d, %Y" 2>/dev/null || date -r "$SCAN_DATE" +"%B %d, %Y")
 
-          if [ "$MALICIOUS" -eq 0 ]; then
-            VT_STATUS="Undetected by 60+ engines"
+          if [ "$VT_SCANNED" = "true" ]; then
+            if [ "$MALICIOUS" -eq 0 ]; then
+              VT_STATUS="Undetected by ${TOTAL} engines"
+            else
+              VT_STATUS="Detected by ${MALICIOUS} / ${TOTAL} engines"
+            fi
+          elif [ -z "$VIRUSTOTAL_API_KEY" ]; then
+            VT_STATUS="Scan skipped (API key not configured)"
+            VT_JSON='{"url":"'"$VT_URL"'","status":"skipped","scanDate":'$SCAN_DATE'}'
           else
-            VT_STATUS="Detected by ${MALICIOUS} / ${TOTAL} engines"
+            VT_STATUS="Unavailable (scan failed or timed out)"
+            VT_JSON='{"url":"'"$VT_URL"'","status":"unavailable","scanDate":'$SCAN_DATE'}'
           fi
 
           # Format Integrity and Security sections in /tmp/release_notes.md
