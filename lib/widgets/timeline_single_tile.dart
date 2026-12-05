@@ -205,384 +205,450 @@ class TimelineSingleTile extends StatelessWidget {
                       onTap ??
                       ((hasNote || hasMedia) ? openSinglePreview : onEditNote),
                   onLongPress: onLongPress,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: compact ? 9 : 12,
-                      vertical: compact ? 5 : 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? p.surface3
-                          : (rainbowCards
-                                ? Color.alphaBlend(
-                                    meta.color.withValues(alpha: 0.12),
-                                    p.surface2,
-                                  )
-                                : p.surface2),
-                      borderRadius: tileRadius,
-                      border: Border.all(
+                  child: ClipRRect(
+                    borderRadius: tileRadius,
+                    child: Container(
+                      decoration: BoxDecoration(
                         color: selected
-                            ? p.accent.withValues(alpha: 0.4)
+                            ? p.surface3
                             : (rainbowCards
-                                  ? meta.color.withValues(alpha: 0.35)
-                                  : p.border.withValues(alpha: 0.55)),
+                                  ? Color.alphaBlend(
+                                      meta.color.withValues(alpha: 0.12),
+                                      p.surface2,
+                                    )
+                                  : p.surface2),
+                        borderRadius: tileRadius,
+                        border: Border.all(
+                          color: selected
+                              ? p.accent.withValues(alpha: 0.4)
+                              : (rainbowCards
+                                    ? meta.color.withValues(alpha: 0.35)
+                                    : p.border.withValues(alpha: 0.55)),
+                        ),
                       ),
-                    ),
-                    child: isGodMode
-                        ? Row(
-                            children: [
-                              Text(
-                                datePretty(moment.timestamp),
-                                style: TextStyle(
-                                  color: p.text,
-                                  fontSize: compact ? 11.5 : 12.5,
-                                  fontWeight: FontWeight.w700,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: compact ? 6 : 8),
-                              Text(
-                                '•',
-                                style: TextStyle(
-                                  color: p.text3,
-                                  fontSize: compact ? 10 : 12,
-                                ),
-                              ),
-                              SizedBox(width: compact ? 6 : 8),
-                              Expanded(
-                                child: Text(
-                                  'Access granted',
-                                  style: TextStyle(
-                                    color: p.text,
-                                    fontSize: compact ? 11.5 : 12.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Top Row: Time, Bullet, Category Badge, Spacer, Action Button
-                              Row(
-                                children: [
-                                  Text(
-                                    timeOnly(moment.timestamp),
-                                    style: TextStyle(
-                                      color: p.text,
-                                      fontSize: compact ? 12.0 : 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: compact ? 6 : 8),
-                                  Text(
-                                    '•',
-                                    style: TextStyle(
-                                      color: p.text3,
-                                      fontSize: compact ? 11 : 13,
-                                    ),
-                                  ),
-                                  SizedBox(width: compact ? 6 : 8),
-                                  if (moment.category != null &&
-                                      moment.category!.trim().isNotEmpty) ...[
-                                    _SingleCategoryBadge(
-                                      p: p,
-                                      category: moment.category!,
-                                      compact: compact,
-                                    ),
-                                    SizedBox(width: compact ? 5 : 7),
-                                  ],
-                                  const Spacer(),
-                                  PressableScale(
-                                    onTap: onEditNote,
-                                    child: SizedBox(
-                                      width:
-                                          NkTokens.touchTarget.minInteractive,
-                                      height:
-                                          NkTokens.touchTarget.minInteractive,
-                                      child: Center(
-                                        child: Icon(
-                                          hasNote
-                                              ? Icons.edit_rounded
-                                              : Icons.add_rounded,
-                                          size: compact ? 14 : 16,
-                                          color: p.text3,
+                      child: Stack(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              compact ? 12.5 : 15.5,
+                              compact ? 5 : 8,
+                              compact ? 9 : 12,
+                              compact ? 5 : 8,
+                            ),
+                            child: isGodMode
+                                ? Row(
+                                    children: [
+                                      Text(
+                                        datePretty(moment.timestamp),
+                                        style: TextStyle(
+                                          color: p.text,
+                                          fontSize: compact ? 11.5 : 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              // Text Note & Tags below top row
-                              if (hasNote) ...[
-                                const SizedBox(height: 5),
-                                GestureDetector(
-                                  onTap: openSinglePreview,
-                                  behavior: HitTestBehavior.opaque,
-                                  child: Builder(
-                                    builder: (ctx) {
-                                      final rawTags =
-                                          NoteTagExtractor.extractHashtags(
-                                            moment.note,
-                                          );
-                                      final momentCat = (moment.category ?? '')
-                                          .toLowerCase()
-                                          .trim();
-                                      final tags = rawTags
-                                          .where((t) {
-                                            final cleanT = t
-                                                .toLowerCase()
-                                                .replaceAll('#', '')
-                                                .trim();
-                                            return cleanT != momentCat;
-                                          })
-                                          .toSet()
-                                          .toList();
-                                      final clean =
-                                          NoteTagExtractor.cleanBodyText(
-                                            moment.note,
-                                          );
-                                      return Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          if (clean.isNotEmpty)
-                                            ExpandableTimelineNote(
-                                              text: clean,
-                                              p: p,
-                                              compact: compact,
-                                              collapsedMaxLines: compact
-                                                  ? 2
-                                                  : 4,
-                                              style: TextStyle(
-                                                color: p.text2,
-                                                fontSize: compact ? 13.5 : 15.5,
-                                                height: 1.42,
-                                                letterSpacing: -0.18,
-                                              ),
-                                            ),
-                                          if (tags.isNotEmpty) ...[
-                                            if (clean.isNotEmpty)
-                                              const SizedBox(height: 5),
-                                            Wrap(
-                                              spacing: 5,
-                                              runSpacing: 4,
-                                              children: tags.map((t) {
-                                                final actTag = TagService
-                                                    .instance
-                                                    .findActivityTag(t);
-                                                return Container(
-                                                  padding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 7.0,
-                                                        vertical: 2.5,
-                                                      ),
-                                                  decoration: BoxDecoration(
-                                                    color: p.surface3,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          7,
-                                                        ),
-                                                    border: Border.all(
-                                                      color: p.border
-                                                          .withValues(
-                                                            alpha: 0.5,
-                                                          ),
-                                                      width: 0.7,
-                                                    ),
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisSize:
-                                                        MainAxisSize.min,
-                                                    children: [
-                                                      Icon(
-                                                        actTag?.icon ??
-                                                            CupertinoIcons
-                                                                .tag_fill,
-                                                        size: 11.5,
-                                                        color: p.accent,
-                                                      ),
-                                                      const SizedBox(width: 4),
-                                                      Text(
-                                                        actTag?.label ??
-                                                            TagService.stripHash(
-                                                              t,
-                                                            ),
-                                                        style: TextStyle(
-                                                          color: p.text2,
-                                                          fontSize: 11.5,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                );
-                                              }).toList(),
-                                            ),
-                                          ],
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-
-                              // Combined collapsed voice & photo pills on same line
-                              if (isVoiceCollapsed &&
-                                  isImageCollapsed &&
-                                  moment.voicePaths.isNotEmpty &&
-                                  moment.imagePath != null &&
-                                  moment.imagePath!.trim().isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6.0),
-                                  child: Wrap(
-                                    spacing: 8,
-                                    runSpacing: 4,
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    children: [
-                                      TimelineVoicePlayerPill.buildCollapsedPill(
-                                        p: p,
-                                        count: moment.voicePaths.length,
-                                        onToggleCollapse: onToggleVoiceCollapse,
-                                        compact: compact,
+                                      SizedBox(width: compact ? 6 : 8),
+                                      Text(
+                                        '•',
+                                        style: TextStyle(
+                                          color: p.text3,
+                                          fontSize: compact ? 10 : 12,
+                                        ),
                                       ),
-                                      TimelineMediaAttachmentCard.buildCollapsedPill(
-                                        p: p,
-                                        imagePath: moment.imagePath,
-                                        onToggleCollapse: onToggleImageCollapse,
-                                        compact: compact,
+                                      SizedBox(width: compact ? 6 : 8),
+                                      Expanded(
+                                        child: Text(
+                                          'Access granted',
+                                          style: TextStyle(
+                                            color: p.text,
+                                            fontSize: compact ? 11.5 : 12.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
                                       ),
                                     ],
-                                  ),
-                                )
-                              else ...[
-                                // Voice Notes below text
-                                if (isVoiceCollapsed &&
-                                    moment.voicePaths.isNotEmpty)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6.0),
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child:
-                                          TimelineVoicePlayerPill.buildCollapsedPill(
-                                            p: p,
-                                            count: moment.voicePaths.length,
-                                            onToggleCollapse:
-                                                onToggleVoiceCollapse,
-                                            compact: compact,
-                                          ),
-                                    ),
                                   )
-                                else if (moment.voicePaths.isNotEmpty)
-                                  Column(
+                                : Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      if (onToggleVoiceCollapse != null)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 6.0,
-                                            bottom: 2.0,
+                                      // Top Row: Time, Bullet, Category Badge, Spacer, Action Button
+                                      Row(
+                                        children: [
+                                          Text(
+                                            timeOnly(moment.timestamp),
+                                            style: TextStyle(
+                                              color: p.text,
+                                              fontSize: compact ? 12.0 : 13.5,
+                                              fontWeight: FontWeight.w700,
+                                              fontFeatures: const [
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
                                           ),
-                                          child: Align(
-                                            alignment: Alignment.centerLeft,
-                                            child: PressableScale(
-                                              onTap: () {
-                                                HapticFeedback.selectionClick();
-                                                onToggleVoiceCollapse?.call();
-                                              },
-                                              child: Container(
-                                                height: compact ? 26 : 28,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 9,
-                                                    ),
-                                                decoration: BoxDecoration(
-                                                  color: p.surface3.withValues(
-                                                    alpha: 0.55,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        compact ? 8 : 9,
-                                                      ),
-                                                  border: Border.all(
-                                                    color: p.border.withValues(
-                                                      alpha: 0.45,
-                                                    ),
-                                                    width: 0.8,
-                                                  ),
+                                          SizedBox(width: compact ? 6 : 8),
+                                          Text(
+                                            '•',
+                                            style: TextStyle(
+                                              color: p.text3,
+                                              fontSize: compact ? 11 : 13,
+                                            ),
+                                          ),
+                                          SizedBox(width: compact ? 6 : 8),
+                                          if (moment.category != null &&
+                                              moment.category!
+                                                  .trim()
+                                                  .isNotEmpty) ...[
+                                            _SingleCategoryBadge(
+                                              p: p,
+                                              category: moment.category!,
+                                              compact: compact,
+                                            ),
+                                            SizedBox(width: compact ? 5 : 7),
+                                          ],
+                                          const Spacer(),
+                                          PressableScale(
+                                            onTap: onEditNote,
+                                            child: SizedBox(
+                                              width: NkTokens
+                                                  .touchTarget
+                                                  .minInteractive,
+                                              height: NkTokens
+                                                  .touchTarget
+                                                  .minInteractive,
+                                              child: Center(
+                                                child: Icon(
+                                                  hasNote
+                                                      ? Icons.edit_rounded
+                                                      : Icons.add_rounded,
+                                                  size: compact ? 14 : 16,
+                                                  color: p.text3,
                                                 ),
-                                                child: Row(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Icon(
-                                                      CupertinoIcons.mic_fill,
-                                                      size: compact ? 12 : 13,
-                                                      color: p.accent,
-                                                    ),
-                                                    const SizedBox(width: 5),
-                                                    Text(
-                                                      '${moment.voicePaths.length} Voice Memo${moment.voicePaths.length > 1 ? "s" : ""}',
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+
+                                      // Text Note & Tags below top row
+                                      if (hasNote) ...[
+                                        const SizedBox(height: 5),
+                                        GestureDetector(
+                                          onTap: openSinglePreview,
+                                          behavior: HitTestBehavior.opaque,
+                                          child: Builder(
+                                            builder: (ctx) {
+                                              final rawTags =
+                                                  NoteTagExtractor.extractHashtags(
+                                                    moment.note,
+                                                  );
+                                              final momentCat =
+                                                  (moment.category ?? '')
+                                                      .toLowerCase()
+                                                      .trim();
+                                              final tags = rawTags
+                                                  .where((t) {
+                                                    final cleanT = t
+                                                        .toLowerCase()
+                                                        .replaceAll('#', '')
+                                                        .trim();
+                                                    return cleanT != momentCat;
+                                                  })
+                                                  .toSet()
+                                                  .toList();
+                                              final clean =
+                                                  NoteTagExtractor.cleanBodyText(
+                                                    moment.note,
+                                                  );
+                                              return Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  if (clean.isNotEmpty)
+                                                    ExpandableTimelineNote(
+                                                      text: clean,
+                                                      p: p,
+                                                      compact: compact,
+                                                      collapsedMaxLines: compact
+                                                          ? 2
+                                                          : 4,
                                                       style: TextStyle(
                                                         color: p.text2,
                                                         fontSize: compact
-                                                            ? 10.5
-                                                            : 11.5,
-                                                        fontWeight:
-                                                            FontWeight.w600,
+                                                            ? 13.5
+                                                            : 15.5,
+                                                        height: 1.42,
+                                                        letterSpacing: -0.18,
                                                       ),
                                                     ),
-                                                    const SizedBox(width: 4),
-                                                    Icon(
-                                                      CupertinoIcons.chevron_up,
-                                                      size: compact ? 10 : 11,
-                                                      color: p.text3,
+                                                  if (tags.isNotEmpty) ...[
+                                                    if (clean.isNotEmpty)
+                                                      const SizedBox(height: 5),
+                                                    Wrap(
+                                                      spacing: 5,
+                                                      runSpacing: 4,
+                                                      children: tags.map((t) {
+                                                        final actTag = TagService
+                                                            .instance
+                                                            .findActivityTag(t);
+                                                        return Container(
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                horizontal: 7.0,
+                                                                vertical: 2.5,
+                                                              ),
+                                                          decoration: BoxDecoration(
+                                                            color: p.surface3,
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  7,
+                                                                ),
+                                                            border: Border.all(
+                                                              color: p.border
+                                                                  .withValues(
+                                                                    alpha: 0.5,
+                                                                  ),
+                                                              width: 0.7,
+                                                            ),
+                                                          ),
+                                                          child: Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: [
+                                                              Icon(
+                                                                actTag?.icon ??
+                                                                    CupertinoIcons
+                                                                        .tag_fill,
+                                                                size: 11.5,
+                                                                color: p.accent,
+                                                              ),
+                                                              const SizedBox(
+                                                                width: 4,
+                                                              ),
+                                                              Text(
+                                                                actTag?.label ??
+                                                                    TagService.stripHash(
+                                                                      t,
+                                                                    ),
+                                                                style: TextStyle(
+                                                                  color:
+                                                                      p.text2,
+                                                                  fontSize:
+                                                                      11.5,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        );
+                                                      }).toList(),
                                                     ),
                                                   ],
-                                                ),
-                                              ),
-                                            ),
+                                                ],
+                                              );
+                                            },
                                           ),
                                         ),
-                                      for (final vp in moment.voicePaths) ...[
-                                        const SizedBox(height: 5),
-                                        TimelineVoicePlayerPill(
-                                          p: p,
-                                          voicePath: vp,
-                                          durationMs:
-                                              moment.voiceDurationMs ?? 0,
-                                          compact: compact,
-                                        ),
+                                      ],
+
+                                      // Combined collapsed voice & photo pills on same line
+                                      if (isVoiceCollapsed &&
+                                          isImageCollapsed &&
+                                          moment.voicePaths.isNotEmpty &&
+                                          moment.imagePath != null &&
+                                          moment.imagePath!.trim().isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 6.0,
+                                          ),
+                                          child: Wrap(
+                                            spacing: 8,
+                                            runSpacing: 4,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
+                                            children: [
+                                              TimelineVoicePlayerPill.buildCollapsedPill(
+                                                p: p,
+                                                count: moment.voicePaths.length,
+                                                onToggleCollapse:
+                                                    onToggleVoiceCollapse,
+                                                compact: compact,
+                                              ),
+                                              TimelineMediaAttachmentCard.buildCollapsedPill(
+                                                p: p,
+                                                imagePath: moment.imagePath,
+                                                onToggleCollapse:
+                                                    onToggleImageCollapse,
+                                                compact: compact,
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                      else ...[
+                                        // Voice Notes below text
+                                        if (isVoiceCollapsed &&
+                                            moment.voicePaths.isNotEmpty)
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 6.0,
+                                            ),
+                                            child: Align(
+                                              alignment: Alignment.centerLeft,
+                                              child:
+                                                  TimelineVoicePlayerPill.buildCollapsedPill(
+                                                    p: p,
+                                                    count: moment
+                                                        .voicePaths
+                                                        .length,
+                                                    onToggleCollapse:
+                                                        onToggleVoiceCollapse,
+                                                    compact: compact,
+                                                  ),
+                                            ),
+                                          )
+                                        else if (moment.voicePaths.isNotEmpty)
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              if (onToggleVoiceCollapse != null)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        top: 6.0,
+                                                        bottom: 2.0,
+                                                      ),
+                                                  child: Align(
+                                                    alignment:
+                                                        Alignment.centerLeft,
+                                                    child: PressableScale(
+                                                      onTap: () {
+                                                        HapticFeedback.selectionClick();
+                                                        onToggleVoiceCollapse
+                                                            ?.call();
+                                                      },
+                                                      child: Container(
+                                                        height: compact
+                                                            ? 26
+                                                            : 28,
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 9,
+                                                            ),
+                                                        decoration: BoxDecoration(
+                                                          color: p.surface3
+                                                              .withValues(
+                                                                alpha: 0.55,
+                                                              ),
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                compact ? 8 : 9,
+                                                              ),
+                                                          border: Border.all(
+                                                            color: p.border
+                                                                .withValues(
+                                                                  alpha: 0.45,
+                                                                ),
+                                                            width: 0.8,
+                                                          ),
+                                                        ),
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            Icon(
+                                                              CupertinoIcons
+                                                                  .mic_fill,
+                                                              size: compact
+                                                                  ? 12
+                                                                  : 13,
+                                                              color: p.accent,
+                                                            ),
+                                                            const SizedBox(
+                                                              width: 5,
+                                                            ),
+                                                            Text(
+                                                              '${moment.voicePaths.length} Voice Memo${moment.voicePaths.length > 1 ? "s" : ""}',
+                                                              style: TextStyle(
+                                                                color: p.text2,
+                                                                fontSize:
+                                                                    compact
+                                                                    ? 10.5
+                                                                    : 11.5,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                              ),
+                                                            ),
+                                                            const SizedBox(
+                                                              width: 4,
+                                                            ),
+                                                            Icon(
+                                                              CupertinoIcons
+                                                                  .chevron_up,
+                                                              size: compact
+                                                                  ? 10
+                                                                  : 11,
+                                                              color: p.text3,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              for (final vp
+                                                  in moment.voicePaths) ...[
+                                                const SizedBox(height: 5),
+                                                TimelineVoicePlayerPill(
+                                                  p: p,
+                                                  voicePath: vp,
+                                                  durationMs:
+                                                      moment.voiceDurationMs ??
+                                                      0,
+                                                  compact: compact,
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+
+                                        // Photo below voice note
+                                        if (moment.imagePath != null) ...[
+                                          const SizedBox(height: 6),
+                                          TimelineMediaAttachmentCard(
+                                            p: p,
+                                            imagePath: moment.imagePath!,
+                                            isCollapsed: isImageCollapsed,
+                                            onToggleCollapse:
+                                                onToggleImageCollapse,
+                                            compact: compact,
+                                          ),
+                                        ],
                                       ],
                                     ],
                                   ),
-
-                                // Photo below voice note
-                                if (moment.imagePath != null) ...[
-                                  const SizedBox(height: 6),
-                                  TimelineMediaAttachmentCard(
-                                    p: p,
-                                    imagePath: moment.imagePath!,
-                                    isCollapsed: isImageCollapsed,
-                                    onToggleCollapse: onToggleImageCollapse,
-                                    compact: compact,
-                                  ),
-                                ],
-                              ],
-                            ],
                           ),
+                          Positioned(
+                            left: 0,
+                            top: 0,
+                            bottom: 0,
+                            width: 3.5,
+                            child: Container(
+                              color: isGodMode
+                                  ? const Color(0xFFFFC107)
+                                  : meta.color,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
