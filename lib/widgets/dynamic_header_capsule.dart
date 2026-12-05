@@ -267,13 +267,45 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
               child: Builder(
                 builder: (context) {
                   final armed = widget.armedHabit;
+                  if (armed == null &&
+                      widget.activeGoal != null &&
+                      !widget.activeGoal!.hasMilestones) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$durLabel ',
+                          style: TextStyle(
+                            color: p.text,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        Icon(Icons.flag_rounded, size: 12, color: p.text),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            widget.activeGoal!.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: p.text,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
                   final String headerLabel;
                   if (armed != null) {
                     headerLabel =
                         'Ready: ${armed.emoji} ${armed.label} • Tap clock to start';
                   } else if (widget.activeGoal != null) {
-                    headerLabel =
-                        '$durLabel ${widget.activeGoal!.hasMilestones ? '🚀' : '🎯'} ${widget.activeGoal!.title}';
+                    headerLabel = '$durLabel 🚀 ${widget.activeGoal!.title}';
                   } else {
                     headerLabel = '$durLabel ${meta.name}';
                   }
@@ -529,7 +561,10 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                         }
                         return _buildGoalChip(
                           context,
-                          title: '${g.hasMilestones ? '🚀' : '🎯'} ${g.title}',
+                          title: g.hasMilestones ? '🚀 ${g.title}' : g.title,
+                          leadingIcon: g.hasMilestones
+                              ? null
+                              : Icons.flag_rounded,
                           isSelected: widget.activeGoal?.id == g.id,
                           customColor: customGoalColor,
                           onTap: () => widget.onSelectGoal?.call(g),
@@ -786,6 +821,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
     required bool isSelected,
     required VoidCallback onTap,
     Color? customColor,
+    IconData? leadingIcon,
   }) {
     final p = widget.p;
     final effectiveColor = customColor ?? p.accent;
@@ -808,14 +844,36 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
             width: 0.8,
           ),
         ),
-        child: Text(
-          title,
-          style: TextStyle(
-            color: isSelected ? effectiveColor : p.text2,
-            fontSize: 11,
-            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-          ),
-        ),
+        child: leadingIcon == null
+            ? Text(
+                title,
+                style: TextStyle(
+                  color: isSelected ? effectiveColor : p.text2,
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                ),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    leadingIcon,
+                    size: 12,
+                    color: isSelected ? effectiveColor : p.text2,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: isSelected ? effectiveColor : p.text2,
+                      fontSize: 11,
+                      fontWeight: isSelected
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

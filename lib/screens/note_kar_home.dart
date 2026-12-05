@@ -3436,7 +3436,7 @@ class NoteKarHomeState extends State<NoteKarHome>
     final result = await showModalBottomSheet<dynamic>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
+      barrierColor: Colors.black.withValues(alpha: 0.65),
       enableDrag: true,
       isScrollControlled: true,
       useSafeArea: true,
@@ -3812,7 +3812,7 @@ class NoteKarHomeState extends State<NoteKarHome>
     final result = await showModalBottomSheet<dynamic>(
       context: context,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
+      barrierColor: Colors.black.withValues(alpha: 0.65),
       enableDrag: true,
       isScrollControlled: true,
       useSafeArea: true,
@@ -5748,7 +5748,8 @@ class NoteKarHomeState extends State<NoteKarHome>
               if (!_hasTappedBefore &&
                   _entries.isEmpty &&
                   !_headerExpanded &&
-                  !lastSaved)
+                  !lastSaved &&
+                  !showCoachmark)
                 Positioned(
                   left: spacing24,
                   right: spacing24,

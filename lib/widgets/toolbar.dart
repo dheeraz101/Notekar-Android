@@ -360,17 +360,23 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
             ),
           ),
           const SizedBox(width: spacing8),
-          CircleToolButton(
-            p: p,
-            icon: Icons.settings_rounded,
-            color: toolbarTextColor,
-            label: widget.showLabels ? 'Settings' : null,
-            size: widget.largeControls ? 56 : 48,
-            blur: widget.blur,
-            motionNotifier: widget.animateIcons ? widget.motionNotifier : null,
-            motionX: widget.animateIcons ? widget.motionX : 0,
-            motionY: widget.animateIcons ? widget.motionY : 0,
-            onTap: widget.onSettings,
+          Semantics(
+            button: true,
+            label: 'Settings',
+            child: CircleToolButton(
+              p: p,
+              icon: Icons.settings_rounded,
+              color: toolbarTextColor,
+              label: widget.showLabels ? 'Settings' : null,
+              size: widget.largeControls ? 56 : 48,
+              blur: widget.blur,
+              motionNotifier: widget.animateIcons
+                  ? widget.motionNotifier
+                  : null,
+              motionX: widget.animateIcons ? widget.motionX : 0,
+              motionY: widget.animateIcons ? widget.motionY : 0,
+              onTap: widget.onSettings,
+            ),
           ),
         ],
       ),
@@ -745,70 +751,74 @@ class ModeToolButton extends StatelessWidget {
     final color = isLight ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
     final size = large ? 56.0 : 48.0;
     final innerSize = large ? 36.0 : 32.0;
-    return PressableScale(
-      onTap: onTap,
-      child: Glass(
-        p: p,
-        blur: blur,
-        radius: 999,
-        padding: EdgeInsets.zero,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Center(
-            child: Container(
-              width: innerSize,
-              height: innerSize,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: (!isLight && !p.isDark)
-                    ? const Color(0xFF3A3A3C)
-                    : p.surface3,
-                shape: BoxShape.circle,
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 260),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final inAnimation =
-                      Tween<Offset>(
-                        begin: single
-                            ? const Offset(0.0, 0.25)
-                            : const Offset(0.0, -0.25),
-                        end: Offset.zero,
-                      ).animate(
-                        CurvedAnimation(
-                          parent: animation,
-                          curve: Curves.easeOutCubic,
-                        ),
-                      );
+    return Semantics(
+      button: true,
+      label: 'Switch mode',
+      child: PressableScale(
+        onTap: onTap,
+        child: Glass(
+          p: p,
+          blur: blur,
+          radius: 999,
+          padding: EdgeInsets.zero,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Center(
+              child: Container(
+                width: innerSize,
+                height: innerSize,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: (!isLight && !p.isDark)
+                      ? const Color(0xFF3A3A3C)
+                      : p.surface3,
+                  shape: BoxShape.circle,
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 260),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final inAnimation =
+                        Tween<Offset>(
+                          begin: single
+                              ? const Offset(0.0, 0.25)
+                              : const Offset(0.0, -0.25),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                          ),
+                        );
 
-                  return SlideTransition(
-                    position: inAnimation,
-                    child: FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(
-                          begin: 0.85,
-                          end: 1.0,
-                        ).animate(animation),
-                        child: child,
+                    return SlideTransition(
+                      position: inAnimation,
+                      child: FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: 0.85,
+                            end: 1.0,
+                          ).animate(animation),
+                          child: child,
+                        ),
                       ),
+                    );
+                  },
+                  child: KeyedSubtree(
+                    key: ValueKey<bool>(single),
+                    child: AnimatedHomeIcon(
+                      icon: single
+                          ? Icons.arrow_upward_rounded
+                          : Icons.swap_vert_rounded,
+                      color: color,
+                      size: large ? 20 : 18,
+                      motionNotifier: motionNotifier,
+                      motionX: motionX,
+                      motionY: motionY,
                     ),
-                  );
-                },
-                child: KeyedSubtree(
-                  key: ValueKey<bool>(single),
-                  child: AnimatedHomeIcon(
-                    icon: single
-                        ? Icons.arrow_upward_rounded
-                        : Icons.swap_vert_rounded,
-                    color: color,
-                    size: large ? 20 : 18,
-                    motionNotifier: motionNotifier,
-                    motionX: motionX,
-                    motionY: motionY,
                   ),
                 ),
               ),
