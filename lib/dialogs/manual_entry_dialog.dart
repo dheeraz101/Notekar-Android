@@ -300,124 +300,129 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
     final textController = TextEditingController();
     Color selectedColor = CategoryService.appleHigColors[0];
 
-    final created = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: !widget.p.isDark ? Brightness.light : Brightness.dark,
-          primaryColor: widget.p.accent,
-        ),
-        child: StatefulBuilder(
-          builder: (dialogCtx, setDialogState) {
-            return CupertinoAlertDialog(
-              title: const Text('New Mode'),
-              content: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CupertinoTextField(
-                      controller: textController,
-                      autofocus: true,
-                      placeholder: 'Mode Name (e.g. Study, Gym)',
-                      placeholderStyle: TextStyle(color: widget.p.text3),
-                      textCapitalization: TextCapitalization.words,
-                      style: TextStyle(color: widget.p.text),
-                      decoration: BoxDecoration(
-                        color: widget.p.surface3,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: widget.p.border.withValues(alpha: 0.5),
+    try {
+      final created = await showCupertinoDialog<bool>(
+        context: context,
+        builder: (ctx) => CupertinoTheme(
+          data: CupertinoThemeData(
+            brightness: !widget.p.isDark ? Brightness.light : Brightness.dark,
+            primaryColor: widget.p.accent,
+          ),
+          child: StatefulBuilder(
+            builder: (dialogCtx, setDialogState) {
+              return CupertinoAlertDialog(
+                title: const Text('New Mode'),
+                content: Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CupertinoTextField(
+                        controller: textController,
+                        autofocus: true,
+                        placeholder: 'Mode Name (e.g. Study, Gym)',
+                        placeholderStyle: TextStyle(color: widget.p.text3),
+                        textCapitalization: TextCapitalization.words,
+                        style: TextStyle(color: widget.p.text),
+                        decoration: BoxDecoration(
+                          color: widget.p.surface3,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: widget.p.border.withValues(alpha: 0.5),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final col in CategoryService.appleHigColors) ...[
-                            GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setDialogState(() => selectedColor = col);
-                              },
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: col,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: selectedColor == col
-                                        ? Colors.white
-                                        : Colors.transparent,
-                                    width: 2.5,
+                      const SizedBox(height: 12),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final col
+                                in CategoryService.appleHigColors) ...[
+                              GestureDetector(
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  setDialogState(() => selectedColor = col);
+                                },
+                                child: Container(
+                                  width: 28,
+                                  height: 28,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 3,
                                   ),
-                                  boxShadow: selectedColor == col
-                                      ? [
-                                          BoxShadow(
-                                            color: col.withValues(alpha: 0.5),
-                                            blurRadius: 6,
-                                            spreadRadius: 1,
-                                          ),
-                                        ]
+                                  decoration: BoxDecoration(
+                                    color: col,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: selectedColor == col
+                                          ? Colors.white
+                                          : Colors.transparent,
+                                      width: 2.5,
+                                    ),
+                                    boxShadow: selectedColor == col
+                                        ? [
+                                            BoxShadow(
+                                              color: col.withValues(alpha: 0.5),
+                                              blurRadius: 6,
+                                              spreadRadius: 1,
+                                            ),
+                                          ]
+                                        : null,
+                                  ),
+                                  child: selectedColor == col
+                                      ? const Icon(
+                                          Icons.check_rounded,
+                                          size: 14,
+                                          color: Colors.white,
+                                        )
                                       : null,
                                 ),
-                                child: selectedColor == col
-                                    ? const Icon(
-                                        Icons.check_rounded,
-                                        size: 14,
-                                        color: Colors.white,
-                                      )
-                                    : null,
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              actions: [
-                CupertinoDialogAction(
-                  child: const Text('Cancel'),
-                  onPressed: () => Navigator.pop(ctx, false),
-                ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
-                  child: const Text('Create'),
-                  onPressed: () => Navigator.pop(ctx, true),
-                ),
-              ],
-            );
-          },
+                actions: [
+                  CupertinoDialogAction(
+                    child: const Text('Cancel'),
+                    onPressed: () => Navigator.pop(ctx, false),
+                  ),
+                  CupertinoDialogAction(
+                    isDefaultAction: true,
+                    child: const Text('Create'),
+                    onPressed: () => Navigator.pop(ctx, true),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
-      ),
-    );
+      );
 
-    if (created == true) {
-      final name = textController.text.trim();
-      if (name.isNotEmpty) {
-        final success = await CategoryService().addCategory(
-          name,
-          color: selectedColor,
-        );
-        if (success && mounted) {
-          HapticFeedback.mediumImpact();
-          setState(() {
-            if (!_categories.contains(name)) {
-              _categories.add(name);
-            }
-            _activeCategory = name;
-          });
+      if (created == true) {
+        final name = textController.text.trim();
+        if (name.isNotEmpty) {
+          final success = await CategoryService().addCategory(
+            name,
+            color: selectedColor,
+          );
+          if (success && mounted) {
+            HapticFeedback.mediumImpact();
+            setState(() {
+              if (!_categories.contains(name)) {
+                _categories.add(name);
+              }
+              _activeCategory = name;
+            });
+          }
         }
       }
+    } finally {
+      textController.dispose();
     }
   }
 
@@ -635,16 +640,6 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
     final dateLabel = isToday
         ? 'Today (${datePretty(_selectedDate.millisecondsSinceEpoch)})'
         : datePretty(_selectedDate.millisecondsSinceEpoch);
-
-    final isSessionLocked =
-        widget.lockToSession ||
-        widget.prefilledEndTime != null ||
-        widget.initialGoal != null ||
-        _selectedGoal != null;
-
-    if (isSessionLocked && !_isSession) {
-      _isSession = true;
-    }
 
     final startDt = _isUntrackedGap
         ? widget.prefilledStartTime!
@@ -953,13 +948,16 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                               color: startConflict ? p.red : p.accent,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              _isSession ? 'START TIME' : 'TIME',
-                              style: TextStyle(
-                                color: startConflict ? p.red : p.text3,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.6,
+                            Flexible(
+                              child: Text(
+                                _isSession ? 'START TIME' : 'TIME',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: startConflict ? p.red : p.text3,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.6,
+                                ),
                               ),
                             ),
                             if (startConflict) ...[
@@ -987,14 +985,20 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                           ],
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          _formatTimeOfDay(_startTime),
-                          style: TextStyle(
-                            color: startConflict ? p.red : p.text,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _formatTimeOfDay(_startTime),
+                            style: TextStyle(
+                              color: startConflict ? p.red : p.text,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.5,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -1534,7 +1538,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(4),
                                   child: Image.file(
-                                    File(_imagePath!),
+                                    File(_imagePath!.split('|').first),
                                     width: 18,
                                     height: 18,
                                     fit: BoxFit.cover,

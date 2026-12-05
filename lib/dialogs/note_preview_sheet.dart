@@ -771,354 +771,377 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (currentItem.category != null ||
-                currentItem.dateStr != null ||
-                tags.isNotEmpty ||
-                hasVoice ||
-                hasPhotos ||
-                hasMultiple) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (currentItem.category != null &&
-                            currentItem.category!.trim().isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: p.accent.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: p.accent.withValues(alpha: 0.3),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.sell_rounded,
-                                  size: 13,
-                                  color: p.accent,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  currentItem.category!,
-                                  style: TextStyle(
-                                    color: p.accent,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (hasVoice)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: p.green.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: p.green.withValues(alpha: 0.3),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.mic_fill,
-                                  size: 12.5,
-                                  color: p.green,
-                                ),
-                                const SizedBox(width: 4.5),
-                                Text(
-                                  voiceList.length > 1
-                                      ? '${voiceList.length} Voices'
-                                      : 'Voice Memo',
-                                  style: TextStyle(
-                                    color: p.green,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (hasPhotos)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: p.blue.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: p.blue.withValues(alpha: 0.3),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.photo_fill,
-                                  size: 12.5,
-                                  color: p.blue,
-                                ),
-                                const SizedBox(width: 4.5),
-                                Text(
-                                  imageList.length > 1
-                                      ? '${imageList.length} Photos'
-                                      : 'Photo',
-                                  style: TextStyle(
-                                    color: p.blue,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        if (currentItem.dateStr != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: p.surface3.withValues(alpha: 0.65),
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: p.border.withValues(alpha: 0.4),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.calendar,
-                                  size: 13,
-                                  color: p.text3,
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  currentItem.dateStr!,
-                                  style: TextStyle(
-                                    color: p.text2,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: -0.2,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (hasMultiple) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: p.surface2,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: p.border.withValues(alpha: 0.6),
-                          width: 0.8,
-                        ),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 2,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (currentItem.category != null ||
+                        currentItem.dateStr != null ||
+                        tags.isNotEmpty ||
+                        hasVoice ||
+                        hasPhotos ||
+                        hasMultiple) ...[
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 28,
-                              minHeight: 28,
+                          Expanded(
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                if (currentItem.category != null &&
+                                    currentItem.category!.trim().isNotEmpty)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: p.accent.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: p.accent.withValues(alpha: 0.3),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.sell_rounded,
+                                          size: 13,
+                                          color: p.accent,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          currentItem.category!,
+                                          style: TextStyle(
+                                            color: p.accent,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (hasVoice)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: p.green.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: p.green.withValues(alpha: 0.3),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.mic_fill,
+                                          size: 12.5,
+                                          color: p.green,
+                                        ),
+                                        const SizedBox(width: 4.5),
+                                        Text(
+                                          voiceList.length > 1
+                                              ? '${voiceList.length} Voices'
+                                              : 'Voice Memo',
+                                          style: TextStyle(
+                                            color: p.green,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (hasPhotos)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: p.blue.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: p.blue.withValues(alpha: 0.3),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.photo_fill,
+                                          size: 12.5,
+                                          color: p.blue,
+                                        ),
+                                        const SizedBox(width: 4.5),
+                                        Text(
+                                          imageList.length > 1
+                                              ? '${imageList.length} Photos'
+                                              : 'Photo',
+                                          style: TextStyle(
+                                            color: p.blue,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                if (currentItem.dateStr != null)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: p.surface3.withValues(alpha: 0.65),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: p.border.withValues(alpha: 0.4),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.calendar,
+                                          size: 13,
+                                          color: p.text3,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          currentItem.dateStr!,
+                                          style: TextStyle(
+                                            color: p.text2,
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: -0.2,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
                             ),
-                            icon: Icon(
-                              Icons.arrow_back_ios_new_rounded,
-                              size: 13,
-                              color: _currentIndex > 0
-                                  ? p.text
-                                  : p.text3.withValues(alpha: 0.35),
-                            ),
-                            onPressed: _currentIndex > 0 ? _prevNote : null,
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Text(
-                              '${_currentIndex + 1} of ${widget.items!.length}',
-                              style: TextStyle(
-                                color: p.text,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
+                          if (hasMultiple) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: p.surface2,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: p.border.withValues(alpha: 0.6),
+                                  width: 0.8,
+                                ),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 2,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 48,
+                                      minHeight: 48,
+                                    ),
+                                    icon: Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      size: 13,
+                                      color: _currentIndex > 0
+                                          ? p.text
+                                          : p.text3.withValues(alpha: 0.35),
+                                    ),
+                                    onPressed: _currentIndex > 0
+                                        ? _prevNote
+                                        : null,
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                    ),
+                                    child: Text(
+                                      '${_currentIndex + 1} of ${widget.items!.length}',
+                                      style: TextStyle(
+                                        color: p.text,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 48,
+                                      minHeight: 48,
+                                    ),
+                                    icon: Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      size: 13,
+                                      color:
+                                          _currentIndex <
+                                              widget.items!.length - 1
+                                          ? p.text
+                                          : p.text3.withValues(alpha: 0.35),
+                                    ),
+                                    onPressed:
+                                        _currentIndex < widget.items!.length - 1
+                                        ? _nextNote
+                                        : null,
+                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(
-                              minWidth: 28,
-                              minHeight: 28,
-                            ),
-                            icon: Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 13,
-                              color: _currentIndex < widget.items!.length - 1
-                                  ? p.text
-                                  : p.text3.withValues(alpha: 0.35),
-                            ),
-                            onPressed: _currentIndex < widget.items!.length - 1
-                                ? _nextNote
-                                : null,
-                          ),
+                          ],
                         ],
                       ),
-                    ),
-                  ],
-                ],
-              ),
-              if (tags.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: tags.map((t) {
-                    final actTag = TagService.instance.findActivityTag(t);
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: p.surface3,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: p.border.withValues(alpha: 0.6),
-                          width: 0.8,
+                      if (tags.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: tags.map((t) {
+                            final actTag = TagService.instance.findActivityTag(
+                              t,
+                            );
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: p.surface3,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: p.border.withValues(alpha: 0.6),
+                                  width: 0.8,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    actTag?.icon ?? Icons.label_rounded,
+                                    size: 11,
+                                    color: p.accent,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    actTag?.label ?? TagService.stripHash(t),
+                                    style: TextStyle(
+                                      color: p.text2,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                      const SizedBox(height: spacing12),
+                    ],
+
+                    if (hasText)
+                      Container(
+                        width: double.infinity,
+                        constraints: BoxConstraints(
+                          maxHeight: (hasVoice || hasPhotos) ? 240 : 340,
+                        ),
+                        padding: const EdgeInsets.all(spacing16),
+                        decoration: BoxDecoration(
+                          color: p.surface2,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: p.border.withValues(alpha: 0.6),
+                            width: 1.0,
+                          ),
+                        ),
+                        child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: _buildFormattedContent(
+                            displayText,
+                            baseStyle,
+                            p,
+                          ),
+                        ),
+                      )
+                    else if (!hasVoice && !hasPhotos)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(spacing16),
+                        decoration: BoxDecoration(
+                          color: p.surface2,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: p.border.withValues(alpha: 0.6),
+                            width: 1.0,
+                          ),
+                        ),
+                        child: Text(
+                          'No text in note.',
+                          style: baseStyle.copyWith(
+                            color: p.text3,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            actTag?.icon ?? Icons.label_rounded,
-                            size: 11,
-                            color: p.accent,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            actTag?.label ?? TagService.stripHash(t),
-                            style: TextStyle(
-                              color: p.text2,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
-              const SizedBox(height: spacing12),
-            ],
 
-            if (hasText)
-              Container(
-                width: double.infinity,
-                constraints: BoxConstraints(
-                  maxHeight: (hasVoice || hasPhotos) ? 240 : 340,
-                ),
-                padding: const EdgeInsets.all(spacing16),
-                decoration: BoxDecoration(
-                  color: p.surface2,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: p.border.withValues(alpha: 0.6),
-                    width: 1.0,
-                  ),
-                ),
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: _buildFormattedContent(displayText, baseStyle, p),
-                ),
-              )
-            else if (!hasVoice && !hasPhotos)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(spacing16),
-                decoration: BoxDecoration(
-                  color: p.surface2,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: p.border.withValues(alpha: 0.6),
-                    width: 1.0,
-                  ),
-                ),
-                child: Text(
-                  'No text in note.',
-                  style: baseStyle.copyWith(
-                    color: p.text3,
-                    fontStyle: FontStyle.italic,
-                  ),
+                    // Voice recordings if present
+                    if (hasVoice) ...[
+                      const SizedBox(height: spacing12),
+                      for (final vp in voiceList) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: TimelineVoicePlayerPill(
+                            p: p,
+                            voicePath: vp,
+                            durationMs: currentItem.voiceDurationMs ?? 0,
+                          ),
+                        ),
+                      ],
+                    ],
+
+                    // Photo attachments if present
+                    if (hasPhotos) ...[
+                      const SizedBox(height: spacing12),
+                      for (final ip in imageList) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: TimelineMediaAttachmentCard(
+                            p: p,
+                            imagePath: ip,
+                            isCollapsed: false,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ],
                 ),
               ),
-
-            // Voice recordings if present
-            if (hasVoice) ...[
-              const SizedBox(height: spacing12),
-              for (final vp in voiceList) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: TimelineVoicePlayerPill(
-                    p: p,
-                    voicePath: vp,
-                    durationMs: currentItem.voiceDurationMs ?? 0,
-                  ),
-                ),
-              ],
-            ],
-
-            // Photo attachments if present
-            if (hasPhotos) ...[
-              const SizedBox(height: spacing12),
-              for (final ip in imageList) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
-                  child: TimelineMediaAttachmentCard(
-                    p: p,
-                    imagePath: ip,
-                    isCollapsed: false,
-                  ),
-                ),
-              ],
-            ],
+            ),
 
             const SizedBox(height: spacing16),
 
@@ -1142,18 +1165,20 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: cleanNote));
-                      HapticFeedback.lightImpact();
-                      setState(() => _isCopied = true);
-                      _copyTimer?.cancel();
-                      _copyTimer = Timer(
-                        const Duration(milliseconds: 1800),
-                        () {
-                          if (mounted) setState(() => _isCopied = false);
-                        },
-                      );
-                    },
+                    onPressed: cleanNote.isEmpty
+                        ? null
+                        : () {
+                            Clipboard.setData(ClipboardData(text: cleanNote));
+                            HapticFeedback.lightImpact();
+                            setState(() => _isCopied = true);
+                            _copyTimer?.cancel();
+                            _copyTimer = Timer(
+                              const Duration(milliseconds: 1800),
+                              () {
+                                if (mounted) setState(() => _isCopied = false);
+                              },
+                            );
+                          },
                     icon: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 200),
                       child: Icon(
