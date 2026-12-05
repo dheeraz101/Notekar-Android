@@ -185,8 +185,11 @@ class UniversalIntervalLedger {
       return '';
     }
 
-    String trackKey(Moment m) =>
-        '${canonicalCategory(m)}|${m.effectiveGoalId ?? ''}';
+    String trackKey(Moment m) {
+      final cat = canonicalCategory(m);
+      final safeCat = cat.isEmpty ? 'general' : cat;
+      return '$safeCat|${m.effectiveGoalId ?? ''}';
+    }
 
     for (final m in sorted) {
       if (m.type == 'single') {
@@ -296,23 +299,17 @@ class UniversalIntervalLedger {
 
     // Process unclosed IN moments
     for (final activeIn in activeInTracks.values) {
-      final inDt = DateTime.fromMillisecondsSinceEpoch(activeIn.timestamp);
       final inDateKey = activeIn.date;
       final nowDateKey = dateKey(DateTime.fromMillisecondsSinceEpoch(nowMs));
       final isToday = inDateKey == nowDateKey;
       final endTs = isToday
           ? math.max(activeIn.timestamp + 1000, nowMs)
-          : math.min(
-              DateTime(
-                inDt.year,
-                inDt.month,
-                inDt.day,
-                23,
-                59,
-                59,
-                999,
-              ).millisecondsSinceEpoch,
-              activeIn.timestamp + const Duration(hours: 2).inMilliseconds,
+          : math.max(
+              activeIn.timestamp + 1000,
+              math.min(
+                nowMs,
+                activeIn.timestamp + const Duration(hours: 2).inMilliseconds,
+              ),
             );
       rawIntervals.add(
         CanonicalInterval(
@@ -359,7 +356,11 @@ class UniversalIntervalLedger {
     if (intervals.length <= 1) return intervals;
 
     final sorted = List<CanonicalInterval>.from(intervals)
-      ..sort((a, b) => a.startMs.compareTo(b.startMs));
+      ..sort((a, b) {
+        final cmp = a.startMs.compareTo(b.startMs);
+        if (cmp != 0) return cmp;
+        return a.durationMs.compareTo(b.durationMs);
+      });
 
     final healed = <CanonicalInterval>[];
 

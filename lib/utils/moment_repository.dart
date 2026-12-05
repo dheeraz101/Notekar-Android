@@ -33,6 +33,7 @@ class MomentRepository {
   final _logger = AppLogger();
   static bool disableIsarForTesting = false;
   bool _isInitialized = false;
+  Completer<void>? _initCompleter;
 
   bool get isInitialized => _isInitialized;
   bool get isIsarAvailable => _isar != null && _isar!.isOpen;
@@ -47,10 +48,23 @@ class MomentRepository {
     String? directoryPath,
   }) async {
     if (_isInitialized) return;
-    await initialize(
-      preloadedPrefs: preloadedPrefs,
-      directoryPath: directoryPath,
-    );
+    if (_initCompleter != null) {
+      return _initCompleter!.future;
+    }
+    final completer = Completer<void>();
+    _initCompleter = completer;
+    try {
+      await initialize(
+        preloadedPrefs: preloadedPrefs,
+        directoryPath: directoryPath,
+      );
+      completer.complete();
+    } catch (e, stack) {
+      completer.completeError(e, stack);
+      rethrow;
+    } finally {
+      _initCompleter = null;
+    }
   }
 
   Future<void> initialize({
@@ -920,16 +934,17 @@ class MomentRepository {
         await _trashIsar!.writeTxn(() async {
           await _trashIsar!.moments.clear();
         });
-      } else if (_cachedTrashMoments != null &&
-          _cachedTrashMoments!.isNotEmpty) {
-        _cachedMoments ??= [];
-        _cachedMoments!.addAll(_cachedTrashMoments!);
-        _cachedMoments!.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-        _momentIdIndex = {for (final m in _cachedMoments!) m.id: m};
+        _cachedMoments = null;
+        _cachedTrashMoments = null;
+      } else {
+        if (_cachedTrashMoments != null && _cachedTrashMoments!.isNotEmpty) {
+          _cachedMoments ??= [];
+          _cachedMoments!.addAll(_cachedTrashMoments!);
+          _cachedMoments!.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+          _momentIdIndex = {for (final m in _cachedMoments!) m.id: m};
+        }
+        _cachedTrashMoments = [];
       }
-
-      _cachedMoments = null;
-      _cachedTrashMoments = null;
     } catch (e, stack) {
       _logger.error('Failed to restore all trash moments', e, stack);
       rethrow;
@@ -988,15 +1003,19 @@ class MomentRepository {
         await _isar!.writeTxn(() async {
           await _isar!.moments.clear();
         });
-      } else if (_cachedMoments != null && _cachedMoments!.isNotEmpty) {
-        _cachedTrashMoments ??= [];
-        _cachedTrashMoments!.addAll(_cachedMoments!);
+        // Do not reset _nextIdKey to prevent ID collisions with moments preserved in trash
+        _cachedMoments = [];
+        _momentIdIndex = {};
+        _cachedTrashMoments = null;
+      } else {
+        if (_cachedMoments != null && _cachedMoments!.isNotEmpty) {
+          _cachedTrashMoments ??= [];
+          _cachedTrashMoments!.addAll(_cachedMoments!);
+        }
+        // Do not reset _nextIdKey to prevent ID collisions with moments preserved in trash
+        _cachedMoments = [];
+        _momentIdIndex = {};
       }
-
-      // Do not reset _nextIdKey to prevent ID collisions with moments preserved in trash
-      _cachedMoments = [];
-      _momentIdIndex = {};
-      _cachedTrashMoments = null;
     } catch (e, stack) {
       _logger.error('Failed to clear all moments', e, stack);
       rethrow;
@@ -1023,6 +1042,8 @@ class MomentRepository {
       copy.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       _cachedMoments = copy;
       _momentIdIndex = {for (final m in copy) m.id: m};
+      SearchIndexService.instance.buildIndex(copy);
+      await triggerAutoSnapshotIfNeeded(force: true);
     } catch (e, stack) {
       _logger.error('Failed to replace all moments', e, stack);
       rethrow;
@@ -1030,7 +1051,9 @@ class MomentRepository {
   }
 
   int getNextId() {
-    return _prefs.getInt(_nextIdKey) ?? 1;
+    final nextId = _prefs.getInt(_nextIdKey) ?? 1;
+    unawaited(_prefs.setInt(_nextIdKey, nextId + 1));
+    return nextId;
   }
 
   Future<List<Moment>> migrateLegacyData() async {
