@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <!-- Back up app preferences only; keep database 100% private & local -->
+        <!-- Back up app preferences only; keep database & sensitive keys 100% private & local -->
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+        <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
     </cloud-backup>
     <device-transfer>
-        <!-- Allow direct phone-to-phone migration during setup -->
+        <!-- Allow direct phone-to-phone migration during setup, excluding sensitive keys -->
         <include domain="file" path="." />
         <include domain="sharedpref" path="." />
+        <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
+        <exclude domain="sharedpref" path="FlutterSharedPreferences.xml" />
     </device-transfer>
 </data-extraction-rules>

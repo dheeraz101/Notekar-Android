@@ -7,7 +7,7 @@
         android:shortcutShortLabel="@string/shortcut_quick_session_short"
         android:shortcutLongLabel="@string/shortcut_quick_session_long">
         <intent
-            android:action="app.notekar.notekar.ACTION_NOTE"
+            android:action="app.notekar.notekar.ACTION_TOGGLE_SESSION"
             android:targetPackage="app.notekar.notekar"
             android:targetClass="app.notekar.notekar.MainActivity" />
     </shortcut>
@@ -18,7 +18,7 @@
         android:shortcutShortLabel="@string/shortcut_log_past_moment_short"
         android:shortcutLongLabel="@string/shortcut_log_past_moment_long">
         <intent
-            android:action="app.notekar.notekar.ACTION_NOTE"
+            android:action="app.notekar.notekar.ACTION_MANUAL_ENTRY"
             android:targetPackage="app.notekar.notekar"
             android:targetClass="app.notekar.notekar.MainActivity" />
     </shortcut>
@@ -29,7 +29,7 @@
         android:shortcutShortLabel="@string/shortcut_search_short"
         android:shortcutLongLabel="@string/shortcut_search_long">
         <intent
-            android:action="app.notekar.notekar.ACTION_NOTE"
+            android:action="app.notekar.notekar.ACTION_SEARCH"
             android:targetPackage="app.notekar.notekar"
             android:targetClass="app.notekar.notekar.MainActivity" />
     </shortcut>

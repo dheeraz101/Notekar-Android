@@ -129,7 +129,10 @@ class UpdateService {
           return Map<String, dynamic>.from(vt);
         }
       }
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      client.close();
+    }
     return null;
   }
 
@@ -694,24 +697,10 @@ class UpdateService {
       }
 
       if (!manifestFound) {
-        // If no cryptographic checksum manifest was published for this release on GitHub,
-        // verify the APK binary structure (ZIP magic bytes PK\x03\x04 and minimum size)
-        final file = File(apkFilePath);
-        if (await file.exists() && await file.length() >= 1024 * 1024) {
-          try {
-            final header = await file.openRead(0, 4).first;
-            if (header.length >= 4 &&
-                header[0] == 0x50 &&
-                header[1] == 0x4B &&
-                header[2] == 0x03 &&
-                header[3] == 0x04) {
-              _logger.info(
-                'No remote checksum manifest found for tag ${info.tagName}, but APK binary structure is valid. Proceeding with install.',
-              );
-              return true;
-            }
-          } catch (_) {}
-        }
+        _logger.warn(
+          'No remote checksum manifest found for tag ${info.tagName}; failing closed.',
+        );
+        return false;
       }
 
       _logger.warn('Checksum mismatch: Local $localHash');
