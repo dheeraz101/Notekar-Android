@@ -5299,516 +5299,641 @@ class NoteKarHomeState extends State<NoteKarHome>
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
       color: palette.bg,
-      child: Stack(
-        children: [
-          // Fluid Spatial Gestures: Swipe Up on lower third to smoothly pull up Life Ledger (History)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: MediaQuery.sizeOf(context).height * 0.33,
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onVerticalDragStart: (_) => _collapseHeaderIfExpanded(),
-              onVerticalDragEnd: (details) {
-                if ((details.primaryVelocity ?? 0) < -260) {
-                  _openHistory();
-                }
-              },
-            ),
-          ),
-          // Ergonomic Safety Zone: Tap target bounded vertically to the clock band, full width edge-to-edge
-          Positioned(
-            top: MediaQuery.paddingOf(context).top + 144,
-            bottom: MediaQuery.paddingOf(context).bottom + 85,
-            left: 0,
-            right: 0,
-            child: Semantics(
-              label: _mode == 'single'
-                  ? 'Log a new moment'
-                  : (_inout == 'in' ? 'Start session' : 'End session'),
-              hint:
-                  'Double tap to record, long press to add note, swipe horizontally to switch mode',
-              button: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (_) => _collapseHeaderIfExpanded(),
-                onTapUp: _handleTap,
-                onLongPress: _openNote,
-                onHorizontalDragStart: (_) {
-                  _collapseHeaderIfExpanded();
-                  _horizontalSwipeDelta = 0;
-                  _horologyDetentFired = false;
-                },
-                onHorizontalDragUpdate: (details) {
-                  _horizontalSwipeDelta += details.delta.dx;
-                  // 50% threshold detent: fires right as swipe crosses 50% mark simulating mechanical watch crown click
-                  if (!_horologyDetentFired &&
-                      _horizontalSwipeDelta.abs() >= 30.0) {
-                    HapticFeedback.selectionClick();
-                    _horologyDetentFired = true;
-                  }
-                },
-                onHorizontalDragEnd: (details) {
-                  final velocity = details.primaryVelocity ?? 0;
-                  if (velocity.abs() > 200 ||
-                      _horizontalSwipeDelta.abs() >= 60.0) {
-                    _toggleMode();
-                  }
-                  _horizontalSwipeDelta = 0;
-                  _horologyDetentFired = false;
-                },
-                onHorizontalDragCancel: () {
-                  _horizontalSwipeDelta = 0;
-                  _horologyDetentFired = false;
-                },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxHeight = constraints.maxHeight;
+          final maxWidth = constraints.maxWidth;
+          final topInset = MediaQuery.paddingOf(context).top;
+          final textScale = MediaQuery.textScalerOf(
+            context,
+          ).scale(1.0).clamp(1.0, 2.0);
+          final isCompactHeight = maxHeight < 680.0;
+          final isLargeText = textScale > 1.05;
+          final compactScale = isCompactHeight
+              ? (maxHeight / 680.0).clamp(0.65, 1.0)
+              : 1.0;
+          final textExtraScale = (textScale - 1.0).clamp(0.0, 1.0);
+          final showCoachmark =
+              _startupComplete && _entries.isEmpty && !_hasTappedBefore;
+
+          // Proportional clearances prevent overlaps on compact heights (< 680)
+          // and large text scales while keeping standard screen geometry intact.
+          final headerCapsuleHeight = 36.0 * textScale.clamp(1.0, 1.35);
+          final sobrietyOffset = (_enableSobrietyMode && !_headerExpanded)
+              ? 56.0 * textScale.clamp(1.0, 1.3)
+              : 0.0;
+          final checkpointsOffset = (!_headerExpanded && _showCheckpointsOnHome)
+              ? (isCompactHeight ? 78.0 : 88.0) * textScale.clamp(1.0, 1.35)
+              : 0.0;
+          final activeStopPillOffset =
+              (!_headerExpanded &&
+                  !_showCheckpointsOnHome &&
+                  _mode == 'two-way' &&
+                  (_sessionStart != null || _inout == 'out'))
+              ? 56.0
+              : 0.0;
+          final topChromeClearance =
+              spacing16 +
+              headerCapsuleHeight +
+              sobrietyOffset +
+              checkpointsOffset +
+              activeStopPillOffset;
+
+          final toolbarHeightReserve =
+              (_toolbarAppearance == 'minimal_capsule'
+                  ? 68.0
+                  : (_toolbarAppearance == 'standard'
+                        ? ((_buttonLabels || _largeControls) ? 92.0 : 80.0)
+                        : 28.0)) +
+              textExtraScale * 22.0;
+
+          final rawTapTop =
+              topInset +
+              ((isCompactHeight || isLargeText)
+                  ? math.max(144.0 * compactScale, topChromeClearance)
+                  : 144.0);
+          final rawTapBottom =
+              bottomInset +
+              ((isCompactHeight || isLargeText)
+                  ? math.max(85.0 * compactScale, toolbarHeightReserve + 4.0)
+                  : 85.0);
+          final minTapBandHeight = math.min(48.0, maxHeight);
+          final tapTop = math.min(
+            rawTapTop,
+            math.max(0.0, maxHeight - rawTapBottom - minTapBandHeight),
+          );
+          final tapBottom = math.min(
+            rawTapBottom,
+            math.max(0.0, maxHeight - tapTop - minTapBandHeight),
+          );
+
+          final coachmarkHeightEstimate = 42.0 * textScale.clamp(1.0, 1.6);
+          final coachmarkGap = (30.0 * compactScale).clamp(14.0, 30.0);
+          final coachmarkBottomOffset = (isCompactHeight || isLargeText)
+              ? -(coachmarkHeightEstimate + coachmarkGap)
+              : -72.0;
+
+          final rawClockTop =
+              topInset +
+              ((isCompactHeight || isLargeText)
+                  ? math.max(64.0 * compactScale, topChromeClearance + 4.0)
+                  : 64.0);
+          final rawClockBottom =
+              bottomInset +
+              ((isCompactHeight || isLargeText)
+                  ? math.max(76.0 * compactScale, toolbarHeightReserve) +
+                        (showCoachmark
+                            ? coachmarkBottomOffset.abs() + 18.0
+                            : 0.0)
+                  : 76.0);
+          final minClockBandHeight = math.min(96.0, maxHeight * 0.28);
+          final totalClockInsets = rawClockTop + rawClockBottom;
+          final maxAllowedClockInsets = math.max(
+            0.0,
+            maxHeight - minClockBandHeight,
+          );
+          final clockBandScale =
+              totalClockInsets > maxAllowedClockInsets && totalClockInsets > 0
+              ? maxAllowedClockInsets / totalClockInsets
+              : 1.0;
+          final clockTop = rawClockTop * clockBandScale;
+          final clockBottom = rawClockBottom * clockBandScale;
+
+          final hintBottom = (isCompactHeight || isLargeText)
+              ? math.max(82.0, toolbarHeightReserve + 4.0) + bottomInset
+              : 82 + bottomInset;
+          final toastBottom = (isCompactHeight || isLargeText)
+              ? math.max(102.0, toolbarHeightReserve + 18.0) + bottomInset
+              : 102 + bottomInset;
+
+          return Stack(
+            children: [
+              // Fluid Spatial Gestures: Swipe Up on lower third to smoothly pull up Life Ledger (History)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: maxHeight * 0.33,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onVerticalDragStart: (_) => _collapseHeaderIfExpanded(),
+                  onVerticalDragEnd: (details) {
+                    if ((details.primaryVelocity ?? 0) < -260) {
+                      _openHistory();
+                    }
+                  },
+                ),
               ),
-            ),
-          ),
-          Positioned.fill(
-            top: MediaQuery.paddingOf(context).top + 64,
-            bottom: MediaQuery.paddingOf(context).bottom + 76,
-            left: spacing24,
-            right: spacing24,
-            child: IgnorePointer(
-              child: Center(
-                child: RepaintBoundary(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      LiveClockFace(
-                        p: palette,
-                        pulseToken: _savedPulseToken,
-                        pulseType: _lastSavedType,
-                        showSeconds: _showSeconds,
-                        highlightSeconds: _highlightSeconds,
-                        use24HourFormat: _use24HourFormat,
-                        sessionStart: _mode == 'two-way' ? _sessionStart : null,
-                        targetDuration: _mode == 'two-way'
-                            ? _sessionTargetDuration
-                            : null,
-                        isPaused: _isPaused,
-                        pausedAt: _pausedAt,
-                        fontFamily: _clockFont,
-                      ),
-                      if (_startupComplete &&
-                          _entries.isEmpty &&
-                          !_hasTappedBefore)
-                        Positioned(
-                          bottom: -72,
-                          // Positioned elegantly below the clock face with arrow pointing up
-                          child: CoachmarkTooltip(
+              // Ergonomic Safety Zone: Tap target bounded vertically to the clock band, full width edge-to-edge
+              Positioned(
+                top: tapTop,
+                bottom: tapBottom,
+                left: 0,
+                right: 0,
+                child: Semantics(
+                  label: _mode == 'single'
+                      ? 'Log a new moment'
+                      : (_inout == 'in' ? 'Start session' : 'End session'),
+                  hint:
+                      'Double tap to record, long press to add note, swipe horizontally to switch mode',
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (_) => _collapseHeaderIfExpanded(),
+                    onTapUp: _handleTap,
+                    onLongPress: _openNote,
+                    onHorizontalDragStart: (_) {
+                      _collapseHeaderIfExpanded();
+                      _horizontalSwipeDelta = 0;
+                      _horologyDetentFired = false;
+                    },
+                    onHorizontalDragUpdate: (details) {
+                      _horizontalSwipeDelta += details.delta.dx;
+                      // 50% threshold detent: fires right as swipe crosses 50% mark simulating mechanical watch crown click
+                      if (!_horologyDetentFired &&
+                          _horizontalSwipeDelta.abs() >= 30.0) {
+                        HapticFeedback.selectionClick();
+                        _horologyDetentFired = true;
+                      }
+                    },
+                    onHorizontalDragEnd: (details) {
+                      final velocity = details.primaryVelocity ?? 0;
+                      if (velocity.abs() > 200 ||
+                          _horizontalSwipeDelta.abs() >= 60.0) {
+                        _toggleMode();
+                      }
+                      _horizontalSwipeDelta = 0;
+                      _horologyDetentFired = false;
+                    },
+                    onHorizontalDragCancel: () {
+                      _horizontalSwipeDelta = 0;
+                      _horologyDetentFired = false;
+                    },
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                top: clockTop,
+                bottom: clockBottom,
+                left: spacing24,
+                right: spacing24,
+                child: IgnorePointer(
+                  child: Center(
+                    child: RepaintBoundary(
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          LiveClockFace(
                             p: palette,
-                            isFullColorCanvas: _isFullColorCanvasActive,
-                            basePalette: _p,
+                            pulseToken: _savedPulseToken,
+                            pulseType: _lastSavedType,
+                            showSeconds: _showSeconds,
+                            highlightSeconds: _highlightSeconds,
+                            use24HourFormat: _use24HourFormat,
+                            sessionStart: _mode == 'two-way'
+                                ? _sessionStart
+                                : null,
+                            targetDuration: _mode == 'two-way'
+                                ? _sessionTargetDuration
+                                : null,
+                            isPaused: _isPaused,
+                            pausedAt: _pausedAt,
+                            fontFamily: _clockFont,
                           ),
-                        ),
+                          if (showCoachmark)
+                            Positioned(
+                              bottom: coachmarkBottomOffset,
+                              // Positioned elegantly below the clock face with arrow pointing up
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: math.max(
+                                    180.0,
+                                    maxWidth - spacing32,
+                                  ),
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: CoachmarkTooltip(
+                                    p: palette,
+                                    isFullColorCanvas: _isFullColorCanvasActive,
+                                    basePalette: _p,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              if (_lastTapPosition != null && !_reduceMotion)
+                IgnorePointer(
+                  child: Stack(
+                    children: [
+                      Ripple(
+                        key: ValueKey('ripple_$_rippleToken'),
+                        origin: _lastTapPosition!,
+                        color: momentColor(palette, _lastSavedType),
+                      ),
+                      SavedPulse(
+                        key: ValueKey('pulse_$_savedPulseToken'),
+                        origin: _lastTapPosition!,
+                        p: palette,
+                        type: _lastSavedType,
+                        pulseCount: _countOnSave && _lastSavedType == 'single'
+                            ? _lastSingleCount
+                            : null,
+                      ),
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
 
-          if (_lastTapPosition != null && !_reduceMotion)
-            IgnorePointer(
-              child: Stack(
-                children: [
-                  Ripple(
-                    key: ValueKey('ripple_$_rippleToken'),
-                    origin: _lastTapPosition!,
-                    color: momentColor(palette, _lastSavedType),
-                  ),
-                  SavedPulse(
-                    key: ValueKey('pulse_$_savedPulseToken'),
-                    origin: _lastTapPosition!,
-                    p: palette,
-                    type: _lastSavedType,
-                    pulseCount: _countOnSave && _lastSavedType == 'single'
-                        ? _lastSingleCount
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-
-          // Progressive Frosted Top Bar Blur (Apple HIG TopFadeBlur)
-          if (_enableTranslucency &&
-              AdaptiveEngine().supportsBlur &&
-              !_reduceMotion)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: TopFadeBlur(p: palette),
-            ),
-
-          // Dynamic Header Capsule (Dynamic Island-inspired)
-          Positioned(
-            top: spacing16 + MediaQuery.paddingOf(context).top,
-            left: 0,
-            right: 0,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_enableSobrietyMode) ...[
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    child: !_headerExpanded
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: spacing16,
-                            ),
-                            child: _buildSobrietyStreakCard(palette),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                  if (!_headerExpanded) const SizedBox(height: spacing8),
-                ],
-                DynamicHeaderCapsule(
-                  p: palette,
-                  entries: _entries,
-                  categories: _categories,
-                  activeCategory: _activeCategory,
-                  isExpanded: _headerExpanded,
-                  mode: _mode,
-                  onModeChanged: _setMode,
-                  onExpansionChanged: (expanded) {
-                    setState(() => _headerExpanded = expanded);
-                  },
-                  onSelectCategory: _setActiveCategory,
-                  onAddCategory: _showAddCategoryDialog,
-                  onManageCategories: () =>
-                      unawaited(_openSettings(initialCategory: 'Modes')),
-                  onLongPressCategory: (cat) =>
-                      unawaited(_openSettings(initialCategory: 'Mode: $cat')),
-                  blur:
-                      _enableTranslucency &&
-                      AdaptiveEngine().supportsBlur &&
-                      !_reduceMotion,
-                  trackedDuration: _computeTodayTrackedDuration(),
-                  momentsCount: _computeTodayMomentsCount(),
-                  currentStreak: StreakGuardianService.calculateStreak(
-                    _entries.map((e) => e.date).toSet(),
-                  ),
-                  bankedGraceDays:
-                      _prefs?.getInt('notekar.streak_grace_banked') ?? 1,
-                  isSessionOngoing:
-                      _mode == 'two-way' &&
-                      (_sessionStart != null || _inout == 'out'),
-                  onOpenIntelligenceHub: _openIntelligenceHub,
-                  goals: _cachedGoals,
-                  activeGoal: _activeGoal,
-                  onSelectGoal: (g) {
-                    setState(() {
-                      _activeGoalId = g?.id;
-                    });
-                    if (g?.id != null) {
-                      unawaited(_saveSetting('m-active-goal-id', g!.id));
-                      if (g.category != null && g.category!.isNotEmpty) {
-                        unawaited(_setActiveCategory(g.category!));
-                      }
-                    } else {
-                      unawaited(_prefs?.remove('m-active-goal-id'));
-                    }
-                  },
-                  onAddGoal: () => _openHistory(initialView: 'create_goal'),
-                  onOpenFilter: _openHomeTimelineFilter,
-                  isFilterActive: _homeTimelineFilter.isActive,
-                  armedHabit: _armedHabitPresetId != null
-                      ? CheckpointService.instance.getPresetById(
-                          _armedHabitPresetId!,
-                        )
-                      : null,
+              // Progressive Frosted Top Bar Blur (Apple HIG TopFadeBlur)
+              if (_enableTranslucency &&
+                  AdaptiveEngine().supportsBlur &&
+                  !_reduceMotion)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: TopFadeBlur(p: palette),
                 ),
-                if (!_headerExpanded && _showCheckpointsOnHome) ...[
-                  const SizedBox(height: 4),
-                  CheckpointsQuickBar(
-                    p: palette,
-                    moments: _entries,
-                    onLogCheckpoint: _handleLogCheckpoint,
-                    armedPresetId: _armedHabitPresetId,
-                    onOpenSessionSheet: _openCheckpointSessionSheet,
-                    onOpenDashboard: () => _openCheckpointsDashboard(),
-                    onOpenSettings: () =>
-                        _openSettings(initialCategory: 'Capture'),
-                    onStopSession: _handleStopHabitSession,
-                    isSessionActive:
-                        _mode == 'two-way' &&
-                        (_sessionStart != null || _inout == 'out'),
-                    onHabitsChanged: () => setState(() {}),
-                  ),
-                ] else if (!_headerExpanded &&
-                    !_showCheckpointsOnHome &&
-                    (_mode == 'two-way' &&
-                        (_sessionStart != null || _inout == 'out'))) ...[
-                  const SizedBox(height: 8),
-                  Center(
-                    child: PressableScale(
-                      onTap: _handleStopHabitSession,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: 48,
-                          minWidth: 48,
-                        ),
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _isFullColorCanvasActive
-                                  ? _p.surface2.withValues(alpha: 0.92)
-                                  : palette.red.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: _isFullColorCanvasActive
-                                    ? _p.border
-                                    : palette.red.withValues(alpha: 0.45),
-                                width: 0.8,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CupertinoIcons.stop_fill,
-                                  size: 11,
-                                  color: _isFullColorCanvasActive
-                                      ? _p.red
-                                      : palette.red,
+
+              // Dynamic Header Capsule (Dynamic Island-inspired)
+              Positioned(
+                top: spacing16 + MediaQuery.paddingOf(context).top,
+                left: 0,
+                right: 0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (_enableSobrietyMode) ...[
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        child: !_headerExpanded
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: spacing16,
                                 ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  'Stop'.localized(context),
-                                  style: TextStyle(
+                                child: _buildSobrietyStreakCard(palette),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                      if (!_headerExpanded) const SizedBox(height: spacing8),
+                    ],
+                    DynamicHeaderCapsule(
+                      p: palette,
+                      entries: _entries,
+                      categories: _categories,
+                      activeCategory: _activeCategory,
+                      isExpanded: _headerExpanded,
+                      mode: _mode,
+                      onModeChanged: _setMode,
+                      onExpansionChanged: (expanded) {
+                        setState(() => _headerExpanded = expanded);
+                      },
+                      onSelectCategory: _setActiveCategory,
+                      onAddCategory: _showAddCategoryDialog,
+                      onManageCategories: () =>
+                          unawaited(_openSettings(initialCategory: 'Modes')),
+                      onLongPressCategory: (cat) => unawaited(
+                        _openSettings(initialCategory: 'Mode: $cat'),
+                      ),
+                      blur:
+                          _enableTranslucency &&
+                          AdaptiveEngine().supportsBlur &&
+                          !_reduceMotion,
+                      trackedDuration: _computeTodayTrackedDuration(),
+                      momentsCount: _computeTodayMomentsCount(),
+                      currentStreak: StreakGuardianService.calculateStreak(
+                        _entries.map((e) => e.date).toSet(),
+                      ),
+                      bankedGraceDays:
+                          _prefs?.getInt('notekar.streak_grace_banked') ?? 1,
+                      isSessionOngoing:
+                          _mode == 'two-way' &&
+                          (_sessionStart != null || _inout == 'out'),
+                      onOpenIntelligenceHub: _openIntelligenceHub,
+                      goals: _cachedGoals,
+                      activeGoal: _activeGoal,
+                      onSelectGoal: (g) {
+                        setState(() {
+                          _activeGoalId = g?.id;
+                        });
+                        if (g?.id != null) {
+                          unawaited(_saveSetting('m-active-goal-id', g!.id));
+                          if (g.category != null && g.category!.isNotEmpty) {
+                            unawaited(_setActiveCategory(g.category!));
+                          }
+                        } else {
+                          unawaited(_prefs?.remove('m-active-goal-id'));
+                        }
+                      },
+                      onAddGoal: () => _openHistory(initialView: 'create_goal'),
+                      onOpenFilter: _openHomeTimelineFilter,
+                      isFilterActive: _homeTimelineFilter.isActive,
+                      armedHabit: _armedHabitPresetId != null
+                          ? CheckpointService.instance.getPresetById(
+                              _armedHabitPresetId!,
+                            )
+                          : null,
+                    ),
+                    if (!_headerExpanded && _showCheckpointsOnHome) ...[
+                      const SizedBox(height: 4),
+                      CheckpointsQuickBar(
+                        p: palette,
+                        moments: _entries,
+                        onLogCheckpoint: _handleLogCheckpoint,
+                        armedPresetId: _armedHabitPresetId,
+                        onOpenSessionSheet: _openCheckpointSessionSheet,
+                        onOpenDashboard: () => _openCheckpointsDashboard(),
+                        onOpenSettings: () =>
+                            _openSettings(initialCategory: 'Capture'),
+                        onStopSession: _handleStopHabitSession,
+                        isSessionActive:
+                            _mode == 'two-way' &&
+                            (_sessionStart != null || _inout == 'out'),
+                        onHabitsChanged: () => setState(() {}),
+                      ),
+                    ] else if (!_headerExpanded &&
+                        !_showCheckpointsOnHome &&
+                        (_mode == 'two-way' &&
+                            (_sessionStart != null || _inout == 'out'))) ...[
+                      const SizedBox(height: 8),
+                      Center(
+                        child: PressableScale(
+                          onTap: _handleStopHabitSession,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: 48,
+                              minWidth: 48,
+                            ),
+                            child: Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _isFullColorCanvasActive
+                                      ? _p.surface2.withValues(alpha: 0.92)
+                                      : palette.red.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
                                     color: _isFullColorCanvasActive
-                                        ? _p.red
-                                        : palette.red,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.2,
+                                        ? _p.border
+                                        : palette.red.withValues(alpha: 0.45),
+                                    width: 0.8,
                                   ),
                                 ),
-                              ],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.stop_fill,
+                                      size: 11,
+                                      color: _isFullColorCanvasActive
+                                          ? _p.red
+                                          : palette.red,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      'Stop'.localized(context),
+                                      style: TextStyle(
+                                        color: _isFullColorCanvasActive
+                                            ? _p.red
+                                            : palette.red,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (!_hasTappedBefore &&
-              _entries.isEmpty &&
-              !_headerExpanded &&
-              !lastSaved)
-            Positioned(
-              left: spacing24,
-              right: spacing24,
-              bottom: 82 + bottomInset,
-              child: IgnorePointer(
-                child: Text(
-                  _mode == 'single'
-                      ? 'Tap to log · Hold to add a note'.localized(context)
-                      : (_sessionStart == null && _inout != 'out'
-                            ? 'Tap to start · Hold to add a note'.localized(
-                                context,
-                              )
-                            : 'Tap to end · Hold to add a note'.localized(
-                                context,
-                              )),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _canvasInk.withValues(
-                      alpha: _isFullColorCanvasActive ? 0.82 : 1.0,
-                    ),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: 0.1,
-                  ),
+                    ],
+                  ],
                 ),
               ),
-            ),
-          if (lastSaved &&
-              _showLastSavedHint &&
-              !(_mode == 'two-way' &&
-                  (_sessionStart != null || _inout == 'out')))
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 102 + bottomInset,
-              child: Builder(
-                builder: (context) {
-                  final lastEntry = _lastId != null
-                      ? _entries.where((e) => e.id == _lastId).firstOrNull
-                      : null;
-                  String? message;
-                  String noteLabel = '+ Note';
-                  if (lastEntry != null) {
-                    if (_mode == 'single') {
-                      message = 'Moment saved';
-                      if (lastEntry.note.isNotEmpty) noteLabel = 'Edit Note';
-                    } else {
-                      message = 'Session ended';
-                      final matchingIn = _entries
-                          .where(
-                            (e) =>
-                                e.type == 'in' &&
-                                e.timestamp <= lastEntry.timestamp,
-                          )
-                          .firstOrNull;
-                      final hasNote =
-                          lastEntry.note.isNotEmpty ||
-                          (matchingIn != null && matchingIn.note.isNotEmpty);
-                      if (hasNote) noteLabel = 'Edit Note';
-                    }
-                  }
-                  return UndoToast(
-                    p: _p,
-                    onUndo: _undoLast,
-                    token: _lastId ?? 0,
-                    message: message,
-                    onAddNote: _openNoteForLastCapture,
-                    noteLabel: noteLabel,
-                    persistent: false,
-                    onDismiss: () {
+              if (!_hasTappedBefore &&
+                  _entries.isEmpty &&
+                  !_headerExpanded &&
+                  !lastSaved)
+                Positioned(
+                  left: spacing24,
+                  right: spacing24,
+                  bottom: hintBottom,
+                  child: IgnorePointer(
+                    child: Text(
+                      _mode == 'single'
+                          ? 'Tap to log · Hold to add a note'.localized(context)
+                          : (_sessionStart == null && _inout != 'out'
+                                ? 'Tap to start · Hold to add a note'.localized(
+                                    context,
+                                  )
+                                : 'Tap to end · Hold to add a note'.localized(
+                                    context,
+                                  )),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: _canvasInk.withValues(
+                          alpha: _isFullColorCanvasActive ? 0.82 : 1.0,
+                        ),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                  ),
+                ),
+              if (lastSaved &&
+                  _showLastSavedHint &&
+                  !(_mode == 'two-way' &&
+                      (_sessionStart != null || _inout == 'out')))
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: toastBottom,
+                  child: Builder(
+                    builder: (context) {
+                      final lastEntry = _lastId != null
+                          ? _entries.where((e) => e.id == _lastId).firstOrNull
+                          : null;
+                      String? message;
+                      String noteLabel = '+ Note';
+                      if (lastEntry != null) {
+                        if (_mode == 'single') {
+                          message = 'Moment saved';
+                          if (lastEntry.note.isNotEmpty) {
+                            noteLabel = 'Edit Note';
+                          }
+                        } else {
+                          message = 'Session ended';
+                          final matchingIn = _entries
+                              .where(
+                                (e) =>
+                                    e.type == 'in' &&
+                                    e.timestamp <= lastEntry.timestamp,
+                              )
+                              .firstOrNull;
+                          final hasNote =
+                              lastEntry.note.isNotEmpty ||
+                              (matchingIn != null &&
+                                  matchingIn.note.isNotEmpty);
+                          if (hasNote) noteLabel = 'Edit Note';
+                        }
+                      }
+                      return UndoToast(
+                        p: _p,
+                        onUndo: _undoLast,
+                        token: _lastId ?? 0,
+                        message: message,
+                        onAddNote: _openNoteForLastCapture,
+                        noteLabel: noteLabel,
+                        persistent: false,
+                        onDismiss: () {
+                          if (mounted) {
+                            setState(() => _lastId = null);
+                          }
+                        },
+                      );
+                    },
+                  ),
+                ),
+              if (_toolbarAppearance == 'standard')
+                Positioned(
+                  left: spacing16,
+                  right: spacing16,
+                  bottom: spacing16 + bottomInset,
+                  child: RepaintBoundary(
+                    child: Toolbar(
+                      p: palette,
+                      mode: _mode,
+                      onMode: _toggleMode,
+                      onHistory: _openHistory,
+                      onSettings: _openSettings,
+                      showLabels: _buttonLabels,
+                      largeControls: _largeControls,
+                      showBackgroundPill: _homeMenuPill,
+                      animateIcons: _homeMenuAnimations && !_reduceMotion,
+                      motionNotifier: _motion,
+                      showHistoryText: _showHistoryText,
+                      lastTimestamp: _activeCategory != 'All'
+                          ? _activeCategory
+                          : (_hasSwipedMode
+                                ? formatTimeShort(
+                                    DateTime.now().millisecondsSinceEpoch,
+                                  )
+                                : (_lastTapTime == 0
+                                      ? 'History'
+                                      : formatTimeShort(_lastTapTime))),
+                      blur:
+                          _enableTranslucency &&
+                          AdaptiveEngine().supportsBlur &&
+                          !_reduceMotion,
+                      isSessionActive:
+                          _mode == 'two-way' && _sessionStart != null,
+                      activeGoalTitle: _activeCategory != 'All'
+                          ? _activeCategory
+                          : null,
+                      onNextGoal: _onNextGoal,
+                      onPrevGoal: _onPrevGoal,
+                      enableGoalSwitcher: true,
+                    ),
+                  ),
+                )
+              else if (_toolbarAppearance == 'minimal_capsule')
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: spacing16 + bottomInset,
+                  child: Center(
+                    child: _buildMinimalToolbarCapsule(palette, bottomInset),
+                  ),
+                )
+              else
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: bottomInset + 8,
+                  child: Center(
+                    child: Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: _isFullColorCanvasActive
+                            ? _canvasInk.withValues(alpha: 0.30)
+                            : palette.text3.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                ),
+              if (_lastDeletedPreview != null)
+                Positioned(
+                  left: spacing16,
+                  right: spacing16,
+                  top: MediaQuery.paddingOf(context).top + 72,
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: spacing16,
+                        vertical: spacing8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: palette.border),
+                      ),
+                      child: Text(
+                        'deleted ${_lastDeletedPreview!.type} moment'.localized(
+                          context,
+                        ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: palette.text2,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              if (_factoryResetVisible)
+                FactoryResetOverlay(
+                  p: _p,
+                  progress: _factoryResetProgress,
+                  complete: _factoryResetComplete,
+                  status: _factoryResetText,
+                  subStatus: _factoryResetSubText,
+                  icon: _factoryResetIcon,
+                  onStart: _finishFactoryResetOverlay,
+                ),
+
+              if (!_splashDismissed)
+                Positioned.fill(
+                  child: ZenDoodleSplash(
+                    p: palette,
+                    onComplete: () {
                       if (mounted) {
-                        setState(() => _lastId = null);
+                        setState(() => _splashDismissed = true);
                       }
                     },
-                  );
-                },
-              ),
-            ),
-          if (_toolbarAppearance == 'standard')
-            Positioned(
-              left: spacing16,
-              right: spacing16,
-              bottom: spacing16 + bottomInset,
-              child: RepaintBoundary(
-                child: Toolbar(
-                  p: palette,
-                  mode: _mode,
-                  onMode: _toggleMode,
-                  onHistory: _openHistory,
-                  onSettings: _openSettings,
-                  showLabels: _buttonLabels,
-                  largeControls: _largeControls,
-                  showBackgroundPill: _homeMenuPill,
-                  animateIcons: _homeMenuAnimations && !_reduceMotion,
-                  motionNotifier: _motion,
-                  showHistoryText: _showHistoryText,
-                  lastTimestamp: _activeCategory != 'All'
-                      ? _activeCategory
-                      : (_hasSwipedMode
-                            ? formatTimeShort(
-                                DateTime.now().millisecondsSinceEpoch,
-                              )
-                            : (_lastTapTime == 0
-                                  ? 'History'
-                                  : formatTimeShort(_lastTapTime))),
-                  blur:
-                      _enableTranslucency &&
-                      AdaptiveEngine().supportsBlur &&
-                      !_reduceMotion,
-                  isSessionActive: _mode == 'two-way' && _sessionStart != null,
-                  activeGoalTitle: _activeCategory != 'All'
-                      ? _activeCategory
-                      : null,
-                  onNextGoal: _onNextGoal,
-                  onPrevGoal: _onPrevGoal,
-                  enableGoalSwitcher: true,
-                ),
-              ),
-            )
-          else if (_toolbarAppearance == 'minimal_capsule')
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: spacing16 + bottomInset,
-              child: Center(
-                child: _buildMinimalToolbarCapsule(palette, bottomInset),
-              ),
-            )
-          else
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: bottomInset + 8,
-              child: Center(
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: _isFullColorCanvasActive
-                        ? _canvasInk.withValues(alpha: 0.30)
-                        : palette.text3.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
-              ),
-            ),
-          if (_lastDeletedPreview != null)
-            Positioned(
-              left: spacing16,
-              right: spacing16,
-              top: MediaQuery.paddingOf(context).top + 72,
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: spacing16,
-                    vertical: spacing8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: palette.border),
-                  ),
-                  child: Text(
-                    'deleted ${_lastDeletedPreview!.type} moment'.localized(
-                      context,
-                    ),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: palette.text2,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (_factoryResetVisible)
-            FactoryResetOverlay(
-              p: _p,
-              progress: _factoryResetProgress,
-              complete: _factoryResetComplete,
-              status: _factoryResetText,
-              subStatus: _factoryResetSubText,
-              icon: _factoryResetIcon,
-              onStart: _finishFactoryResetOverlay,
-            ),
-
-          if (!_splashDismissed)
-            Positioned.fill(
-              child: ZenDoodleSplash(
-                p: palette,
-                onComplete: () {
-                  if (mounted) {
-                    setState(() => _splashDismissed = true);
-                  }
-                },
-              ),
-            ),
-        ],
+            ],
+          );
+        },
       ),
     );
 

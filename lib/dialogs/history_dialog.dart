@@ -762,18 +762,28 @@ class _HistoryDialogState extends State<HistoryDialog> {
                       setState(() => _activeInsightsSection = null);
                     }
                   },
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: widget.p.surface3,
-                      shape: BoxShape.circle,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
-                    child: Icon(
-                      Icons.chevron_left_rounded,
-                      color: widget.p.text,
-                      size: 19,
+                    child: Center(
+                      widthFactor: 1.0,
+                      heightFactor: 1.0,
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: widget.p.surface3,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.chevron_left_rounded,
+                          color: widget.p.text,
+                          size: 19,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -792,18 +802,28 @@ class _HistoryDialogState extends State<HistoryDialog> {
                           HapticFeedback.selectionClick();
                           setState(() => _inSheetView = 'goals');
                         },
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: widget.p.surface3,
-                            shape: BoxShape.circle,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
                           ),
-                          child: Icon(
-                            Icons.flag_rounded,
-                            size: 19,
-                            color: widget.p.text,
+                          child: Center(
+                            widthFactor: 1.0,
+                            heightFactor: 1.0,
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: widget.p.surface3,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.flag_rounded,
+                                size: 19,
+                                color: widget.p.text,
+                              ),
+                            ),
                           ),
                         ),
                       ),

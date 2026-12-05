@@ -2830,14 +2830,24 @@ $cleanStack
                     NotekarHaptics.selection('standard');
                     _previewProfileAvatar(context, profile, p);
                   },
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    alignment: Alignment.center,
-                    child: profile.buildAvatarWidget(
-                      p: p,
-                      size: 32,
-                      showBorder: true,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    child: Center(
+                      widthFactor: 1.0,
+                      heightFactor: 1.0,
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        alignment: Alignment.center,
+                        child: profile.buildAvatarWidget(
+                          p: p,
+                          size: 32,
+                          showBorder: true,
+                        ),
+                      ),
                     ),
                   ),
                 );
