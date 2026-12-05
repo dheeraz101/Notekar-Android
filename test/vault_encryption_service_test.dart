@@ -306,5 +306,58 @@ void main() {
       );
       expect(decrypted, equals(sampleDelta));
     });
+
+    test('v2 vault sets version 2 and binds AAD', () {
+      final service = VaultEncryptionService.instance;
+      const plaintext = '{"v2":"aad-bound-secret"}';
+      const password = 'V2Password!99';
+
+      final encrypted = service.encryptVault(
+        plaintext: plaintext,
+        password: password,
+        iterations: 100,
+      );
+
+      final parsed = jsonDecode(encrypted) as Map<String, dynamic>;
+      expect(parsed['notekar_vault_version'], equals(2));
+      expect(
+        service.decryptVault(vaultContent: encrypted, password: password),
+        equals(plaintext),
+      );
+
+      // Downgrading version to 1 should fail authentication due to AAD/S-box mismatch
+      parsed['notekar_vault_version'] = 1;
+      expect(
+        () => service.decryptVault(
+          vaultContent: jsonEncode(parsed),
+          password: password,
+        ),
+        throwsA(isA<VaultAuthException>()),
+      );
+    });
+
+    test(
+      'Malformed JSON field types throw VaultAuthException instead of TypeError',
+      () {
+        final service = VaultEncryptionService.instance;
+        final badPayloads = [
+          '{"notekar_vault_version": "2", "kdf": {}, "cipher": {}, "ciphertext": "abc"}',
+          '{"notekar_vault_version": 2, "kdf": "not-a-map", "cipher": {}, "ciphertext": "abc"}',
+          '{"notekar_vault_version": 2, "kdf": {"salt": "abc"}, "cipher": [], "ciphertext": "abc"}',
+          '{"notekar_vault_version": 2, "kdf": {"salt": 123}, "cipher": {"nonce": "a", "tag": "b"}, "ciphertext": "abc"}',
+          '{"notekar_vault_version": 2, "kdf": {"salt": "abc", "iterations": "100"}, "cipher": {"nonce": "a", "tag": "b"}, "ciphertext": "abc"}',
+        ];
+
+        for (final payload in badPayloads) {
+          expect(
+            () => service.decryptVault(
+              vaultContent: payload,
+              password: 'Password123',
+            ),
+            throwsA(isA<VaultAuthException>()),
+          );
+        }
+      },
+    );
   });
 }

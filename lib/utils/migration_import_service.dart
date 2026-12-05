@@ -79,7 +79,7 @@ class MigrationImportService {
           if (completions is List) {
             for (final comp in completions) {
               final dateStr = comp.toString().trim();
-              final dt = DateTime.tryParse(dateStr);
+              final dt = DateTime.tryParse(dateStr)?.toLocal();
               if (dt != null) {
                 // Set timestamp to noon on that day
                 final noon = DateTime(dt.year, dt.month, dt.day, 12, 0);
@@ -120,10 +120,10 @@ class MigrationImportService {
 
     final headerLine = lines.first.trim();
     final separator = headerLine.contains(';') ? ';' : ',';
-    final headers = headerLine
-        .split(separator)
-        .map((h) => h.trim().replaceAll('"', '').toLowerCase())
-        .toList();
+    final headers = _splitCsvLine(
+      headerLine,
+      separator,
+    ).map((h) => h.toLowerCase()).toList();
 
     // Check if Loop Habit Tracker (Date,HabitName,Value)
     // Or Wide table format (Date,Habit 1,Habit 2,...)
@@ -151,10 +151,7 @@ class MigrationImportService {
       for (int i = 1; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
-        final cols = line
-            .split(separator)
-            .map((c) => c.trim().replaceAll('"', ''))
-            .toList();
+        final cols = _splitCsvLine(line, separator);
         if (cols.length <=
             mathMax(dateColIndex, mathMax(habitColIndex, valueColIndex))) {
           continue;
@@ -166,7 +163,7 @@ class MigrationImportService {
         final val = num.tryParse(valStr) ?? 0;
 
         if (val > 0 && habitName.isNotEmpty) {
-          final dt = DateTime.tryParse(dateStr);
+          final dt = DateTime.tryParse(dateStr)?.toLocal();
           if (dt != null) {
             final noon = DateTime(dt.year, dt.month, dt.day, 12, 0);
             final cleanTag = habitName
@@ -201,14 +198,11 @@ class MigrationImportService {
       for (int i = 1; i < lines.length; i++) {
         final line = lines[i].trim();
         if (line.isEmpty) continue;
-        final cols = line
-            .split(separator)
-            .map((c) => c.trim().replaceAll('"', ''))
-            .toList();
+        final cols = _splitCsvLine(line, separator);
         if (cols.length <= dateColIndex) continue;
 
         final dateStr = cols[dateColIndex];
-        final dt = DateTime.tryParse(dateStr);
+        final dt = DateTime.tryParse(dateStr)?.toLocal();
         if (dt == null) continue;
 
         final noon = DateTime(dt.year, dt.month, dt.day, 12, 0);
@@ -246,6 +240,31 @@ class MigrationImportService {
     }
 
     return null;
+  }
+
+  static List<String> _splitCsvLine(String line, String separator) {
+    final result = <String>[];
+    final buffer = StringBuffer();
+    var inQuotes = false;
+
+    for (var i = 0; i < line.length; i++) {
+      final char = line[i];
+      if (char == '"') {
+        if (inQuotes && i + 1 < line.length && line[i + 1] == '"') {
+          buffer.write('"');
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char == separator && !inQuotes) {
+        result.add(buffer.toString().trim());
+        buffer.clear();
+      } else {
+        buffer.write(char);
+      }
+    }
+    result.add(buffer.toString().trim());
+    return result;
   }
 
   static int mathMax(int a, int b) => a > b ? a : b;

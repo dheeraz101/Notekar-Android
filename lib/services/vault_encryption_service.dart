@@ -111,13 +111,15 @@ class VaultEncryptionService {
     final plaintextBytes = Uint8List.fromList(utf8.encode(plaintext));
 
     final gcmCipher = _AesGcmCipher(key: key);
+    final aad = Uint8List.fromList(utf8.encode('notekar_vault_v2'));
     final encrypted = gcmCipher.encrypt(
       plaintext: plaintextBytes,
       nonce: nonce,
+      aad: aad,
     );
 
     final vaultPayload = {
-      'notekar_vault_version': 1,
+      'notekar_vault_version': 2,
       'kdf': {
         'algorithm': 'PBKDF2-HMAC-SHA256',
         'salt': base64Encode(salt),
@@ -171,13 +173,15 @@ class VaultEncryptionService {
     final plaintextBytes = Uint8List.fromList(utf8.encode(plaintext));
 
     final gcmCipher = _AesGcmCipher(key: key);
+    final aad = Uint8List.fromList(utf8.encode('notekar_vault_v2'));
     final encrypted = gcmCipher.encrypt(
       plaintext: plaintextBytes,
       nonce: nonce,
+      aad: aad,
     );
 
     final vaultPayload = {
-      'notekar_vault_version': 1,
+      'notekar_vault_version': 2,
       'delta': true,
       'since_timestamp': sinceTimestamp,
       'kdf': {
@@ -221,27 +225,37 @@ class VaultEncryptionService {
       throw const VaultAuthException('Unrecognized or corrupted vault header.');
     }
 
-    final kdf = parsed['kdf'] as Map<String, dynamic>?;
-    final cipher = parsed['cipher'] as Map<String, dynamic>?;
-    final ciphertextB64 = parsed['ciphertext'] as String?;
+    final versionRaw = parsed['notekar_vault_version'];
+    if (versionRaw is! int || (versionRaw != 1 && versionRaw != 2)) {
+      throw const VaultAuthException('Unsupported or corrupted vault version.');
+    }
 
-    if (kdf == null || cipher == null || ciphertextB64 == null) {
+    final kdfRaw = parsed['kdf'];
+    final cipherRaw = parsed['cipher'];
+    final ciphertextB64 = parsed['ciphertext'];
+
+    if (kdfRaw is! Map || cipherRaw is! Map || ciphertextB64 is! String) {
       throw const VaultAuthException(
         'Vault package is missing required security metadata.',
       );
     }
 
-    final saltB64 = kdf['salt'] as String?;
-    final iterations =
-        (kdf['iterations'] as num?)?.toInt() ?? defaultPbkdf2Iterations;
-    final nonceB64 = cipher['nonce'] as String?;
-    final tagB64 = cipher['tag'] as String?;
+    final saltB64 = kdfRaw['salt'];
+    final iterationsRaw = kdfRaw['iterations'];
+    final nonceB64 = cipherRaw['nonce'];
+    final tagB64 = cipherRaw['tag'];
 
-    if (saltB64 == null || nonceB64 == null || tagB64 == null) {
+    if (saltB64 is! String ||
+        nonceB64 is! String ||
+        tagB64 is! String ||
+        (iterationsRaw != null && iterationsRaw is! num)) {
       throw const VaultAuthException(
         'Vault contains incomplete cryptographic parameters.',
       );
     }
+
+    final iterations =
+        (iterationsRaw as num?)?.toInt() ?? defaultPbkdf2Iterations;
 
     if (iterations < 1) {
       throw const VaultAuthException(
@@ -267,12 +281,17 @@ class VaultEncryptionService {
       salt: salt,
       iterations: iterations,
     );
-    final gcmCipher = _AesGcmCipher(key: key);
+    final isV1 = versionRaw == 1;
+    final gcmCipher = _AesGcmCipher(key: key, useLegacyV1Sbox: isV1);
+    final aad = isV1
+        ? null
+        : Uint8List.fromList(utf8.encode('notekar_vault_v2'));
 
     final plaintextBytes = gcmCipher.decrypt(
       ciphertext: ciphertext,
       nonce: nonce,
       tag: tag,
+      aad: aad,
     );
 
     try {
@@ -306,11 +325,11 @@ class _AesGcmCipher {
   late final _AesEngine _aes;
   late final Uint8List _h;
 
-  _AesGcmCipher({required this.key}) {
+  _AesGcmCipher({required this.key, bool useLegacyV1Sbox = false}) {
     if (key.length != 32) {
       throw ArgumentError('AES-256 requires a 32-byte key.');
     }
-    _aes = _AesEngine(key);
+    _aes = _AesEngine(key, useLegacyV1Sbox: useLegacyV1Sbox);
     // H = AES_K(0^128)
     _h = Uint8List(16);
     _aes.encryptBlock(Uint8List(16), _h);
@@ -497,11 +516,14 @@ class _AesGcmCipher {
 /// Pure Dart AES-256 block cipher engine according to FIPS 197.
 class _AesEngine {
   static const int _numRounds = 14;
+  final bool useLegacyV1Sbox;
   late final Uint32List _expandedKey;
 
-  _AesEngine(Uint8List key) {
+  _AesEngine(Uint8List key, {this.useLegacyV1Sbox = false}) {
     _expandedKey = _expandKey(key);
   }
+
+  List<int> get _activeSbox => useLegacyV1Sbox ? _sboxV1 : _sbox;
 
   void encryptBlock(Uint8List input, Uint8List output) {
     var s0 = (input[0] << 24) | (input[1] << 16) | (input[2] << 8) | input[3];
@@ -578,7 +600,7 @@ class _AesEngine {
     output[15] = s3 & 0xFF;
   }
 
-  static Uint32List _expandKey(Uint8List key) {
+  Uint32List _expandKey(Uint8List key) {
     const totalWords = 4 * (_numRounds + 1); // 60 words for 256-bit AES
     final w = Uint32List(totalWords);
 
@@ -617,44 +639,49 @@ class _AesEngine {
     return w;
   }
 
-  static int _subBytesWord(int w) {
-    return (_sbox[(w >>> 24) & 0xFF] << 24) |
-        (_sbox[(w >>> 16) & 0xFF] << 16) |
-        (_sbox[(w >>> 8) & 0xFF] << 8) |
-        _sbox[w & 0xFF];
+  int _subBytesWord(int w) {
+    final sbox = _activeSbox;
+    return (sbox[(w >>> 24) & 0xFF] << 24) |
+        (sbox[(w >>> 16) & 0xFF] << 16) |
+        (sbox[(w >>> 8) & 0xFF] << 8) |
+        sbox[w & 0xFF];
   }
 
-  static int _subWord(int word, int bytePos) {
+  int _subWord(int word, int bytePos) {
     final b = (word >>> (24 - 8 * bytePos)) & 0xFF;
-    return _sbox[b] << (24 - 8 * bytePos);
+    return _activeSbox[b] << (24 - 8 * bytePos);
   }
 
-  static int _t0(int s) {
+  int _t0(int s) {
     final b = (s >>> 24) & 0xFF;
-    final sb = _sbox[b];
+    final sb = _activeSbox[b];
     return (_mul2(sb) << 24) | (_mul3(sb) << 16) | (sb << 8) | sb;
   }
 
-  static int _t1(int s) {
+  int _t1(int s) {
     final b = (s >>> 16) & 0xFF;
-    final sb = _sbox[b];
+    final sb = _activeSbox[b];
     return (sb << 24) | (_mul2(sb) << 16) | (_mul3(sb) << 8) | sb;
   }
 
-  static int _t2(int s) {
+  int _t2(int s) {
     final b = (s >>> 8) & 0xFF;
-    final sb = _sbox[b];
+    final sb = _activeSbox[b];
     return (sb << 24) | (sb << 16) | (_mul2(sb) << 8) | _mul3(sb);
   }
 
-  static int _t3(int s) {
+  int _t3(int s) {
     final b = s & 0xFF;
-    final sb = _sbox[b];
+    final sb = _activeSbox[b];
     return (_mul3(sb) << 24) | (sb << 16) | (sb << 8) | _mul2(sb);
   }
 
   static int _mul2(int b) => ((b << 1) ^ ((b & 0x80) != 0 ? 0x1B : 0)) & 0xFF;
   static int _mul3(int b) => _mul2(b) ^ b;
+
+  static final List<int> _sboxV1 = List<int>.unmodifiable(
+    List<int>.from(_sbox)..[0xA7] = 0x5e,
+  );
 
   static const List<int> _sbox = [
     0x63,
@@ -824,7 +851,7 @@ class _AesEngine {
     0x49,
     0x06,
     0x24,
-    0x5e,
+    0x5c,
     0xc2,
     0xd3,
     0xac,
