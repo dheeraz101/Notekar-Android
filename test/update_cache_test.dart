@@ -163,8 +163,8 @@ void main() {
     );
   });
 
-  group('UpdatesNoticesSettingsPage Rm -rf Cache Switch', () {
-    testWidgets('renders Rm -rf Cache switch row and handles toggle', (
+  group('UpdatesNoticesSettingsPage Clear update cache Switch', () {
+    testWidgets('renders Clear update cache switch row and handles toggle', (
       tester,
     ) async {
       bool switchVal = false;
@@ -193,7 +193,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Rm -rf Cache'), findsOneWidget);
+      expect(find.text('Clear update cache'), findsOneWidget);
       expect(
         find.textContaining(
           'Rm -rf deletes update packages upon installation to prevent cache build-up.',
@@ -202,7 +202,7 @@ void main() {
       );
 
       // Tap switch row to toggle
-      await tester.tap(find.text('Rm -rf Cache'));
+      await tester.tap(find.text('Clear update cache'));
       await tester.pumpAndSettle();
 
       expect(switchVal, isTrue);
