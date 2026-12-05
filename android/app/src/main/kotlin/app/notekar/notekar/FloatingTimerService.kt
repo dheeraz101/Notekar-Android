@@ -915,7 +915,7 @@ class FloatingTimerService : Service() {
                                 }
                                 windowManager?.updateViewLayout(floatingView, params)
                             }
-                            tapHandler.postDelayed(pendingSingleTap, 240)
+                            pendingSingleTap?.let { tapHandler.postDelayed(it, 240) }
                         }
                     } else {
                         // Magnetic edge snapping
