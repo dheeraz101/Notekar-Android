@@ -66,6 +66,8 @@ class FloatingTimerService : Service() {
     private var cardCategoryBadge: TextView? = null
     private var cardGoalBadge: TextView? = null
     private var cardChronometer: Chronometer? = null
+    private val tapHandler = Handler(Looper.getMainLooper())
+    private var pendingSingleTap: Runnable? = null
     private var cardStaticTime: TextView? = null
     private var cardStatusLabel: TextView? = null
     private var cardModeToggle: TextView? = null
@@ -285,8 +287,10 @@ class FloatingTimerService : Service() {
                             duration = 200
                             interpolator = DecelerateInterpolator()
                             addUpdateListener { va ->
-                                p.x = va.animatedValue as Int
-                                windowManager?.updateViewLayout(floatingView, p)
+                                if (floatingView?.isAttachedToWindow == true) {
+                                    p.x = va.animatedValue as Int
+                                    windowManager?.updateViewLayout(floatingView, p)
+                                }
                             }
                             start()
                         }
@@ -782,8 +786,6 @@ class FloatingTimerService : Service() {
         var initialTouchY = 0f
         var isDraggingCircle = false
         var lastTapTime = 0L
-        val tapHandler = android.os.Handler(android.os.Looper.getMainLooper())
-        var pendingSingleTap: Runnable? = null
 
         circleContainer?.setOnTouchListener { v, event ->
             when (event.action) {
@@ -929,8 +931,10 @@ class FloatingTimerService : Service() {
                             duration = 220
                             interpolator = android.view.animation.DecelerateInterpolator()
                             addUpdateListener { va ->
-                                params.x = va.animatedValue as Int
-                                windowManager?.updateViewLayout(floatingView, params)
+                                if (floatingView?.isAttachedToWindow == true) {
+                                    params.x = va.animatedValue as Int
+                                    windowManager?.updateViewLayout(floatingView, params)
+                                }
                             }
                             start()
                         }
@@ -1155,8 +1159,10 @@ class FloatingTimerService : Service() {
                 duration = 200
                 interpolator = DecelerateInterpolator()
                 addUpdateListener { va ->
-                    params.x = va.animatedValue as Int
-                    windowManager?.updateViewLayout(floatingView, params)
+                    if (floatingView?.isAttachedToWindow == true) {
+                        params.x = va.animatedValue as Int
+                        windowManager?.updateViewLayout(floatingView, params)
+                    }
                 }
                 start()
             }
@@ -1190,8 +1196,10 @@ class FloatingTimerService : Service() {
                 duration = 220
                 interpolator = OvershootInterpolator(1.2f)
                 addUpdateListener { va ->
-                    params.x = va.animatedValue as Int
-                    windowManager?.updateViewLayout(floatingView, params)
+                    if (floatingView?.isAttachedToWindow == true) {
+                        params.x = va.animatedValue as Int
+                        windowManager?.updateViewLayout(floatingView, params)
+                    }
                 }
                 start()
             }
@@ -1206,6 +1214,8 @@ class FloatingTimerService : Service() {
         val root = floatingView ?: return
         if (isAppInForeground) {
             root.visibility = View.GONE
+            circleChronometer?.stop()
+            cardChronometer?.stop()
         } else {
             val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
             val enabled = flutterPrefs.getBoolean("flutter.floating_timer_enabled", false)
@@ -1214,6 +1224,8 @@ class FloatingTimerService : Service() {
                 refreshView()
             } else {
                 root.visibility = View.GONE
+                circleChronometer?.stop()
+                cardChronometer?.stop()
             }
         }
     }
@@ -1465,6 +1477,8 @@ class FloatingTimerService : Service() {
             }
         } catch (_: Exception) {}
         hideDismissTarget()
+        tapHandler.removeCallbacksAndMessages(null)
+        pendingSingleTap = null
         circleChronometer?.stop()
         cardChronometer?.stop()
         if (floatingView != null) {
@@ -1505,10 +1519,8 @@ class FloatingTimerService : Service() {
 
         fun stop(context: Context) {
             try {
-                val intent = Intent(context, FloatingTimerService::class.java).apply {
-                    action = ACTION_STOP
-                }
-                context.startService(intent)
+                val intent = Intent(context, FloatingTimerService::class.java)
+                context.stopService(intent)
             } catch (_: Exception) {}
         }
 

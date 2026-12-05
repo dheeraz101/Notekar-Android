@@ -11,6 +11,7 @@ object NotificationConsistencyManager {
     const val CHANNEL_DEFAULT_REMINDERS = "notekar_default_reminders"
     const val CHANNEL_LOW_WISDOM = "notekar_low_wisdom"
     const val CHANNEL_QUICK_LOG = "notekar_quick_log"
+    const val CHANNEL_REFLECTION_ALARMS = "notekar_reflection_alarms"
 
     fun setupChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -58,10 +59,23 @@ object NotificationConsistencyManager {
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
 
+            // Channel 5 (High): Time Reflection Alarms
+            val reflectionChannel = NotificationChannel(
+                CHANNEL_REFLECTION_ALARMS,
+                "Time Reflection Alarms",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Full-screen hourly mindfulness & time reflection alerts"
+                enableLights(true)
+                enableVibration(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+
             notificationManager?.createNotificationChannel(highChannel)
             notificationManager?.createNotificationChannel(defaultChannel)
             notificationManager?.createNotificationChannel(lowChannel)
             notificationManager?.createNotificationChannel(quickLogChannel)
+            notificationManager?.createNotificationChannel(reflectionChannel)
         }
     }
 }

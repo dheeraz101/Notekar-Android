@@ -123,7 +123,7 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         const val PREFS_NAME = "notekar_default_reminders_prefs"
         const val CHANNEL_ID = NotificationConsistencyManager.CHANNEL_DEFAULT_REMINDERS
-        const val REFLECTION_CHANNEL_ID = NotificationConsistencyManager.CHANNEL_DEFAULT_REMINDERS
+        const val REFLECTION_CHANNEL_ID = NotificationConsistencyManager.CHANNEL_REFLECTION_ALARMS
         const val NOTIFICATION_ID_BASE = 4000
         const val ACTION_TRIGGER = "app.notekar.notekar.TRIGGER_REMINDER"
 
@@ -386,13 +386,16 @@ class ReminderReceiver : BroadcastReceiver() {
 
                     "monthly" -> {
                         val dayOfMonth = json.optInt("dayOfMonth", 1)
-                        calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                        val maxDay = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+                        calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth.coerceIn(1, maxDay))
                         calendar.set(Calendar.HOUR_OF_DAY, hour)
                         calendar.set(Calendar.MINUTE, minute)
                         calendar.set(Calendar.SECOND, 0)
                         calendar.set(Calendar.MILLISECOND, 0)
                         if (calendar.before(now)) {
                             calendar.add(Calendar.MONTH, 1)
+                            val nextMaxDay = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+                            calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth.coerceIn(1, nextMaxDay))
                         }
                     }
                 }
@@ -470,6 +473,17 @@ class ReminderReceiver : BroadcastReceiver() {
             title: String,
             body: String
         ) {
+            if (!androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    context,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
             val notificationManager =
                 context.getSystemService(NotificationManager::class.java) ?: return
             val isReflection = reminderId.contains("reflection")
