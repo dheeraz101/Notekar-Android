@@ -45,23 +45,14 @@ class FloatingBubbleTileService : TileService() {
                 ).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                if (Build.VERSION.SDK_INT >= 34) {
                     val pendingIntent = PendingIntent.getActivity(
                         this,
                         0,
                         intent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
-                    try {
-                        val method = TileService::class.java.getMethod(
-                            "startActivityAndCollapse",
-                            PendingIntent::class.java
-                        )
-                        method.invoke(this, pendingIntent)
-                    } catch (_: Exception) {
-                        @Suppress("DEPRECATION")
-                        startActivityAndCollapse(intent)
-                    }
+                    startActivityAndCollapse(pendingIntent)
                 } else {
                     @Suppress("DEPRECATION")
                     startActivityAndCollapse(intent)

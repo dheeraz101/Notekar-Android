@@ -25,23 +25,14 @@ class QuickNoteTileService : TileService() {
         val intent = Intent(this, QuickNoteActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        if (Build.VERSION.SDK_INT >= 34) {
             val pendingIntent = android.app.PendingIntent.getActivity(
                 this,
                 0,
                 intent,
                 android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
             )
-            try {
-                val method = TileService::class.java.getMethod(
-                    "startActivityAndCollapse",
-                    android.app.PendingIntent::class.java
-                )
-                method.invoke(this, pendingIntent)
-            } catch (e: Exception) {
-                @Suppress("DEPRECATION")
-                startActivityAndCollapse(intent)
-            }
+            startActivityAndCollapse(pendingIntent)
         } else {
             @Suppress("DEPRECATION")
             startActivityAndCollapse(intent)

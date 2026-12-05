@@ -1,8 +1,10 @@
 package app.notekar.notekar
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
@@ -21,6 +23,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import java.io.File
 import java.io.FileOutputStream
@@ -36,6 +40,7 @@ class QuickNoteActivity : Activity() {
     private var updateMediaStatus: (() -> Unit)? = null
 
     private val REQ_PICK_IMAGE = 1001
+    private val REQ_RECORD_AUDIO = 1002
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -61,7 +66,13 @@ class QuickNoteActivity : Activity() {
         if (isRecording) {
             try {
                 mediaRecorder?.stop()
+            } catch (_: Exception) {
+            }
+            try {
                 mediaRecorder?.release()
+            } catch (_: Exception) {
+            }
+            try {
                 currentRecordingFile?.delete()
             } catch (_: Exception) {
             }
@@ -853,6 +864,18 @@ class QuickNoteActivity : Activity() {
                     }
                     refreshStatus()
                 } else {
+                    if (ContextCompat.checkSelfPermission(
+                            this@QuickNoteActivity,
+                            Manifest.permission.RECORD_AUDIO
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        ActivityCompat.requestPermissions(
+                            this@QuickNoteActivity,
+                            arrayOf(Manifest.permission.RECORD_AUDIO),
+                            REQ_RECORD_AUDIO
+                        )
+                        return@setOnClickListener
+                    }
                     try {
                         val dir = File(filesDir, "notekar_media/voice").apply { mkdirs() }
                         val file = File(dir, "voice_${System.currentTimeMillis()}.m4a")
