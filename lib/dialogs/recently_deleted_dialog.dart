@@ -66,6 +66,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
 
     if (confirmed == true) {
       await widget.onRestoreAll();
+      if (!mounted) return;
       setState(() => _trash.clear());
     }
   }
@@ -86,6 +87,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
     if (confirmed == true) {
       AppHaptics.heavy();
       await widget.onClearTrash();
+      if (!mounted) return;
       setState(() => _trash.clear());
     }
   }
@@ -234,6 +236,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                             ),
                             onPressed: () async {
                               await widget.onRestoreMoment(moment.id);
+                              if (!mounted) return;
                               setState(() {
                                 _trash.removeWhere((m) => m.id == moment.id);
                               });
@@ -259,6 +262,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                               );
                               if (confirmed == true) {
                                 await widget.onDeletePermanent(moment.id);
+                                if (!mounted) return;
                                 setState(() {
                                   _trash.removeWhere((m) => m.id == moment.id);
                                 });

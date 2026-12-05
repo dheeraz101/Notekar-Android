@@ -455,6 +455,8 @@ class NoteKarHomeState extends State<NoteKarHome>
     _updateStatusResetTimer?.cancel();
     _midSessionGoalCelebrationTimer?.cancel();
     _entriesNotifier.removeListener(_updateStreakShields);
+    _entriesNotifier.dispose();
+    _trashNotifier.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -1321,17 +1323,20 @@ class NoteKarHomeState extends State<NoteKarHome>
 
   Future<void> _saveEntry(Moment entry) async {
     await _repository.saveMoment(entry);
+    if (!mounted) return;
     setState(() => _nextId = _repository.getNextId());
   }
 
   Future<void> _deleteStoredEntry(int id) async {
     await _repository.deleteMoment(id);
+    if (!mounted) return;
     _trashNotifier.value = _repository.getTrashMoments();
     setState(() => _nextId = _repository.getNextId());
   }
 
   Future<void> _clearStoredEntries() async {
     await _repository.clearAll();
+    if (!mounted) return;
     _trashNotifier.value = _repository.getTrashMoments();
     setState(() {
       _entries = [];
@@ -1341,6 +1346,7 @@ class NoteKarHomeState extends State<NoteKarHome>
 
   Future<void> _replaceStoredEntries(List<Moment> entries) async {
     await _repository.replaceAll(entries);
+    if (!mounted) return;
     setState(() => _nextId = _repository.getNextId());
   }
 
@@ -2170,21 +2176,27 @@ class NoteKarHomeState extends State<NoteKarHome>
 
     if (created == true) {
       final name = textController.text.trim();
+      textController.dispose();
       if (name.isNotEmpty) {
         final success = await _categoryService.addCategory(
           name,
           color: selectedColor,
           prefs: _prefs,
         );
+        if (!mounted) return;
         if (success) {
           final updated = await _categoryService.getCategories(prefs: _prefs);
+          if (!mounted) return;
           setState(() {
             _categories = updated;
           });
           await _setActiveCategory(name);
+          if (!mounted) return;
           _showToast('$name added');
         }
       }
+    } else {
+      textController.dispose();
     }
   }
 
@@ -4616,6 +4628,7 @@ class NoteKarHomeState extends State<NoteKarHome>
         final status = 'Update available: v${latest.version}';
         _lastUpdateCheckedAt = DateTime.now().millisecondsSinceEpoch;
         await _prefs?.setInt('m-last-update-check', _lastUpdateCheckedAt!);
+        if (!mounted) return (status: status, info: latest);
         setState(() {
           _latestUpdateInfo = latest;
         });
@@ -4634,6 +4647,7 @@ class NoteKarHomeState extends State<NoteKarHome>
         final status = 'You are up to date';
         _lastUpdateCheckedAt = DateTime.now().millisecondsSinceEpoch;
         await _prefs?.setInt('m-last-update-check', _lastUpdateCheckedAt!);
+        if (!mounted) return (status: status, info: null);
         setState(() {
           _latestUpdateInfo = null;
         });
@@ -4815,6 +4829,7 @@ class NoteKarHomeState extends State<NoteKarHome>
         _privacyLockType = oldType;
         return false;
       }
+      if (!mounted) return false;
       setState(() {
         _privacyLockType = 'system';
       });
@@ -4824,6 +4839,7 @@ class NoteKarHomeState extends State<NoteKarHome>
       return true;
     } else {
       final customPinSet = await _showSetupCustomPinDialog();
+      if (!mounted) return false;
       if (!customPinSet) {
         setState(() {
           if (_systemLockAvailable) {
@@ -4857,8 +4873,10 @@ class NoteKarHomeState extends State<NoteKarHome>
       return true;
     }
     final available = await _canUsePrivacyLock();
+    if (!mounted) return false;
     if (!available) {
       final customPinSet = await _showSetupCustomPinDialog();
+      if (!mounted) return false;
       if (!customPinSet) {
         setState(() {
           _privacyLock = false;
@@ -4880,7 +4898,7 @@ class NoteKarHomeState extends State<NoteKarHome>
     }
     if (_privacyLockType == 'system') {
       final unlocked = await _unlockPrivacyLock();
-      if (!unlocked) return false;
+      if (!mounted || !unlocked) return false;
       setState(() {
         _privacyLock = true;
         _systemLockAvailable = true;
@@ -4890,6 +4908,7 @@ class NoteKarHomeState extends State<NoteKarHome>
       return true;
     } else {
       final customPinSet = await _showSetupCustomPinDialog();
+      if (!mounted) return false;
       if (!customPinSet) {
         setState(() {
           _privacyLock = false;

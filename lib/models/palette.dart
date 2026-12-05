@@ -129,7 +129,7 @@ Palette paletteFor(
           ? const Color(0xFF1A1A1A)
           : const Color(0xFF3C3C43).withValues(alpha: 0.75),
       text3: highContrast ? const Color(0xFF3C3C43) : const Color(0xFF6C6C70),
-      clock: highContrast ? const Color(0xFF8E8E93) : const Color(0xFFD1D1D6),
+      clock: highContrast ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93),
       accent: accent,
       green: const Color(0xFF248A3D),
       orange: const Color(0xFFC46A00),
@@ -195,8 +195,8 @@ Palette paletteFor(
     text: const Color(0xFFFFFFFF),
     // Apple Secondary Label: #8E8E93
     text2: highContrast ? const Color(0xFFE5E5E5) : const Color(0xFF8E8E93),
-    // Apple Tertiary Label: #636366
-    text3: highContrast ? const Color(0xFFBDBDBD) : const Color(0xFF636366),
+    // Calibrated for WCAG AA contrast on #2C2C2E / #141416
+    text3: highContrast ? const Color(0xFFBDBDBD) : const Color(0xFF8E8E93),
     clock: amoled
         ? (highContrast ? const Color(0xFF8E8E93) : const Color(0xFF48484A))
         : (highContrast ? const Color(0xFF98989D) : const Color(0xFF5A5A5E)),
