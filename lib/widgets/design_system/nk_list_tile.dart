@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
+import 'package:notekar/utils/nk_icons.dart';
+import 'package:notekar/widgets/design_system/nk_ios_switch.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 enum NkTrailingKind { chevron, externalLink, popup, custom, none }
@@ -54,21 +57,21 @@ class NkListTile extends StatelessWidget {
       switch (trailingKind) {
         case NkTrailingKind.chevron:
           effectiveTrailing = Icon(
-            Icons.chevron_right_rounded,
+            NkIcons.chevronRight,
             size: 15.0,
             color: p.text3.withValues(alpha: 0.6),
           );
           break;
         case NkTrailingKind.externalLink:
           effectiveTrailing = Icon(
-            Icons.open_in_new_rounded,
+            NkIcons.externalLink,
             size: 15.0,
             color: p.text3.withValues(alpha: 0.6),
           );
           break;
         case NkTrailingKind.popup:
           effectiveTrailing = Icon(
-            Icons.info_outline_rounded,
+            NkIcons.info,
             size: 16.0,
             color: p.text3.withValues(alpha: 0.6),
           );
@@ -81,7 +84,9 @@ class NkListTile extends StatelessWidget {
     }
 
     final content = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48.0),
+      constraints: BoxConstraints(
+        minHeight: NkTokens.touchTarget.minInteractive,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 11.0),
         child: Row(
@@ -109,13 +114,9 @@ class NkListTile extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: destructive ? p.red : p.text,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                      fontFamily: 'Inter',
-                    ),
+                    style: NkTokens.typography
+                        .callout(destructive ? p.red : p.text)
+                        .copyWith(fontWeight: FontWeight.w600),
                   ),
                   if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
                     const SizedBox(height: 2.0),
@@ -123,13 +124,9 @@ class NkListTile extends StatelessWidget {
                       subtitle!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: p.text3,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w400,
-                        height: 1.25,
-                        fontFamily: 'Inter',
-                      ),
+                      style: NkTokens.typography
+                          .footnote(p.text3)
+                          .copyWith(height: 1.25),
                     ),
                   ],
                 ],
@@ -143,13 +140,9 @@ class NkListTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.end,
-                  style: TextStyle(
-                    color: p.text2,
-                    fontSize: 14.0,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.1,
-                    fontFamily: 'Inter',
-                  ),
+                  style: NkTokens.typography
+                      .subheadline(p.text2)
+                      .copyWith(fontWeight: FontWeight.w500),
                 ),
               ),
             ],
@@ -210,7 +203,9 @@ class NkSwitchTile extends StatelessWidget {
       toggled: value,
       enabled: enabled,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48.0),
+        constraints: BoxConstraints(
+          minHeight: NkTokens.touchTarget.minInteractive,
+        ),
         child: InkWell(
           onTap: enabled
               ? () {
@@ -252,13 +247,9 @@ class NkSwitchTile extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: enabled ? p.text : p.text3,
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.2,
-                          fontFamily: 'Inter',
-                        ),
+                        style: NkTokens.typography
+                            .callout(enabled ? p.text : p.text3)
+                            .copyWith(fontWeight: FontWeight.w600),
                       ),
                       if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
                         const SizedBox(height: 2.0),
@@ -266,13 +257,9 @@ class NkSwitchTile extends StatelessWidget {
                           subtitle!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: p.text3,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w400,
-                            height: 1.25,
-                            fontFamily: 'Inter',
-                          ),
+                          style: NkTokens.typography
+                              .footnote(p.text3)
+                              .copyWith(height: 1.25),
                         ),
                       ],
                     ],
@@ -280,15 +267,12 @@ class NkSwitchTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 12.0),
                 ExcludeSemantics(
-                  child: Switch.adaptive(
+                  child: NkIosSwitch(
                     value: value,
                     onChanged: enabled ? onChanged : null,
-                    activeTrackColor: p.accent.withValues(alpha: 0.5),
-                    thumbColor: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.selected)
-                          ? p.accent
-                          : null,
-                    ),
+                    activeColor: p.accent,
+                    inactiveColor: p.surface3,
+                    enabled: enabled,
                   ),
                 ),
               ],

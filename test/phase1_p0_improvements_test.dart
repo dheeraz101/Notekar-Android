@@ -6,6 +6,7 @@ import 'package:notekar/services/vault_encryption_service.dart';
 import 'package:notekar/widgets/clock_face.dart';
 import 'package:notekar/widgets/design_system/nk_button.dart';
 import 'package:notekar/widgets/design_system/nk_empty_state.dart';
+import 'package:notekar/widgets/design_system/nk_ios_switch.dart';
 import 'package:notekar/widgets/design_system/nk_list_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -159,7 +160,7 @@ void main() {
     );
 
     testWidgets(
-      '4. NkSwitchTile wraps Switch.adaptive in ExcludeSemantics to prevent double announcement',
+      '4. NkSwitchTile wraps NkIosSwitch in ExcludeSemantics to prevent double announcement',
       (tester) async {
         bool switchValue = false;
         await tester.pumpWidget(
@@ -179,7 +180,7 @@ void main() {
           ),
         );
 
-        final switchFinder = find.byType(Switch);
+        final switchFinder = find.byType(NkIosSwitch);
         expect(switchFinder, findsOneWidget);
         final excludeSemanticsFinder = find.ancestor(
           of: switchFinder,

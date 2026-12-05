@@ -23,32 +23,32 @@ void main() {
       expect(displayLarge.fontFamily, 'Inter');
       expect(displayLarge.fontSize, 34.0);
       expect(displayLarge.fontWeight, FontWeight.w800);
-      expect(displayLarge.letterSpacing, -0.8);
+      expect(displayLarge.letterSpacing, -1.3);
 
       final headline = NkTypo.headline(color);
       expect(headline.fontSize, 17.0);
       expect(headline.fontWeight, FontWeight.w600);
-      expect(headline.letterSpacing, -0.25);
+      expect(headline.letterSpacing, -0.4);
 
       final title = NkTypo.title(color);
       expect(title.fontSize, 22.0);
       expect(title.fontWeight, FontWeight.w700);
-      expect(title.letterSpacing, -0.4);
+      expect(title.letterSpacing, -0.6);
 
       final subhead = NkTypo.subhead(color);
-      expect(subhead.fontSize, 14.0);
+      expect(subhead.fontSize, 15.0);
       expect(subhead.fontWeight, FontWeight.w400);
-      expect(subhead.letterSpacing, 0.0);
+      expect(subhead.letterSpacing, -0.2);
 
       final body = NkTypo.body(color);
-      expect(body.fontSize, 16.0);
+      expect(body.fontSize, 17.0);
       expect(body.fontWeight, FontWeight.w400);
-      expect(body.letterSpacing, -0.15);
+      expect(body.letterSpacing, -0.3);
 
       final caption = NkTypo.caption(color);
       expect(caption.fontSize, 12.0);
       expect(caption.fontWeight, FontWeight.w500);
-      expect(caption.letterSpacing, 0.2);
+      expect(caption.letterSpacing, 0.0);
 
       final mono = NkTypo.mono(color, 18.0);
       expect(mono.fontFamily, 'Inter');

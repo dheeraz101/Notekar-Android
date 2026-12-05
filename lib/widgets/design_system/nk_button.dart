@@ -173,8 +173,8 @@ class NkButton extends StatelessWidget {
       onTap: isEnabled ? onPressed : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minHeight: isSmall ? 44.0 : 52.0,
-          minWidth: isSmall ? 48.0 : 72.0,
+          minHeight: isSmall ? NkTokens.touchTarget.minInteractive : 52.0,
+          minWidth: isSmall ? NkTokens.touchTarget.minInteractive : 72.0,
         ),
         child: Center(
           child: Container(

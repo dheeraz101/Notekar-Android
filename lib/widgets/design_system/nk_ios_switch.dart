@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 
 /// Apple HIG & BitChord-inspired precision switch.
@@ -65,22 +66,22 @@ class _NkIosSwitchState extends State<NkIosSwitch>
     _positionController = AnimationController(
       vsync: this,
       value: widget.value ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 200),
+      duration: NkTokens.durations.springSnap,
     );
     _positionAnimation = CurvedAnimation(
       parent: _positionController,
-      curve: Curves.easeInOut,
-      reverseCurve: Curves.easeInOut,
+      curve: NkTokens.curves.appleSpring,
+      reverseCurve: NkTokens.curves.appleSpring,
     );
 
     _stretchController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 180),
+      duration: NkTokens.durations.fast,
     );
     _stretchAnimation = CurvedAnimation(
       parent: _stretchController,
-      curve: Curves.easeInOut,
-      reverseCurve: Curves.easeInOut,
+      curve: NkTokens.curves.appleSpring,
+      reverseCurve: NkTokens.curves.appleSpring,
     );
   }
 
@@ -102,8 +103,8 @@ class _NkIosSwitchState extends State<NkIosSwitch>
       if (oldWidget.value != widget.value || isMismatched) {
         _positionController.animateTo(
           target,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
+          duration: NkTokens.durations.springSnap,
+          curve: NkTokens.curves.appleSpring,
         );
       }
     }
@@ -181,8 +182,8 @@ class _NkIosSwitchState extends State<NkIosSwitch>
 
     _positionController.animateTo(
       targetValue ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
+      duration: NkTokens.durations.springSnap,
+      curve: NkTokens.curves.appleSpring,
     );
 
     if (targetValue != widget.value) {
@@ -197,8 +198,8 @@ class _NkIosSwitchState extends State<NkIosSwitch>
     _stretchController.reverse();
     _positionController.animateTo(
       widget.value ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeInOut,
+      duration: NkTokens.durations.springSnap,
+      curve: NkTokens.curves.appleSpring,
     );
   }
 
@@ -268,8 +269,8 @@ class _NkIosSwitchState extends State<NkIosSwitch>
                     child: AnimatedContainer(
                       duration: _isDragging
                           ? Duration.zero
-                          : const Duration(milliseconds: 200),
-                      curve: Curves.easeInOut,
+                          : NkTokens.durations.springSnap,
+                      curve: NkTokens.curves.appleSpring,
                       width: _trackWidth,
                       height: _trackHeight,
                       padding: const EdgeInsets.all(_thumbPadding),
@@ -288,7 +289,7 @@ class _NkIosSwitchState extends State<NkIosSwitch>
                             AnimatedOpacity(
                               duration: _isDragging
                                   ? Duration.zero
-                                  : const Duration(milliseconds: 200),
+                                  : NkTokens.durations.springSnap,
                               opacity: _isDragging
                                   ? pos.clamp(0.0, 1.0)
                                   : (widget.value ? 1.0 : 0.0),
@@ -308,7 +309,7 @@ class _NkIosSwitchState extends State<NkIosSwitch>
                             AnimatedOpacity(
                               duration: _isDragging
                                   ? Duration.zero
-                                  : const Duration(milliseconds: 200),
+                                  : NkTokens.durations.springSnap,
                               opacity: _isDragging
                                   ? (1.0 - pos).clamp(0.0, 1.0)
                                   : (!widget.value ? 1.0 : 0.0),
@@ -330,8 +331,8 @@ class _NkIosSwitchState extends State<NkIosSwitch>
                             AnimatedAlign(
                               duration: _isDragging
                                   ? Duration.zero
-                                  : const Duration(milliseconds: 200),
-                              curve: Curves.easeInOut,
+                                  : NkTokens.durations.springSnap,
+                              curve: NkTokens.curves.appleSpring,
                               alignment: _isDragging
                                   ? Alignment(-1.0 + (pos * 2.0), 0.0)
                                   : (widget.value

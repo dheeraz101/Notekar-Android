@@ -64,8 +64,9 @@ class NkSpacing {
   /// Floating pill inner inset: 4.0 pt
   final double pillInset = 4.0;
 
-  /// Canonical grouped section divider indent: 56.0 pt
-  final double dividerIndent = 56.0;
+  /// Canonical grouped section divider indent: 62.0 pt
+  static const double defaultDividerIndent = 62.0;
+  final double dividerIndent = defaultDividerIndent;
 
   // Pre-baked EdgeInsets
   EdgeInsets get insetsNone => EdgeInsets.zero;

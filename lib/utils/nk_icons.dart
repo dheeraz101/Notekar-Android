@@ -17,6 +17,7 @@ abstract final class NkIcons {
   static IconData get checkCircle => CupertinoIcons.checkmark_circle;
   static IconData get close => CupertinoIcons.xmark;
   static IconData get chevronRight => CupertinoIcons.chevron_right;
+  static const IconData externalLink = CupertinoIcons.arrow_up_right_square;
   static IconData get search => CupertinoIcons.search;
   static IconData get filter => CupertinoIcons.line_horizontal_3_decrease;
   static IconData get insights => CupertinoIcons.sparkles;

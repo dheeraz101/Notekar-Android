@@ -10,6 +10,22 @@ class NkTypo {
 
   static const String _fontFamily = 'Inter';
 
+  static TextStyle _fromToken(
+    TextStyle tokenStyle,
+    Color? color, {
+    double? height,
+    FontWeight? fontWeight,
+    double? letterSpacing,
+  }) => TextStyle(
+    fontFamily: tokenStyle.fontFamily ?? _fontFamily,
+    fontSize: tokenStyle.fontSize,
+    fontWeight: fontWeight ?? tokenStyle.fontWeight,
+    letterSpacing: letterSpacing ?? tokenStyle.letterSpacing,
+    height: height ?? tokenStyle.height,
+    fontFeatures: tokenStyle.fontFeatures,
+    color: color,
+  );
+
   /// Chronometer display clock with mandatory OpenType tabular figures.
   static TextStyle displayClock([Color? color, double fontSize = 88.0]) =>
       TextStyle(
@@ -21,64 +37,46 @@ class NkTypo {
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 
-  /// Screen & sheet hero display title (`34pt`, `w800`).
-  static TextStyle displayLarge([Color? color]) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 34.0,
-    fontWeight: FontWeight.w800,
+  /// Screen & sheet hero display title (`34pt`, `w800`, aligned with `NkTokens.typography.largeTitle`).
+  static TextStyle displayLarge([Color? color]) => _fromToken(
+    NkTokens.typography.largeTitle(Colors.transparent),
+    color,
     height: 40.0 / 34.0,
-    letterSpacing: -0.8,
-    color: color,
   );
 
-  /// Sheet navbar title / emphasized row header (`17pt`, `w600`).
-  static TextStyle headline([Color? color]) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 17.0,
-    fontWeight: FontWeight.w600,
+  /// Sheet navbar title / emphasized row header (`17pt`, `w600`, aligned with `NkTokens.typography.headline`).
+  static TextStyle headline([Color? color]) => _fromToken(
+    NkTokens.typography.headline(Colors.transparent),
+    color,
     height: 22.0 / 17.0,
-    letterSpacing: -0.25,
-    color: color,
   );
 
-  /// Section title (`22pt`, `w700`).
-  static TextStyle title([Color? color]) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 22.0,
-    fontWeight: FontWeight.w700,
+  /// Section title (`22pt`, `w700`, aligned with `NkTokens.typography.title2`).
+  static TextStyle title([Color? color]) => _fromToken(
+    NkTokens.typography.title2(Colors.transparent),
+    color,
     height: 28.0 / 22.0,
-    letterSpacing: -0.4,
-    color: color,
   );
 
-  /// Row subtitle / timeline metadata (`14pt`, `w400`).
-  static TextStyle subhead([Color? color]) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 14.0,
-    fontWeight: FontWeight.w400,
-    height: 19.0 / 14.0,
-    letterSpacing: 0.0,
-    color: color,
+  /// Row subtitle / timeline metadata (`15pt`, `w400`, aligned with `NkTokens.typography.subheadline`).
+  static TextStyle subhead([Color? color]) => _fromToken(
+    NkTokens.typography.subheadline(Colors.transparent),
+    color,
+    height: 20.0 / 15.0,
   );
 
-  /// Default list row title / note body (`16pt`, `w400`).
-  static TextStyle body([Color? color]) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 16.0,
-    fontWeight: FontWeight.w400,
-    height: 22.0 / 16.0,
-    letterSpacing: -0.15,
-    color: color,
+  /// Default list row title / note body (`17pt`, `w400`, aligned with `NkTokens.typography.body`).
+  static TextStyle body([Color? color]) => _fromToken(
+    NkTokens.typography.body(Colors.transparent),
+    color,
+    height: 22.0 / 17.0,
   );
 
-  /// Caption / pill label (`12pt`, `w500`).
-  static TextStyle caption([Color? color]) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 12.0,
-    fontWeight: FontWeight.w500,
+  /// Caption / pill label (`12pt`, `w500`, aligned with `NkTokens.typography.caption`).
+  static TextStyle caption([Color? color]) => _fromToken(
+    NkTokens.typography.caption(Colors.transparent),
+    color,
     height: 16.0 / 12.0,
-    letterSpacing: 0.2,
-    color: color,
   );
 
   /// Monospaced tabular numeric style for timestamps, counters, and metrics.
@@ -92,13 +90,12 @@ class NkTypo {
   );
 
   /// Uppercase section eyebrow label (`12pt`, `w700`, `+0.6` tracking).
-  static TextStyle capsLabel([Color? color]) => TextStyle(
-    fontFamily: _fontFamily,
-    fontSize: 12.0,
-    fontWeight: FontWeight.w700,
+  static TextStyle capsLabel([Color? color]) => _fromToken(
+    NkTokens.typography.caption(Colors.transparent),
+    color,
     height: 16.0 / 12.0,
+    fontWeight: FontWeight.w700,
     letterSpacing: 0.6,
-    color: color,
   );
 }
 

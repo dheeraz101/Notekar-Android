@@ -22,7 +22,7 @@ class NkCard extends StatelessWidget {
     this.actionText,
     this.onAction,
     this.showDividers = true,
-    this.dividerIndent = 56.0,
+    this.dividerIndent = NkSpacing.defaultDividerIndent,
     this.margin = const EdgeInsets.symmetric(horizontal: 0.0, vertical: 6.0),
     this.padding,
     this.borderRadius,
@@ -43,7 +43,7 @@ class NkCard extends StatelessWidget {
     this.clipBehavior = Clip.antiAlias,
   }) : children = const [],
        showDividers = false,
-       dividerIndent = 56.0;
+       dividerIndent = NkSpacing.defaultDividerIndent;
 
   final Palette p;
   final List<Widget> children;
@@ -90,13 +90,12 @@ class NkCard extends StatelessWidget {
                   if (title != null)
                     Text(
                       title!.toUpperCase(),
-                      style: TextStyle(
-                        color: p.text3,
-                        fontSize: 12.0,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                        fontFamily: 'Inter',
-                      ),
+                      style: NkTokens.typography
+                          .caption(p.text3)
+                          .copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                          ),
                     ),
                   if (actionText != null && onAction != null)
                     GestureDetector(
@@ -112,12 +111,9 @@ class NkCard extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(
                             actionText!,
-                            style: TextStyle(
-                              color: p.accent,
-                              fontSize: 13.0,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'Inter',
-                            ),
+                            style: NkTokens.typography
+                                .footnote(p.accent)
+                                .copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                       ),
@@ -187,13 +183,9 @@ class NkCard extends StatelessWidget {
               padding: const EdgeInsets.only(left: 6.0, right: 6.0, top: 6.0),
               child: Text(
                 description!,
-                style: TextStyle(
-                  color: p.text3,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w400,
-                  height: 1.35,
-                  fontFamily: 'Inter',
-                ),
+                style: NkTokens.typography
+                    .footnote(p.text3)
+                    .copyWith(height: 1.35),
               ),
             ),
         ],
