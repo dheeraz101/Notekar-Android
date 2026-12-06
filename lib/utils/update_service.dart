@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
 import 'package:notekar/utils/app_logger.dart';
 import 'package:notekar/utils/app_utils.dart';
+import 'package:notekar/utils/network_gate.dart';
 import 'package:notekar/utils/network_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,7 +64,9 @@ class UpdateService {
 
   Future<Map<String, dynamic>?> fetchCurrentVirusTotalInfo({
     bool trackBeta = false,
+    bool userInitiated = false,
   }) async {
+    if (!await NetworkGate.isAllowed(userInitiated: userInitiated)) return null;
     final client = _createHttpClient(timeout: const Duration(seconds: 10));
     try {
       final trackSuffix = trackBeta ? '-beta' : '';
@@ -139,7 +142,9 @@ class UpdateService {
   Future<AppUpdateInfo?> fetchLatestVersion({
     bool trackBeta = false,
     String? channel,
+    bool userInitiated = false,
   }) async {
+    if (!await NetworkGate.isAllowed(userInitiated: userInitiated)) return null;
     final effectiveChannel = channel ?? (trackBeta ? 'beta' : 'stable');
     final client = _createHttpClient(timeout: const Duration(seconds: 10));
     try {
@@ -310,7 +315,10 @@ class UpdateService {
     }
   }
 
-  Future<List<Map<String, dynamic>>?> fetchRecentCommits() async {
+  Future<List<Map<String, dynamic>>?> fetchRecentCommits({
+    bool userInitiated = false,
+  }) async {
+    if (!await NetworkGate.isAllowed(userInitiated: userInitiated)) return null;
     final client = _createHttpClient(timeout: const Duration(seconds: 10));
     try {
       final request = await client.getUrl(
@@ -423,8 +431,10 @@ class UpdateService {
 
   Future<String?> downloadApk(
     AppUpdateInfo info,
-    void Function(double progress) onProgress,
-  ) async {
+    void Function(double progress) onProgress, {
+    bool userInitiated = false,
+  }) async {
+    if (!await NetworkGate.isAllowed(userInitiated: userInitiated)) return null;
     final cacheDir = await _channel.invokeMethod<String>('appCacheDir');
     if (cacheDir == null) return null;
 
@@ -595,7 +605,14 @@ class UpdateService {
     }
   }
 
-  Future<bool> verifyApkHash(AppUpdateInfo info, String apkFilePath) async {
+  Future<bool> verifyApkHash(
+    AppUpdateInfo info,
+    String apkFilePath, {
+    bool userInitiated = false,
+  }) async {
+    if (!await NetworkGate.isAllowed(userInitiated: userInitiated)) {
+      return false;
+    }
     final client = _createHttpClient(timeout: const Duration(seconds: 12));
     try {
       final localHash = await _channel.invokeMethod<String>('getFileSha256', {
@@ -791,7 +808,11 @@ class UpdateService {
     return isNewerVersion(latest, current);
   }
 
-  Future<double?> getApkSizeMb(AppUpdateInfo info) async {
+  Future<double?> getApkSizeMb(
+    AppUpdateInfo info, {
+    bool userInitiated = false,
+  }) async {
+    if (!await NetworkGate.isAllowed(userInitiated: userInitiated)) return null;
     final client = _createHttpClient(timeout: const Duration(seconds: 5));
     try {
       final suffix = await _getDeviceSuffix();

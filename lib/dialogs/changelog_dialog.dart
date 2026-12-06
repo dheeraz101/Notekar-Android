@@ -1,14 +1,10 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/settings_widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ChangelogDialog extends StatefulWidget {
   const ChangelogDialog({
@@ -138,75 +134,11 @@ class ChangelogDialog extends StatefulWidget {
 }
 
 class _ChangelogDialogState extends State<ChangelogDialog> {
-  List<String> _currentItems = ChangelogDialog.latestRelease.items;
+  final List<String> _currentItems = ChangelogDialog.latestRelease.items;
 
   @override
   void initState() {
     super.initState();
-    _fetchRemoteChangelog();
-  }
-
-  Future<void> _fetchRemoteChangelog() async {
-    try {
-      final res = await http
-          .get(
-            Uri.parse(
-              'https://raw.githubusercontent.com/dheeraz101/Notekar-Android/main/versions/changelog.json',
-            ),
-          )
-          .timeout(const Duration(seconds: 3));
-      if (res.statusCode == 200) {
-        final List<dynamic> data = jsonDecode(res.body) as List<dynamic>;
-        if (data.isNotEmpty) {
-          final prefs = await SharedPreferences.getInstance();
-          final userChannel = prefs.getString('m-update-channel') ?? 'stable';
-
-          Map<String, dynamic>? selectedRelease;
-          for (final item in data) {
-            if (item is! Map<String, dynamic>) continue;
-            final channel = (item['channel'] as String? ?? 'stable')
-                .toLowerCase();
-            final isExp =
-                item['isExperiment'] == true ||
-                (item['version'] as String? ?? '').contains(
-                  RegExp(r'[Ee]\d+'),
-                ) ||
-                channel == 'experiment';
-            final isBeta =
-                item['isBeta'] == true ||
-                channel == 'beta' ||
-                (item['version'] as String? ?? '').toLowerCase().contains(
-                  'beta',
-                );
-
-            final bool eligible;
-            if (userChannel == 'experiment') {
-              eligible = true;
-            } else if (userChannel == 'beta') {
-              eligible = !isExp;
-            } else {
-              eligible = !isExp && !isBeta;
-            }
-
-            if (eligible) {
-              selectedRelease = item;
-              break;
-            }
-          }
-
-          if (selectedRelease != null) {
-            final items = (selectedRelease['fullChangelog'] as List<dynamic>?)
-                ?.map((e) => e.toString())
-                .toList();
-            if (items != null && items.isNotEmpty && mounted) {
-              setState(() {
-                _currentItems = items;
-              });
-            }
-          }
-        }
-      }
-    } catch (_) {}
   }
 
   Future<void> _openWebChangelog() async {

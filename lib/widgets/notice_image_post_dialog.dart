@@ -11,6 +11,7 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/media_storage_service.dart';
 import 'package:notekar/utils/app_logger.dart';
 import 'package:notekar/utils/app_utils.dart';
+import 'package:notekar/utils/network_gate.dart';
 import 'package:notekar/utils/network_logger.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
@@ -285,8 +286,9 @@ class _NoticeImagePostDialogState extends State<NoticeImagePostDialog>
         }
       }
 
-      // 3. Remote HTTPS fetch
-      if (url.startsWith('http://') || url.startsWith('https://')) {
+      // 3. Remote HTTPS fetch (gated behind explicit opt-in)
+      if ((url.startsWith('http://') || url.startsWith('https://')) &&
+          await NetworkGate.isAllowed()) {
         try {
           final response = await http
               .get(Uri.parse(url))

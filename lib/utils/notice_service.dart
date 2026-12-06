@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:notekar/models/app_notice.dart';
 import 'package:notekar/utils/app_logger.dart';
 import 'package:notekar/utils/app_utils.dart';
+import 'package:notekar/utils/network_gate.dart';
 import 'package:notekar/utils/network_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -192,7 +193,13 @@ class NoticeService {
   }
 
   /// Fetches latest notices from notificationFeed, caches them locally, and returns the filtered list.
-  Future<List<AppNotice>> fetchNotices({bool force = false}) async {
+  Future<List<AppNotice>> fetchNotices({
+    bool force = false,
+    bool userInitiated = false,
+  }) async {
+    if (!await NetworkGate.isAllowed(userInitiated: userInitiated)) {
+      return getCachedNotices();
+    }
     final client = _createHttpClient();
     try {
       final request = await client.getUrl(Uri.parse(notificationFeed));
