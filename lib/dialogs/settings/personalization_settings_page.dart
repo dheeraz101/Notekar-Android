@@ -592,196 +592,197 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
       560.0,
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // 1. Apple HIG Hero Top Page Header
-        SettingsHeroHeader(
-          p: p,
-          icon: CupertinoIcons.drop_fill,
-          title: 'Liquid Accent Sanctuary',
-          subtitle: 'Personalize controls, highlights, and widgets.'.localized(
-            context,
-          ),
-          accentColor: _currentColor,
-        ),
-
-        // 2. Active Color Pill Badge & Name
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: p.surface2.withValues(alpha: 0.8),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: p.border.withValues(alpha: 0.5)),
-            boxShadow: [
-              BoxShadow(
-                color: _currentColor.withValues(alpha: 0.14),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _currentColor,
-                  boxShadow: [
-                    BoxShadow(
-                      color: _currentColor.withValues(alpha: 0.6),
-                      blurRadius: 8,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                _findName(_currentColorKey).localized(context),
-                style: TextStyle(
-                  color: p.text,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text('•', style: TextStyle(color: p.text3, fontSize: 12)),
-              const SizedBox(width: 8),
-              Text(
-                'Active'.localized(context),
-                style: TextStyle(
-                  color: p.text2,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        // 3. Section Title & Instruction (Full width, collision-proof)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'TAP ANY FISH TO HARMONIZE ACCENT'.localized(context),
-                  style: TextStyle(
-                    color: p.text3,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.8,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 3.5,
-                ),
-                decoration: BoxDecoration(
-                  color: p.surface2.withValues(alpha: 0.65),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: p.border.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  '${kAccentColorPalette.length} Living Species',
-                  style: TextStyle(
-                    color: p.text3,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // 4. Living Oceanic Water Canvas (Edge-to-edge full width & depth, fluid flows into page)
-        SizedBox(
-          width: double.infinity,
-          height: pondHeight,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final pondSize = Size(
-                constraints.maxWidth,
-                constraints.maxHeight,
-              );
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (details) =>
-                    _handlePondTap(details.localPosition, pondSize),
-                child: CustomPaint(
-                  size: pondSize,
-                  painter: _PondAquariumPainter(
-                    repaint: Listenable.merge([
-                      _pondMotion,
-                      _colorTransitionController,
-                    ]),
-                    waveAnimation: _waveController,
-                    fluidColor: _currentColor,
-                    previousColor: _previousColor,
-                    colorAnimation: _colorTransitionController,
-                    pondMotion: _pondMotion,
-                    selectedKey: _currentColorKey,
-                    fishList: _fishList,
-                    ripples: _ripples,
-                    palette: p,
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        // 5. Accessible Swatch Grid (>= 48dp touch targets, color names, non-color selection marker)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.center,
-            children: [
-              for (final item in kAccentColorPalette)
-                _AccessibleAccentSwatch(
-                  item: item,
-                  isSelected: item.key == _currentColorKey,
-                  palette: p,
-                  onTap: () => _triggerColorTransition(item.key),
-                ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Text(
-            'Riverbed stones retain their fixed hues for alerts and system ink, ensuring sovereign contrast.'
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 1. Apple HIG Hero Top Page Header
+          SettingsHeroHeader(
+            p: p,
+            icon: CupertinoIcons.drop_fill,
+            title: 'Liquid Accent Sanctuary',
+            subtitle: 'Personalize controls, highlights, and widgets.'
                 .localized(context),
-            style: TextStyle(
-              color: p.text3,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              height: 1.4,
-            ),
-            textAlign: TextAlign.center,
+            accentColor: _currentColor,
           ),
-        ),
-        const SizedBox(height: 24),
-      ],
+
+          // 2. Active Color Pill Badge & Name
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: p.surface2.withValues(alpha: 0.8),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.border.withValues(alpha: 0.5)),
+              boxShadow: [
+                BoxShadow(
+                  color: _currentColor.withValues(alpha: 0.14),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _currentColor,
+                    boxShadow: [
+                      BoxShadow(
+                        color: _currentColor.withValues(alpha: 0.6),
+                        blurRadius: 8,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  _findName(_currentColorKey).localized(context),
+                  style: TextStyle(
+                    color: p.text,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('•', style: TextStyle(color: p.text3, fontSize: 12)),
+                const SizedBox(width: 8),
+                Text(
+                  'Active'.localized(context),
+                  style: TextStyle(
+                    color: p.text2,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // 3. Section Title & Instruction (Full width, collision-proof)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'TAP ANY FISH TO HARMONIZE ACCENT'.localized(context),
+                    style: TextStyle(
+                      color: p.text3,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.8,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 3.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: p.surface2.withValues(alpha: 0.65),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: p.border.withValues(alpha: 0.4)),
+                  ),
+                  child: Text(
+                    '${kAccentColorPalette.length} Living Species',
+                    style: TextStyle(
+                      color: p.text3,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // 4. Living Oceanic Water Canvas (Edge-to-edge full width & depth, fluid flows into page)
+          SizedBox(
+            width: double.infinity,
+            height: pondHeight,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final pondSize = Size(
+                  constraints.maxWidth,
+                  constraints.maxHeight,
+                );
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (details) =>
+                      _handlePondTap(details.localPosition, pondSize),
+                  child: CustomPaint(
+                    size: pondSize,
+                    painter: _PondAquariumPainter(
+                      repaint: Listenable.merge([
+                        _pondMotion,
+                        _colorTransitionController,
+                      ]),
+                      waveAnimation: _waveController,
+                      fluidColor: _currentColor,
+                      previousColor: _previousColor,
+                      colorAnimation: _colorTransitionController,
+                      pondMotion: _pondMotion,
+                      selectedKey: _currentColorKey,
+                      fishList: _fishList,
+                      ripples: _ripples,
+                      palette: p,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // 5. Accessible Swatch Grid (>= 48dp touch targets, color names, non-color selection marker)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.center,
+              children: [
+                for (final item in kAccentColorPalette)
+                  _AccessibleAccentSwatch(
+                    item: item,
+                    isSelected: item.key == _currentColorKey,
+                    palette: p,
+                    onTap: () => _triggerColorTransition(item.key),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Text(
+              'Riverbed stones retain their fixed hues for alerts and system ink, ensuring sovereign contrast.'
+                  .localized(context),
+              style: TextStyle(
+                color: p.text3,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
     );
   }
 }
