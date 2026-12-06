@@ -14,6 +14,7 @@ import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/utils/app_utils.dart';
+import 'package:notekar/utils/network_gate.dart';
 import 'package:notekar/utils/settings_controller.dart';
 import 'package:notekar/utils/update_service.dart';
 import 'package:notekar/widgets/common_elements.dart';
@@ -328,7 +329,8 @@ void main() {
   group('User Feedback Fix 2: In-app Update Fallback Checksum Verification', () {
     const channel = MethodChannel('notekar/files');
 
-    setUp(() {
+    setUp(() async {
+      await NetworkGate.setOptIn(true);
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (MethodCall call) async {
             if (call.method == 'getFileSha256') {
@@ -338,7 +340,8 @@ void main() {
           });
     });
 
-    tearDown(() {
+    tearDown(() async {
+      await NetworkGate.setOptIn(false);
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);
     });
