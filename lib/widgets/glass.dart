@@ -35,7 +35,13 @@ class Glass extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBlur = blur && AdaptiveEngine().supportsBlur;
+    final isHighContrast = MediaQuery.highContrastOf(context);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final effectiveBlur =
+        blur &&
+        AdaptiveEngine().supportsBlur &&
+        !isHighContrast &&
+        !disableAnimations;
     final resolvedRadius = borderRadius ?? BorderRadius.circular(radius);
     final bgLum = p.bg.computeLuminance();
     final isDarkBg = bgLum < 0.45;
@@ -139,7 +145,7 @@ class Glass extends StatelessWidget {
         content = ClipPath(
           clipper: ShapeBorderClipper(shape: resolvedShape),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
             child: content,
           ),
         );

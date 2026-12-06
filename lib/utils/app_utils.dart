@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 
 const appVersion = '8.0.1';
@@ -88,16 +89,16 @@ class AppHaptics {
   static void light([String? style]) {
     final s = style ?? activeStyle;
     if (!enabled || s == 'off') return;
-    HapticFeedback.lightImpact();
+    NkHaptics.light(style: s);
   }
 
   static void medium([String? style]) {
     final s = style ?? activeStyle;
     if (!enabled || s == 'off') return;
     if (s == 'light') {
-      HapticFeedback.selectionClick();
+      NkHaptics.selection(style: s);
     } else {
-      HapticFeedback.mediumImpact();
+      NkHaptics.success(style: s);
     }
   }
 
@@ -105,9 +106,9 @@ class AppHaptics {
     final s = style ?? activeStyle;
     if (!enabled || s == 'off') return;
     if (s == 'light') {
-      HapticFeedback.mediumImpact();
+      NkHaptics.success(style: s);
     } else {
-      HapticFeedback.heavyImpact();
+      NkHaptics.warning(style: s);
     }
   }
 
@@ -116,16 +117,13 @@ class AppHaptics {
   static void selection([String? style]) {
     final s = style ?? activeStyle;
     if (!enabled || s == 'off') return;
-    HapticFeedback.selectionClick();
+    NkHaptics.selection(style: s);
   }
 
   static void warning([String? style]) {
     final s = style ?? activeStyle;
     if (!enabled || s == 'off') return;
-    HapticFeedback.heavyImpact();
-    Future.delayed(const Duration(milliseconds: 60), () {
-      HapticFeedback.mediumImpact();
-    });
+    NkHaptics.warning(style: s);
   }
 
   /// Authentic Apple double-beat rhythm: mediumImpact followed by lightImpact after 45ms
@@ -133,13 +131,10 @@ class AppHaptics {
     final s = style ?? activeStyle;
     if (!enabled || s == 'off') return;
     if (s == 'light') {
-      HapticFeedback.selectionClick();
+      NkHaptics.selection(style: s);
       return;
     }
-    HapticFeedback.mediumImpact();
-    Future.delayed(const Duration(milliseconds: 45), () {
-      HapticFeedback.lightImpact();
-    });
+    NkHaptics.success(style: s);
   }
 
   static void successDouble([String? style]) => doubleBeat(style);
@@ -151,58 +146,45 @@ class AppHaptics {
   /// The lightest single beat, for drags crossing tab boundaries or slider scrubbing.
   static void tick() {
     if (!_canVibrate) return;
-    HapticFeedback.selectionClick();
+    NkHaptics.selection(style: activeStyle);
   }
 
   /// A plain button press with no state behind it: More, Back, Action.
   static void tap() {
     if (!_canVibrate) return;
-    HapticFeedback.lightImpact();
+    NkHaptics.light(style: activeStyle);
   }
 
   /// A discrete choice landing: a tab, a filter pill, the end of a scrub.
   static void select() {
     if (!_canVibrate) return;
-    HapticFeedback.selectionClick();
+    NkHaptics.selection(style: activeStyle);
   }
 
   /// Switching something on: a light lead-in rising into a crisp beat.
   static void toggleOn() {
     if (!_canVibrate) return;
     if (activeStyle == 'light') {
-      HapticFeedback.selectionClick();
+      NkHaptics.selection(style: activeStyle);
       return;
     }
-    HapticFeedback.lightImpact();
-    Future.delayed(const Duration(milliseconds: 35), () {
-      HapticFeedback.selectionClick();
-    });
+    NkHaptics.light(style: activeStyle);
   }
 
   /// Switching something off: a crisp beat falling into subtle release.
   static void toggleOff() {
     if (!_canVibrate) return;
-    if (activeStyle == 'light') {
-      HapticFeedback.selectionClick();
-      return;
-    }
-    HapticFeedback.selectionClick();
-    Future.delayed(const Duration(milliseconds: 30), () {
-      HapticFeedback.lightImpact();
-    });
+    NkHaptics.selection(style: activeStyle);
   }
 
   /// Successful save, milestone or completion: confident double-tap.
   static void confirm() {
     if (!_canVibrate) return;
     if (activeStyle == 'light') {
-      HapticFeedback.selectionClick();
+      NkHaptics.selection(style: activeStyle);
       return;
     }
-    HapticFeedback.mediumImpact();
-    Future.delayed(const Duration(milliseconds: 45), () {
-      HapticFeedback.lightImpact();
-    });
+    NkHaptics.success(style: activeStyle);
   }
 }
 
@@ -598,66 +580,55 @@ IconData momentIcon(String type) {
 
 class NotekarHaptics {
   static void light(String style) {
-    if (style == 'off') return;
-    HapticFeedback.lightImpact();
+    NkHaptics.light(style: style);
   }
 
   static void selection(String style) {
-    if (style == 'off') return;
-    HapticFeedback.selectionClick();
+    NkHaptics.selection(style: style);
   }
 
   static void success(String style) {
     if (style == 'off') return;
     if (style == 'light') {
-      HapticFeedback.selectionClick();
+      NkHaptics.selection(style: style);
     } else {
-      HapticFeedback.mediumImpact();
+      NkHaptics.success(style: style);
     }
   }
 
   static void save(String style, String type) {
     if (style == 'off') return;
     if (style == 'light') {
-      HapticFeedback.selectionClick();
+      NkHaptics.selection(style: style);
       return;
     }
 
     if (type == 'out' || type == 'in') {
-      HapticFeedback.mediumImpact();
+      NkHaptics.success(style: style);
     } else {
-      HapticFeedback.lightImpact();
+      NkHaptics.light(style: style);
     }
   }
 
   static void warning(String style) {
-    if (style == 'off') return;
-    HapticFeedback.heavyImpact();
-    Future.delayed(const Duration(milliseconds: 60), () {
-      HapticFeedback.mediumImpact();
-    });
+    NkHaptics.warning(style: style);
   }
 
   static void successDouble(String style, {bool forceDouble = false}) {
     if (style == 'off') return;
     if (style == 'light') {
-      HapticFeedback.selectionClick();
+      NkHaptics.selection(style: style);
       return;
     }
-    HapticFeedback.mediumImpact();
-    if (forceDouble) {
-      Future.delayed(const Duration(milliseconds: 45), () {
-        HapticFeedback.lightImpact();
-      });
-    }
+    NkHaptics.success(style: style);
   }
 
   static void heavy(String style) {
     if (style == 'off') return;
     if (style == 'light') {
-      HapticFeedback.mediumImpact();
+      NkHaptics.success(style: style);
     } else {
-      HapticFeedback.heavyImpact();
+      NkHaptics.warning(style: style);
     }
   }
 }
