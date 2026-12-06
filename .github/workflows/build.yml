@@ -99,7 +99,7 @@ jobs:
         run: flutter pub deps
 
       - name: Setup Gradle Cache
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Pre-provision Gradle Wrapper Distribution
         run: |
