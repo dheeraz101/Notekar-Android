@@ -14,7 +14,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   hive: ^2.2.3
-  shared_preferences: ^2.5.3
+  shared_preferences: ^2.5.6
   sensors_plus: ^7.1.0
   device_info_plus: ^13.2.0
   quick_actions: ^1.0.10
