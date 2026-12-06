@@ -1,5 +1,8 @@
 # NOTEKAR — Comprehensive Product Improvement & Engineering Plan
 
+> [!WARNING]
+> **Superseded**: This document is superseded by `docs/NOTEKAR_IMPROVEMENT_ROADMAP.md` (see `docs/NOTEKAR_*.md`).
+
 > **Plan Status**: Partially Implemented — Reconciled Against `HEAD` (`1266227`, `v8.0.1+26112001`)  
 > **Master Roadmap & Canonical Specs**: See [`NOTEKAR_MASTER_ROADMAP_AND_PLAN.md`](./NOTEKAR_MASTER_ROADMAP_AND_PLAN.md) (R1–R5 strategic & implementation plan) and [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (reconciled Tailwind-style / OS-like design system specification).  
 > **Target Release**: NoteKar Next-Generation Evolution (`v8.0.1+26112001` baseline)  

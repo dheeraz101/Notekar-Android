@@ -1,5 +1,8 @@
 # NoteKar (`Notekar - Flutter`) — Master Strategic Roadmap & Implementation-Ready Specification
 
+> [!WARNING]
+> **Superseded**: This document is superseded by `docs/NOTEKAR_IMPROVEMENT_ROADMAP.md` and `docs/NOTEKAR_DESIGN_SYSTEM.md` (see `docs/NOTEKAR_*.md`).
+
 > **Document Scope**: Combined High-Level Roadmap & Implementation-Ready Technical Plan covering Requirements **R1–R5** under strict **Plan-Only Constraint (C1)**.  
 > **Verified Repository Baseline (`HEAD`)**: `1266227` (`v8.0.1+26112001` in `pubspec.yaml:5`) · Dart SDK `^3.12.0` · **207** Dart files in `lib/` (**196** non-l10n, non-generated) · **76** `*_test.dart` suites in `test/` · `dart format` (283 files, exit 0) & `flutter analyze --fatal-infos --fatal-warnings` (exit 0).  
 > **Companion Specification**: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (Tailwind-style / OS-like canonical token, typography, spacing, breakpoint, and component specification) and [`NOTEKAR_IMPROVEMENT_PLAN.md`](./NOTEKAR_IMPROVEMENT_PLAN.md) (reconciled 100-item backlog).  

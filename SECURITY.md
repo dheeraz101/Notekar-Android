@@ -16,17 +16,13 @@ Security updates and patches are provided for the following active channels:
 
 ---
 
-## 🛡️ Air-Gap & Cryptographic Verification Protocol
+## 🛡️ Offline-First & Cryptographic Verification Protocol
 
 For third-party security auditors, privacy advocates, and open-source contributors, NoteKar provides verifiable guarantees:
 
-### 1. Zero Network Telemetry (100% Air-Gapped)
-- NoteKar does not declare the `android.permission.INTERNET` permission in its production AndroidManifest.
-- **Audit Verification Command**:
-  ```bash
-  grep -i "android.permission.INTERNET" android/app/src/main/AndroidManifest.xml
-  # Returns 0 results
-  ```
+### 1. Zero Network Telemetry (Offline-First)
+- NoteKar declares `android.permission.INTERNET` strictly for **opt-in / user-triggered** GitHub endpoints (release version checks, direct GitHub APK distribution metadata, and official static bulletin feeds).
+- Zero user-authored logs, notes, timestamps, or personal metrics are ever transmitted over the network.
 - Zero third-party analytics SDKs, zero crash reporters, zero remote tracking pixels.
 
 ### 2. Sovereign Vault Encryption

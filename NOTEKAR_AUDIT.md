@@ -1,5 +1,8 @@
 # NOTEKAR — Comprehensive Application & Architecture Audit
 
+> [!WARNING]
+> **Superseded**: This document is superseded by `docs/NOTEKAR_COMPLETE_PRODUCT_AUDIT.md` (see `docs/NOTEKAR_*.md`).
+
 > **Audit Date**: 2026-11-10  
 > **Target Release**: NoteKar Flagship Native Android (Flutter)  
 > **App Version**: `7.5.14-E1+26110801` (SDK: Dart 3.12.2 / Flutter 3.44.4)  

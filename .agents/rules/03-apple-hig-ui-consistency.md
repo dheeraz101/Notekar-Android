@@ -9,7 +9,8 @@ globs: lib/widgets/**/*.dart, lib/dialogs/**/*.dart, lib/theme/*.dart, lib/scree
 All visual surfaces must derive exclusively from NoteKar's canonical design system (`NkTokens` / `app_tokens.dart` / `Palette`):
 
 ### 1.1 Geometry & Curvature
-- **Cards & Grouped Sections**: Use `NkRadii.card` (`16pt` radius) or `ContinuousSquircleBorder(borderRadius: BorderRadius.circular(24.0))`.
+- **Compact Cards**: Use `NkRadii.card` (`16pt` continuous squircle).
+- **Grouped Sections**: Use `NkRadii.grouped` (`24pt` continuous squircle, `ContinuousSquircleBorder(borderRadius: BorderRadius.circular(24.0))`).
 - **Modal Sheets & Dialogs**: Use `NkRadii.sheet` / `NkRadii.dialog` (`28pt` continuous squircle curvature).
 - **Interactive Badges & Pills**: Use `NkRadii.pill` (`999.0pt`).
 - Never use raw sharp corners or non-standard border radius values (e.g. `BorderRadius.circular(10)`).
@@ -19,7 +20,7 @@ All visual surfaces must derive exclusively from NoteKar's canonical design syst
   - `xxs` (2pt), `xs` (4pt), `sm` (8pt), `md` (12pt), `lg` (16pt), `xl` (20pt), `xxl` (24pt), `xxxl` (32pt).
 - Canonical screen horizontal margin: `NkSpacing.screenGutter` (`16pt`).
 - Canonical card internal padding: `NkSpacing.cardPadding` (`horizontal: 16pt, vertical: 14pt`).
-- Canonical divider indent: `54pt` to `56pt` (aligning with leading icon title content).
+- Canonical divider indent with leading icon: `62pt` (aligning with leading icon title content).
 
 ### 1.3 Typography Scale
 - Primary font: **Inter** with proportional optical tracking matching Apple SF Pro:
@@ -28,14 +29,18 @@ All visual surfaces must derive exclusively from NoteKar's canonical design syst
   - `title2` (22pt, w700, -0.6 tracking)
   - `title3` (20pt, w600, -0.5 tracking)
   - `headline` (17pt, w600, -0.4 tracking)
-  - `body` (17pt, w400, -0.3 tracking)
+  - `body` (16pt, w400, -0.3 tracking)
   - `callout` (16pt, w400, -0.3 tracking)
   - `subheadline` (15pt, w400, -0.2 tracking)
   - `footnote` (13pt, w400, -0.1 tracking)
   - `caption` (12pt, w500, 0.0 tracking)
 - **Tabular Figures**: All timestamps, chronometers, stopwatches, numeric stats, and countdowns MUST use OpenType tabular figures (`FontFeature.tabularFigures()` or `.withTabularFigures()`) to prevent number jitter during increments.
 
-### 1.4 Haptic Feedback & Motion
+### 1.4 Color & Transitions
+- **Dark Theme `text3` (Tertiary Text)**: `#8E8E93` (Apple HIG `systemGray`).
+- **Page Transitions**: Use `PredictiveBackPageTransitionsBuilder` for Android predictive back gesture parity.
+
+### 1.5 Haptic Feedback & Motion
 - All primary button taps, tag toggles, and mode selections must trigger subtle haptic feedback:
   - Mode toggle / chip selection: `HapticFeedback.selectionClick()`
   - Primary logging / action: `HapticFeedback.mediumImpact()`

@@ -46,7 +46,7 @@
 
 | 🔒 100% Offline-First | 🚫 Zero Telemetry | ⚡ Sensory Chronometer | 💾 True Data Sovereignty |
 | :--- | :--- | :--- | :--- |
-| Runs completely air-gapped on your device. Zero servers, zero account sign-ins, zero cloud round-trips. | Zero Google Analytics, zero Firebase, zero crash trackers, zero advertising SDKs. Completely verifiable. | Optically centered tall Bebas Neue numerals with responsive haptic feedback and instant glass tap. | Stored in an ACID-compliant local Isar database. 1-tap export to JSON, CSV, .ICS, and Obsidian Markdown. |
+| Runs offline-first on your device. Zero servers, zero account sign-ins, zero cloud round-trips. | Zero Google Analytics, zero Firebase, zero crash trackers, zero advertising SDKs. Completely verifiable. | Optically centered tall Bebas Neue numerals with responsive haptic feedback and instant glass tap. | Stored in an ACID-compliant local Isar database. 1-tap export to JSON, CSV, .ICS, and Obsidian Markdown. |
 
 ---
 
@@ -192,7 +192,7 @@ flowchart LR
     External["External Environment<br/>(Tasker, NFC, Share Sheet)"] -->|notekar:// URL & am broadcast| App["⚡ NoteKar Engine<br/>(Local Isar DB)"]
     App -->|Export .md| Obsidian["Obsidian / Logseq Vault"]
     App -->|Export .ics| Calendar["Google / Apple / Outlook Calendar"]
-    App -->|Export .json / .csv| Backup["Air-Gapped Local Backups"]
+    App -->|Export .json / .csv| Backup["Offline Local Backups"]
 ```
 
 <details>

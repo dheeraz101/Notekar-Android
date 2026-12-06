@@ -5,12 +5,13 @@ globs: lib/services/**/*.dart, lib/models/**/*.dart, android/app/**/*.kt, **/*.d
 
 # 05 - Security & Privacy Standard
 
-## 1. Zero Telemetry & Air-Gapped Privacy
-- **100% Offline-First**: NoteKar operates strictly locally on the user's device.
+## 1. Zero Telemetry & Offline-First Privacy
+- **100% Offline-First**: NoteKar operates locally on the user's device; all user moments, notes, tags, and timestamps remain on-device.
+- **Permitted Network Calls**:
+  - `INTERNET` is restricted strictly to opt-in / user-triggered GitHub endpoints (direct GitHub APK distribution, release version checks, and static bulletin feeds).
 - **Forbidden Network Calls**:
   - Never add network analytics, tracking SDKs (Google Analytics, Firebase, Mixpanel), or advertising pixels.
   - Never send user moments, notes, tags, or timestamps over the network.
-  - HTTP requests are restricted strictly to user-initiated explicit actions (such as checking for app update releases on GitHub if opted-in).
 
 ## 2. Sovereign Vault Encryption Standard
 - All encrypted backup exports (`.notekar-vault`) must use authenticated cryptography:
