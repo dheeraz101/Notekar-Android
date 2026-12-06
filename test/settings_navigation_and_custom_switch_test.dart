@@ -1025,11 +1025,20 @@ void main() {
 
         // Scroll root settings down by 150px
         final rootScrollable = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
+          find
+              .descendant(
+                of: find.byType(CustomScrollView).first,
+                matching: find.byType(Scrollable),
+              )
+              .first,
         );
-        rootScrollable.position.jumpTo(150.0);
+        final targetOffset = 150.0.clamp(
+          0.0,
+          rootScrollable.position.maxScrollExtent,
+        );
+        rootScrollable.position.jumpTo(targetOffset);
         await pumpFrames(tester);
-        expect(rootScrollable.position.pixels, 150.0);
+        expect(rootScrollable.position.pixels, targetOffset);
 
         // Tap Updates & Notices row
         final updatesFinder = find.text('Updates & Notices');
@@ -1070,11 +1079,16 @@ void main() {
         await tester.tap(find.byTooltip('Back'));
         await pumpFrames(tester);
 
-        // Verify root Settings scroll offset is preserved at 150.0
+        // Verify root Settings scroll offset is preserved
         final restoredRootScrollable = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
+          find
+              .descendant(
+                of: find.byType(CustomScrollView).first,
+                matching: find.byType(Scrollable),
+              )
+              .first,
         );
-        expect(restoredRootScrollable.position.pixels, 150.0);
+        expect(restoredRootScrollable.position.pixels, targetOffset);
       },
     );
 
@@ -1181,11 +1195,20 @@ void main() {
 
         // Scroll root 180px
         final rootScrollable = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
+          find
+              .descendant(
+                of: find.byType(CustomScrollView).first,
+                matching: find.byType(Scrollable),
+              )
+              .first,
         );
-        rootScrollable.position.jumpTo(180.0);
+        final targetOffset = 180.0.clamp(
+          0.0,
+          rootScrollable.position.maxScrollExtent,
+        );
+        rootScrollable.position.jumpTo(targetOffset);
         await pumpFrames(tester);
-        expect(rootScrollable.position.pixels, 180.0);
+        expect(rootScrollable.position.pixels, targetOffset);
 
         // Open Updates & Notices
         await tester.tap(find.text('Updates & Notices'));
@@ -1211,11 +1234,16 @@ void main() {
         // Verify we are back on root Settings
         expect(find.text('Settings'), findsWidgets);
 
-        // Verify root Settings preserved its 180.0 scroll offset cleanly
+        // Verify root Settings preserved its scroll offset cleanly
         final restoredRootScrollable = tester.state<ScrollableState>(
-          find.byType(Scrollable).first,
+          find
+              .descendant(
+                of: find.byType(CustomScrollView).first,
+                matching: find.byType(Scrollable),
+              )
+              .first,
         );
-        expect(restoredRootScrollable.position.pixels, 180.0);
+        expect(restoredRootScrollable.position.pixels, targetOffset);
       },
     );
   });

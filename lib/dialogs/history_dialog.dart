@@ -729,9 +729,9 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                   _ => f,
                                 },
                           icon: f == 'date'
-                              ? Icons.calendar_today_rounded
+                              ? CupertinoIcons.calendar
                               : (f == 'checkpoints'
-                                    ? Icons.flag_rounded
+                                    ? CupertinoIcons.flag_fill
                                     : (f == 'consolidate'
                                           ? CupertinoIcons.folder_fill
                                           : null)),
@@ -839,7 +839,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    Icons.timer_outlined,
+                                    CupertinoIcons.timer,
                                     size: 13,
                                     color: widget.p.accent,
                                   ),
@@ -881,7 +881,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
-                                    Icons.merge_type_rounded,
+                                    CupertinoIcons.arrow_merge,
                                     size: 13,
                                     color: widget.p.green,
                                   ),
