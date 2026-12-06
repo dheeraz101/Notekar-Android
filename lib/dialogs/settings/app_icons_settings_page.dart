@@ -82,7 +82,7 @@ const List<AppIconData> kAppIconOptions = [
 
 const kGodModeIconOption = AppIconData(
   key: 'godmode',
-  title: 'God Mode',
+  title: 'Developer Perks',
   subtitle: 'Golden Sovereign',
   asset: 'app_icons/g.png',
   themeColor: Color(0xFFFFD700),

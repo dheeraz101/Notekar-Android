@@ -32,6 +32,9 @@ class DataBackupSettingsPage extends StatelessWidget {
     required this.onSaveQuickBackup,
     required this.onOpenCategory,
     this.onLearnMoreBeta,
+    this.dateRangeLabel,
+    this.mediaCompletenessLabel,
+    this.lastExportAt,
   });
 
   final Palette p;
@@ -53,6 +56,9 @@ class DataBackupSettingsPage extends StatelessWidget {
   final VoidCallback onSaveQuickBackup;
   final void Function(String category, {required String parent}) onOpenCategory;
   final VoidCallback? onLearnMoreBeta;
+  final String? dateRangeLabel;
+  final String? mediaCompletenessLabel;
+  final int? lastExportAt;
 
   @override
   Widget build(BuildContext context) {
@@ -113,9 +119,50 @@ class DataBackupSettingsPage extends StatelessWidget {
   }
 
   Widget _buildExport(BuildContext context) {
+    final lastExportLabel = lastExportAt != null
+        ? datePretty(lastExportAt!)
+        : 'Never'.localized(context);
+
     return Column(
       children: [
         const SizedBox(height: spacing8),
+        SettingsGroup(
+          p: p,
+          title: 'Export Summary',
+          insetDividers: true,
+          children: [
+            SettingsRow(
+              p: p,
+              icon: CupertinoIcons.doc_text,
+              title: 'Entries'.localized(context),
+              status: '$entriesCount',
+              color: p.accent,
+            ),
+            SettingsRow(
+              p: p,
+              icon: CupertinoIcons.calendar,
+              title: 'Date Range'.localized(context),
+              status: dateRangeLabel ?? 'No entries'.localized(context),
+              color: p.green,
+            ),
+            SettingsRow(
+              p: p,
+              icon: CupertinoIcons.photo,
+              title: 'Media'.localized(context),
+              status:
+                  mediaCompletenessLabel ??
+                  'No media attachments'.localized(context),
+              color: p.orange,
+            ),
+            SettingsRow(
+              p: p,
+              icon: CupertinoIcons.clock,
+              title: 'Last Export'.localized(context),
+              status: lastExportLabel,
+              color: p.accent,
+            ),
+          ],
+        ),
         SettingsGroup(
           p: p,
           title: 'Backup Schedule',

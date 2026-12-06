@@ -37,11 +37,11 @@ class GodModeSettingsPage extends StatelessWidget {
           primaryColor: p.accent,
         ),
         child: CupertinoAlertDialog(
-          title: Text('Revoke God Mode?'.localized(ctx)),
+          title: Text('Disable Developer Perks?'.localized(ctx)),
           content: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'This will deactivate secret themes, lock the God Mode icon, and remove the God Mode card from history.'
+              'This will deactivate hidden themes, lock the Developer Perks icon, and remove the unlock card from history.'
                   .localized(ctx),
             ),
           ),
@@ -53,7 +53,7 @@ class GodModeSettingsPage extends StatelessWidget {
             CupertinoDialogAction(
               isDestructiveAction: true,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Revoke God Mode'.localized(ctx)),
+              child: Text('Disable Perks'.localized(ctx)),
             ),
           ],
         ),
@@ -113,9 +113,9 @@ class GodModeSettingsPage extends StatelessWidget {
         ),
         SettingsPageDescription(
           p: p,
-          text:
-              'Exclusive themes unlocked via sovereign God Mode authorization.'
-                  .localized(context),
+          text: 'Exclusive themes unlocked via Developer Perks.'.localized(
+            context,
+          ),
         ),
 
         const SizedBox(height: spacing12),
@@ -136,7 +136,7 @@ class GodModeSettingsPage extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-              title: 'God Mode Icon'.localized(context),
+              title: 'Developer Perks Icon'.localized(context),
               subtitle: 'Classic 2000s Aqua Gold Edition'.localized(context),
               status: 'Open'.localized(context),
               color: const Color(0xFFFFD700),
@@ -181,8 +181,8 @@ class GodModeSettingsPage extends StatelessWidget {
             SettingsRow(
               p: p,
               icon: CupertinoIcons.lock_shield,
-              title: 'Revoke God Mode'.localized(context),
-              subtitle: 'Deactivates secret perks and relocks God Mode'
+              title: 'Disable Developer Perks'.localized(context),
+              subtitle: 'Deactivates hidden perks and relocks Developer Perks'
                   .localized(context),
               color: p.red,
               onTap: () => _confirmRevocation(context),

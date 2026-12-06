@@ -484,6 +484,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
   final _logger = AppLogger();
 
   SharedPreferences? _prefs;
+  int? _lastExportAt;
 
   bool _betaTrack = false;
   String _selectedUpdateChannel = 'stable';
@@ -843,6 +844,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
       unawaited(_prefs?.setBool('god_mode_unlocked', true));
     }
     setState(() {
+      _lastExportAt = _prefs?.getInt('m-last-export-at');
       _betaTrack = _prefs?.getBool('m-update-track-beta') ?? false;
       _selectedUpdateChannel =
           _prefs?.getString('m-update-channel') ??
@@ -2401,9 +2403,43 @@ class _SettingsDialogState extends State<SettingsDialog> {
     }
   }
 
+  String _formatExportDateRange(List<Moment> entries) {
+    if (entries.isEmpty) return 'No entries'.localized(context);
+    var minTs = entries.first.timestamp;
+    var maxTs = entries.first.timestamp;
+    for (final e in entries) {
+      if (e.timestamp < minTs) minTs = e.timestamp;
+      if (e.timestamp > maxTs) maxTs = e.timestamp;
+    }
+    final start = datePretty(minTs);
+    final end = datePretty(maxTs);
+    return start == end ? start : '$start – $end';
+  }
+
+  String _formatMediaCompleteness(List<Moment> entries) {
+    var total = 0;
+    var present = 0;
+    for (final e in entries) {
+      for (final path in e.imagePaths) {
+        total++;
+        if (File(path).existsSync()) present++;
+      }
+    }
+    if (total == 0) return 'No media attachments'.localized(context);
+    if (present == total) return '$present/$total files ready';
+    final missing = total - present;
+    return '$present/$total files ($missing missing)';
+  }
+
   Future<void> _runExport(String type, Future<void> Function() action) async {
     try {
       await action();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final prefs = _prefs ?? await SharedPreferences.getInstance();
+      await prefs.setInt('m-last-export-at', now);
+      if (mounted) {
+        setState(() => _lastExportAt = now);
+      }
     } catch (e) {
       _showErrorReporterDialog(e, null);
     }
@@ -4581,6 +4617,12 @@ $cleanStack
                                   subCategory: category ?? 'Data & Backup',
                                   entriesCount: entries.length,
                                   dataHealthStatus: _dataHealthStatus,
+                                  dateRangeLabel: _formatExportDateRange(
+                                    entries,
+                                  ),
+                                  mediaCompletenessLabel:
+                                      _formatMediaCompleteness(entries),
+                                  lastExportAt: _lastExportAt,
                                   backupReminderDays: backupReminderDays,
                                   onBackupReminderDaysChanged: (value) {
                                     setState(() => backupReminderDays = value);

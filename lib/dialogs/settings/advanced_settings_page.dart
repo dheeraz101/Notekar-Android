@@ -186,7 +186,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               SettingsRow(
                 p: p,
                 icon: CupertinoIcons.sparkles,
-                title: 'God Mode'.localized(context),
+                title: 'Developer Perks'.localized(context),
                 status: 'Unlocked'.localized(context),
                 color: const Color(0xFFFFD700),
                 onTap: () =>
