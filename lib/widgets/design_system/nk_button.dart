@@ -132,7 +132,6 @@ class NkButton extends StatelessWidget {
 
     final double verticalPadding = isSmall ? 8.0 : 12.0;
     final double horizontalPadding = isSmall ? 14.0 : 20.0;
-    final double fontSize = isSmall ? 13.0 : 15.0;
 
     Widget buttonContent = Row(
       mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
@@ -157,13 +156,11 @@ class NkButton extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: foregroundColor,
-              fontSize: fontSize,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-              fontFamily: 'Inter',
-            ),
+            style:
+                (isSmall
+                        ? NkTokens.typography.footnote(foregroundColor)
+                        : NkTokens.typography.subheadline(foregroundColor))
+                    .copyWith(fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -184,14 +181,23 @@ class NkButton extends StatelessWidget {
               horizontal: horizontalPadding,
               vertical: verticalPadding,
             ),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: backgroundColor,
-              borderRadius:
-                  borderRadius ??
-                  (isPill
-                      ? NkTokens.radii.pill
-                      : (isSmall ? NkTokens.radii.md : NkTokens.radii.button)),
-              border: border,
+              shape: ContinuousSquircleBorder(
+                borderRadius:
+                    borderRadius ??
+                    (isPill
+                        ? NkTokens.radii.pill
+                        : (isSmall
+                              ? NkTokens.radii.md
+                              : NkTokens.radii.button)),
+                side: border != null
+                    ? BorderSide(
+                        color: border.top.color,
+                        width: border.top.width,
+                      )
+                    : BorderSide.none,
+              ),
             ),
             alignment: Alignment.center,
             child: buttonContent,

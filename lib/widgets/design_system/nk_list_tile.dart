@@ -112,8 +112,12 @@ class NkListTile extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: MediaQuery.textScalerOf(context).scale(1.0) > 1.2
+                        ? null
+                        : 1,
+                    overflow: MediaQuery.textScalerOf(context).scale(1.0) > 1.2
+                        ? null
+                        : TextOverflow.ellipsis,
                     style: NkTokens.typography
                         .callout(destructive ? p.red : p.text)
                         .copyWith(fontWeight: FontWeight.w600),

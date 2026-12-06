@@ -105,7 +105,7 @@ class AppleHigActionSheet<T> extends StatelessWidget {
             : null,
         actions: actions.map((item) {
           final itemColor = item.isDestructive
-              ? CupertinoColors.destructiveRed
+              ? p.red
               : (item.color ?? (item.isSelected ? p.accent : p.text));
 
           return CupertinoActionSheetAction(

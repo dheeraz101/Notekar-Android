@@ -37,7 +37,7 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
         : palette.text2;
 
     return Container(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         color: isLight
@@ -74,8 +74,8 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
                 ? onTogglePause!
                 : onToggleMode,
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               child: Center(
                 child: Icon(
                   isSessionActive
@@ -108,8 +108,8 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
           PressableScale(
             onTap: onOpenHistory,
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               child: Center(
                 child: Icon(
                   Icons.access_time_rounded,
@@ -130,8 +130,8 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
           PressableScale(
             onTap: onOpenSettings,
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               child: Center(
                 child: Icon(
                   Icons.settings_rounded,

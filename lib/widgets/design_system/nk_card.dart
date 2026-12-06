@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/theme/app_tokens.dart';
+import 'package:notekar/widgets/design_system/nk_list_tile.dart';
 
 /// Centralized Inset Grouped Card container for NoteKar.
 ///
@@ -22,7 +23,7 @@ class NkCard extends StatelessWidget {
     this.actionText,
     this.onAction,
     this.showDividers = true,
-    this.dividerIndent = NkSpacing.defaultDividerIndent,
+    this.dividerIndent,
     this.margin = const EdgeInsets.symmetric(horizontal: 0.0, vertical: 6.0),
     this.padding,
     this.borderRadius,
@@ -43,7 +44,7 @@ class NkCard extends StatelessWidget {
     this.clipBehavior = Clip.antiAlias,
   }) : children = const [],
        showDividers = false,
-       dividerIndent = NkSpacing.defaultDividerIndent;
+       dividerIndent = null;
 
   final Palette p;
   final List<Widget> children;
@@ -53,7 +54,7 @@ class NkCard extends StatelessWidget {
   final String? actionText;
   final VoidCallback? onAction;
   final bool showDividers;
-  final double dividerIndent;
+  final double? dividerIndent;
   final EdgeInsetsGeometry margin;
   final EdgeInsetsGeometry? padding;
   final BorderRadiusGeometry? borderRadius;
@@ -157,6 +158,15 @@ class NkCard extends StatelessWidget {
                         );
                       }
 
+                      final effectiveIndent =
+                          dividerIndent ??
+                          (children.any(
+                                (c) =>
+                                    c is NkListTile &&
+                                    (c.icon != null || c.customIcon != null),
+                              )
+                              ? NkSpacing.defaultDividerIndent
+                              : 16.0);
                       final dividedChildren = <Widget>[];
                       for (int i = 0; i < children.length; i++) {
                         dividedChildren.add(children[i]);
@@ -166,7 +176,7 @@ class NkCard extends StatelessWidget {
                               height: 0.5,
                               thickness: 0.5,
                               color: p.border.withValues(alpha: 0.4),
-                              indent: dividerIndent,
+                              indent: effectiveIndent,
                             ),
                           );
                         }

@@ -7,7 +7,7 @@ class PressableScale extends StatefulWidget {
     required this.child,
     this.onLongPress,
     this.enabled = true,
-    this.pressedScale = 0.96,
+    this.pressedScale = 0.97,
   });
 
   final VoidCallback? onTap;
@@ -39,7 +39,7 @@ class _PressableScaleState extends State<PressableScale> {
         onLongPress: enabled ? widget.onLongPress : null,
         child: AnimatedScale(
           scale: _pressed ? widget.pressedScale : 1.0,
-          duration: Duration(milliseconds: _pressed ? 80 : 140),
+          duration: Duration(milliseconds: _pressed ? 80 : 150),
           curve: _pressed ? Curves.easeOutQuad : Curves.easeOutCubic,
           child: widget.child,
         ),

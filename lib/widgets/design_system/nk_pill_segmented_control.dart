@@ -54,7 +54,7 @@ class NkPillSegmentedControl<T> extends StatelessWidget {
     final selectedIndex = hasSelection ? rawIndex : 0;
 
     final textScaler = MediaQuery.textScalerOf(context);
-    final scaledHeight = (height * textScaler.scale(1.0)).clamp(height, 56.0);
+    final scaledHeight = math.max(height, height * textScaler.scale(1.0));
 
     return Container(
       height: scaledHeight,
@@ -157,7 +157,8 @@ class NkPillSegmentedControl<T> extends StatelessWidget {
                                   labelBuilder != null
                                       ? labelBuilder!(options[i])
                                       : options[i].toString(),
-                                  maxLines: 1,
+                                  maxLines: 2,
+                                  textAlign: TextAlign.center,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
