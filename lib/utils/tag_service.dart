@@ -161,12 +161,14 @@ class TagService {
 
   /// Backward-compatible method to remove a tag by string.
   Future<void> removeCustomTag(String tag) async {
+    await load();
     final clean = normalize(tag);
-    final target = _activityTags.firstWhere(
+    if (clean.isEmpty) return;
+    final idx = _activityTags.indexWhere(
       (t) => t.hashtag.toLowerCase() == clean.toLowerCase(),
-      orElse: () => _activityTags.first,
     );
-    await removeActivityTag(target.id);
+    if (idx == -1) return;
+    await removeActivityTag(_activityTags[idx].id);
   }
 
   /// Record a tag as recently used.
@@ -250,6 +252,14 @@ class TagService {
       await prefs.setStringList(_recentTagsKey, _recentTags);
     }
     return removed;
+  }
+
+  /// Manual maintenance helper: loads moments from [MomentRepository] and
+  /// prunes custom/recent tags with zero occurrences.
+  Future<int> pruneUnusedTagsFromRepo() async {
+    final repo = MomentRepository();
+    await repo.ensureInitialized();
+    return pruneUnusedTags(repo.getAllMoments());
   }
 
   /// Get all unique tags asynchronously on a background isolate for large entry sets.

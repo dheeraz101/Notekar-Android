@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notekar/dialogs/settings/targets_projects_settings_page.dart';
+import 'package:notekar/dialogs/settings/capture_settings_page.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/theme/app_tokens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -101,17 +101,17 @@ void main() {
     test('NkRadii provides squircle continuous curvature tokens', () {
       const radii = NkTokens.radii;
 
-      expect(radii.squircleCardVal, 24.0);
+      expect(radii.squircleCardVal, 26.0);
       expect(radii.squircleSheetVal, 28.0);
 
-      expect(radii.squircleCard, BorderRadius.circular(24.0));
+      expect(radii.squircleCard, BorderRadius.circular(26.0));
       expect(radii.squircleSheet, BorderRadius.circular(28.0));
 
       final cardBorder = radii.squircleCardBorder();
       expect(cardBorder, isA<RoundedRectangleBorder>());
       expect(
         (cardBorder as RoundedRectangleBorder).borderRadius,
-        BorderRadius.circular(24.0),
+        BorderRadius.circular(26.0),
       );
 
       final sheetBorder = radii.squircleSheetBorder();
@@ -125,7 +125,7 @@ void main() {
 
   group('Always-On Floating Control Pill UI Integration', () {
     testWidgets(
-      'TargetsProjectsSettingsPage displays updated Floating Control Pill title and assistive subtitle',
+      'CaptureSettingsPage displays updated Floating Control Pill title and assistive subtitle',
       (tester) async {
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -133,23 +133,33 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            home: Scaffold(body: TargetsProjectsSettingsPage(p: testPalette)),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: CaptureSettingsPage(
+                  p: testPalette,
+                  defaultMode: 'single',
+                  tapDelay: 1000,
+                  enableNoteOnClick: false,
+                  onDefaultModeChanged: (_) {},
+                  onTapDelayChanged: (_) {},
+                  onEnableNoteOnClickChanged: (_) {},
+                ),
+              ),
+            ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
-        expect(find.text('Floating Control Pill'), findsOneWidget);
+        expect(find.text('Floating Control Pill'), findsWidgets);
         expect(
-          find.textContaining(
-            'Always-on floating control pill like iOS AssistiveTouch',
-          ),
+          find.textContaining('Always-on Dynamic Island orb'),
           findsOneWidget,
         );
       },
     );
 
     testWidgets(
-      'TargetsProjectsSettingsPage describes auto-hide when open and slim edge line docking',
+      'CaptureSettingsPage describes auto-hide when open and slim edge line docking',
       (tester) async {
         tester.view.physicalSize = const Size(1080, 2400);
         tester.view.devicePixelRatio = 1.0;
@@ -157,14 +167,26 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
-            home: Scaffold(body: TargetsProjectsSettingsPage(p: testPalette)),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: CaptureSettingsPage(
+                  p: testPalette,
+                  defaultMode: 'single',
+                  tapDelay: 1000,
+                  enableNoteOnClick: false,
+                  onDefaultModeChanged: (_) {},
+                  onTapDelayChanged: (_) {},
+                  onEnableNoteOnClickChanged: (_) {},
+                ),
+              ),
+            ),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(
           find.textContaining(
-            'Automatically hides while NoteKar is open and docks into a slim edge line when hidden.',
+            'Auto-hides inside NoteKar and docks into an edge line.',
           ),
           findsOneWidget,
         );

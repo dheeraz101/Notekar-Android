@@ -1,14 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/dialogs/reset_sheets.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/design_system/nk_button.dart';
-import 'package:notekar/widgets/design_system/nk_empty_state.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 
 class RecentlyDeletedDialog extends StatefulWidget {
@@ -61,7 +59,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
           'This will return all items currently in the trash to your history.'
               .localized(context),
       confirmLabel: 'Restore All'.localized(context),
-      icon: Icons.restore_rounded,
+      icon: CupertinoIcons.arrow_counterclockwise,
     );
 
     if (confirmed == true) {
@@ -81,7 +79,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
               .localized(context),
       confirmLabel: 'Empty Trash'.localized(context),
       isDestructive: true,
-      icon: Icons.delete_forever_rounded,
+      icon: NkIcons.delete,
     );
 
     if (confirmed == true) {
@@ -122,7 +120,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                         child: NkButton.secondary(
                           p: p,
                           label: 'Restore All'.localized(context),
-                          icon: Icons.restore_rounded,
+                          icon: CupertinoIcons.arrow_counterclockwise,
                           onPressed: _confirmRestoreAll,
                         ),
                       ),
@@ -131,7 +129,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                         child: NkButton.destructive(
                           p: p,
                           label: 'Empty Trash'.localized(context),
-                          icon: Icons.delete_forever_rounded,
+                          icon: NkIcons.delete,
                           onPressed: _confirmEmptyTrash,
                         ),
                       ),
@@ -145,7 +143,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                 hasScrollBody: false,
                 child: NkEmptyState(
                   p: p,
-                  icon: Icons.delete_outline_rounded,
+                  icon: NkIcons.delete,
                   title: 'Trash is Empty'.localized(context),
                   description: 'Deleted moments will appear here for 30 days.'
                       .localized(context),
@@ -227,13 +225,12 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                               ],
                             ),
                           ),
-                          IconButton(
+                          NkIconButton(
+                            p: p,
                             tooltip: 'Restore'.localized(context),
-                            icon: Icon(
-                              Icons.restore_rounded,
-                              color: p.text2,
-                              size: 20,
-                            ),
+                            icon: CupertinoIcons.arrow_counterclockwise,
+                            iconColor: p.text2,
+                            iconSize: 20,
                             onPressed: () async {
                               await widget.onRestoreMoment(moment.id);
                               if (!mounted) return;
@@ -242,13 +239,12 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                               });
                             },
                           ),
-                          IconButton(
+                          NkIconButton(
+                            p: p,
                             tooltip: 'Delete Permanently'.localized(context),
-                            icon: Icon(
-                              Icons.delete_forever_rounded,
-                              color: p.text2,
-                              size: 20,
-                            ),
+                            icon: NkIcons.delete,
+                            iconColor: p.text2,
+                            iconSize: 20,
                             onPressed: () async {
                               final confirmed = await showIosConfirmSheet(
                                 context,
@@ -258,7 +254,7 @@ class _RecentlyDeletedDialogState extends State<RecentlyDeletedDialog> {
                                     .localized(context),
                                 confirmLabel: 'Delete'.localized(context),
                                 isDestructive: true,
-                                icon: Icons.delete_forever_rounded,
+                                icon: NkIcons.delete,
                               );
                               if (confirmed == true) {
                                 await widget.onDeletePermanent(moment.id);

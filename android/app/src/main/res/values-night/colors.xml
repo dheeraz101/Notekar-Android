@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- iOS 27 Notification Night Colors -->
+    <color name="nk_notif_bg">#FF141416</color>
+    <color name="nk_notif_text_primary">#FFF8FAFC</color>
+    <color name="nk_notif_text_secondary">#FF94A3B8</color>
+    <color name="nk_notif_pill_bg">#FF27272A</color>
+    <color name="nk_notif_pill_text">#FFE2E8F0</color>
+    <color name="nk_notif_accent">#FF34D399</color>
+</resources>

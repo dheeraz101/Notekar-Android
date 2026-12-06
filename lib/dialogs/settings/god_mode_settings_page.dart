@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 class GodModeSettingsPage extends StatelessWidget {
   const GodModeSettingsPage({
@@ -29,34 +29,28 @@ class GodModeSettingsPage extends StatelessWidget {
 
   Future<void> _confirmRevocation(BuildContext context) async {
     HapticFeedback.mediumImpact();
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: !p.isDark ? Brightness.light : Brightness.dark,
-          primaryColor: p.accent,
-        ),
-        child: CupertinoAlertDialog(
-          title: Text('Disable Developer Perks?'.localized(ctx)),
-          content: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'This will deactivate hidden themes, lock the Developer Perks icon, and remove the unlock card from history.'
-                  .localized(ctx),
-            ),
+      builder: (ctx) => NkAlertDialog(
+        p: p,
+        title: 'Disable Developer Perks?'.localized(ctx),
+        message:
+            'This will deactivate hidden themes, lock the Developer Perks icon, and remove the unlock card from history.'
+                .localized(ctx),
+        actions: [
+          NkButton.secondary(
+            p: p,
+            label: 'Cancel'.localized(ctx),
+            isPill: true,
+            onPressed: () => Navigator.of(ctx).pop(false),
           ),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('Cancel'.localized(ctx)),
-            ),
-            CupertinoDialogAction(
-              isDestructiveAction: true,
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Disable Perks'.localized(ctx)),
-            ),
-          ],
-        ),
+          NkButton.destructive(
+            p: p,
+            label: 'Disable Perks'.localized(ctx),
+            isPill: true,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
       ),
     );
 

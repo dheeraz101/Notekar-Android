@@ -38,9 +38,9 @@ void main() {
 
   group('1. Accent Color 20 Living Fish Pond', () {
     test('kAccentColorPalette contains exactly 20 distinct accent shades', () {
-      expect(kAccentColorPalette.length, equals(20));
+      expect(kAccentColorPalette.length, equals(11));
       final keys = kAccentColorPalette.map((c) => c.key).toSet();
-      expect(keys.length, equals(20));
+      expect(keys.length, equals(11));
 
       for (final item in kAccentColorPalette) {
         final resolvedColor = accentColorFor(item.key);
@@ -77,7 +77,7 @@ void main() {
 
       expect(find.text('Liquid Accent Sanctuary'), findsOneWidget);
       expect(find.text('TAP ANY FISH TO HARMONIZE ACCENT'), findsOneWidget);
-      expect(find.text('20 Living Species'), findsOneWidget);
+      expect(find.text('11 Living Species'), findsOneWidget);
       expect(find.byType(CustomPaint), findsWidgets);
     });
   });

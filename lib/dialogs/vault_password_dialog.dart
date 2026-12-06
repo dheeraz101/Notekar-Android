@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 enum VaultPasswordMode { encrypt, decrypt }
 
@@ -21,10 +21,8 @@ class VaultPasswordDialog extends StatefulWidget {
     final effectiveMode =
         mode ??
         (isExport ? VaultPasswordMode.encrypt : VaultPasswordMode.decrypt);
-    return showModalBottomSheet<String>(
+    return AppSheet.show<String>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => VaultPasswordDialog(p: p, mode: effectiveMode),
     );
   }
@@ -137,14 +135,13 @@ class _VaultPasswordDialogState extends State<VaultPasswordDialog> {
                     border: InputBorder.none,
                     hintText: 'Enter vault password',
                     hintStyle: TextStyle(color: p.text3),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? CupertinoIcons.eye_slash
-                            : CupertinoIcons.eye,
-                        color: p.text3,
-                        size: 20,
-                      ),
+                    suffixIcon: NkIconButton(
+                      p: p,
+                      icon: _obscurePassword
+                          ? CupertinoIcons.eye_slash
+                          : CupertinoIcons.eye,
+                      iconColor: p.text3,
+                      iconSize: 20,
                       onPressed: () {
                         setState(() => _obscurePassword = !_obscurePassword);
                       },
@@ -197,48 +194,25 @@ class _VaultPasswordDialogState extends State<VaultPasswordDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: p.text2,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        onPressed: () => Navigator.of(context).pop(null),
-                        child: const Text(
-                          'Cancel',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+                    child: NkButton.ghost(
+                      p: p,
+                      label: 'Cancel',
+                      fullWidth: true,
+                      isPill: true,
+                      onPressed: () => Navigator.of(context).pop(null),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: SizedBox(
-                      height: 48,
-                      child: FilledButton(
-                        key: const ValueKey('vault_password_submit_btn'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: isEncrypt ? p.accent : p.orange,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        onPressed: _handleSubmit,
-                        child: Text(
-                          isEncrypt ? 'Encrypt & Export' : 'Unlock & Restore',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                    child: NkButton.primary(
+                      key: const ValueKey('vault_password_submit_btn'),
+                      p: p,
+                      label: isEncrypt
+                          ? 'Encrypt & Export'
+                          : 'Unlock & Restore',
+                      fullWidth: true,
+                      isPill: true,
+                      onPressed: _handleSubmit,
                     ),
                   ),
                 ],

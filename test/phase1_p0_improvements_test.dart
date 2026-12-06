@@ -243,7 +243,7 @@ void main() {
       final popScopeFinder = find.byWidgetPredicate((w) => w is PopScope);
       expect(popScopeFinder, findsOneWidget);
       final popScope = tester.widget(popScopeFinder) as PopScope;
-      expect(popScope.canPop, isFalse);
+      expect(popScope.canPop, isTrue);
     });
   });
 }

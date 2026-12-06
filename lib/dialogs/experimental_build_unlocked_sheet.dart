@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/apple_hig_action_sheet.dart';
 
 /// Minimal Apple HIG modal notification announcing unlocked Experimental Builds.
 class ExperimentalBuildUnlockedSheet extends StatelessWidget {
@@ -22,13 +22,8 @@ class ExperimentalBuildUnlockedSheet extends StatelessWidget {
     required VoidCallback onNavigateToBuildChoose,
   }) {
     AppHaptics.selection('standard');
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => ExperimentalBuildUnlockedSheet(
         p: p,
         onNavigateToBuildChoose: onNavigateToBuildChoose,
@@ -121,57 +116,29 @@ class ExperimentalBuildUnlockedSheet extends StatelessWidget {
           const SizedBox(height: 22),
 
           // Primary Button: Navigate to Build Choose
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.accent,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 0,
-              ),
-              onPressed: () {
-                AppHaptics.selection('standard');
-                Navigator.of(context).pop();
-                onNavigateToBuildChoose();
-              },
-              child: Text(
-                'Choose Experimental Build'.localized(context),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                ),
-              ),
-            ),
+          NkButton.primary(
+            p: p,
+            label: 'Choose Experimental Build'.localized(context),
+            fullWidth: true,
+            isPill: true,
+            onPressed: () {
+              AppHaptics.selection('standard');
+              Navigator.of(context).pop();
+              onNavigateToBuildChoose();
+            },
           ),
           const SizedBox(height: 8),
 
           // Dismiss Button
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: p.text3,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              onPressed: () {
-                AppHaptics.selection('standard');
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                'Dismiss'.localized(context),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
-              ),
-            ),
+          NkButton.ghost(
+            p: p,
+            label: 'Dismiss'.localized(context),
+            fullWidth: true,
+            isPill: true,
+            onPressed: () {
+              AppHaptics.selection('standard');
+              Navigator.of(context).pop();
+            },
           ),
         ],
       ),

@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/glass.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
+import 'package:notekar/widgets/pressable_scale.dart';
 
 class RemindersSettingsPage extends StatelessWidget {
   const RemindersSettingsPage({
@@ -106,182 +106,55 @@ class RemindersSettingsPage extends StatelessWidget {
     return Column(
       children: [
         const SizedBox(height: spacing8),
-        if (!hasExactAlarmPermission)
+        if (!hasExactAlarmPermission ||
+            (!ignoresBatteryOptimizations &&
+                !batteryOptimizationCardDismissed) ||
+            !autoStartCardDismissed)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Glass(
-              p: p,
-              radius: 20,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        CupertinoIcons.exclamationmark_triangle_fill,
-                        color: p.orange,
-                        size: 24,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Alarms Permission Required'.localized(context),
-                          style: TextStyle(
-                            color: p.text,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ],
+                  _ReminderStatusPill(
+                    p: p,
+                    icon: hasExactAlarmPermission
+                        ? CupertinoIcons.checkmark_circle_fill
+                        : CupertinoIcons.exclamationmark_triangle_fill,
+                    label: hasExactAlarmPermission
+                        ? 'Alarms Ready'.localized(context)
+                        : 'Grant Alarms'.localized(context),
+                    active: hasExactAlarmPermission,
+                    onTap: hasExactAlarmPermission
+                        ? null
+                        : () => onRequestExactAlarmPermission(true),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'To trigger reminders precisely when the app is closed, NoteKar requires the "Alarms & Reminders" permission.'
-                        .localized(context),
-                    style: TextStyle(color: p.text2, fontSize: 13),
+                  const SizedBox(width: 8),
+                  _ReminderStatusPill(
+                    p: p,
+                    icon: ignoresBatteryOptimizations
+                        ? CupertinoIcons.checkmark_circle_fill
+                        : CupertinoIcons.battery_25,
+                    label: ignoresBatteryOptimizations
+                        ? 'Battery Unrestricted'.localized(context)
+                        : 'Fix Battery Opt'.localized(context),
+                    active: ignoresBatteryOptimizations,
+                    onTap: ignoresBatteryOptimizations
+                        ? null
+                        : () => onRequestIgnoreBatteryOptimizations(true),
                   ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () => onRequestExactAlarmPermission(true),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: p.orange,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                  if (!autoStartCardDismissed) ...[
+                    const SizedBox(width: 8),
+                    _ReminderStatusPill(
+                      p: p,
+                      icon: CupertinoIcons.arrow_2_circlepath,
+                      label: 'Auto-Start'.localized(context),
+                      active: false,
+                      onTap: onOpenAutoStartSettings,
+                      onDismiss: onDismissAutoStartCard,
                     ),
-                    child: Text('Grant Permission'.localized(context)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-        if (!ignoresBatteryOptimizations && !batteryOptimizationCardDismissed)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Glass(
-              p: p,
-              radius: 20,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        CupertinoIcons.battery_25,
-                        color: p.orange,
-                        size: 24,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Battery Optimization Active'.localized(context),
-                          style: TextStyle(
-                            color: p.text,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                      if (onDismissBatteryOptimizationCard != null)
-                        IconButton(
-                          icon: Icon(
-                            CupertinoIcons.clear,
-                            color: p.text3,
-                            size: 20,
-                          ),
-                          onPressed: onDismissBatteryOptimizationCard,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Aggressive battery cleaners on low-end devices can kill NoteKar in the background. Disable battery optimization to guarantee reminders fire 100% of the time.'
-                        .localized(context),
-                    style: TextStyle(color: p.text2, fontSize: 13),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () => onRequestIgnoreBatteryOptimizations(true),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: p.orange,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    child: Text(
-                      'Disable Battery Optimization'.localized(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-        if (!autoStartCardDismissed)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Glass(
-              p: p,
-              radius: 20,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        CupertinoIcons.arrow_2_circlepath,
-                        color: p.orange,
-                        size: 24,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Auto-Start & Background Activity'.localized(context),
-                          style: TextStyle(
-                            color: p.text,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          CupertinoIcons.clear,
-                          color: p.text3,
-                          size: 20,
-                        ),
-                        onPressed: onDismissAutoStartCard,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'On devices like Xiaomi, Samsung, Oppo, Vivo, or Huawei, the OS restricts background alarms when swiped away from recents. Grant "Auto-Start" or allow "Background Activity" to ensure reminders trigger.'
-                        .localized(context),
-                    style: TextStyle(color: p.text2, fontSize: 13),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: onOpenAutoStartSettings,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: p.orange,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    child: Text('Configure Settings'.localized(context)),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -377,36 +250,18 @@ class RemindersSettingsPage extends StatelessWidget {
                 color: p.orange,
                 onTap: () async {
                   HapticFeedback.selectionClick();
-                  final selected = await showDialog<int>(
+                  final selected = await showNkActionSheet<int>(
                     context: context,
-                    builder: (context) {
-                      return SimpleDialog(
-                        backgroundColor: p.surface2,
-                        titleTextStyle: TextStyle(
-                          color: p.text,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                    p: p,
+                    title: 'Remind If Inactive For'.localized(context),
+                    items: [
+                      for (final interval in [60, 120, 240, 480, 720, 1440])
+                        NkActionSheetItem(
+                          label:
+                              '${interval ~/ 60} ${interval == 60 ? 'Hour'.localized(context) : 'Hours'.localized(context)}',
+                          onTap: () => Navigator.pop(context, interval),
                         ),
-                        title: Text(
-                          'Remind If Inactive For'.localized(context),
-                        ),
-                        children: [
-                          for (final interval in [60, 120, 240, 480, 720, 1440])
-                            SimpleDialogOption(
-                              onPressed: () => Navigator.pop(context, interval),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8.0,
-                                ),
-                                child: Text(
-                                  '${interval ~/ 60} ${interval == 60 ? 'Hour'.localized(context) : 'Hours'.localized(context)}',
-                                  style: TextStyle(color: p.text, fontSize: 16),
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
+                    ],
                   );
                   if (selected != null) {
                     onTapInactivityInterval(selected);
@@ -457,79 +312,72 @@ class RemindersSettingsPage extends StatelessWidget {
                   HapticFeedback.selectionClick();
                   final days = [1, 2, 3, 4, 5, 6, 7];
                   final selectedDays = List<int>.from(weeklyReminderDays);
-                  final updated = await showCupertinoDialog<List<int>>(
+                  final updated = await AppSheet.show<List<int>>(
                     context: context,
-                    builder: (context) {
+                    isScrollControlled: true,
+                    builder: (sheetCtx) {
                       return StatefulBuilder(
-                        builder: (context, setDialogState) {
-                          return CupertinoTheme(
-                            data: CupertinoThemeData(
-                              brightness: p.name == 'light'
-                                  ? Brightness.light
-                                  : Brightness.dark,
-                              primaryColor: p.accent,
-                            ),
-                            child: CupertinoAlertDialog(
-                              title: Text('Days of Week'.localized(context)),
-                              content: Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: SingleChildScrollView(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: days.map((day) {
-                                        final name = switch (day) {
-                                          1 => 'Sunday'.localized(context),
-                                          2 => 'Monday'.localized(context),
-                                          3 => 'Tuesday'.localized(context),
-                                          4 => 'Wednesday'.localized(context),
-                                          5 => 'Thursday'.localized(context),
-                                          6 => 'Friday'.localized(context),
-                                          7 => 'Saturday'.localized(context),
-                                          _ => '',
-                                        };
-                                        final contains = selectedDays.contains(
-                                          day,
-                                        );
-                                        return CheckboxListTile(
-                                          title: Text(
-                                            name,
-                                            style: TextStyle(color: p.text),
-                                          ),
-                                          value: contains,
-                                          activeColor: p.accent,
-                                          onChanged: (val) {
-                                            setDialogState(() {
-                                              if (val == true) {
-                                                selectedDays.add(day);
-                                              } else {
-                                                selectedDays.remove(day);
-                                              }
-                                            });
-                                          },
-                                        );
-                                      }).toList(),
-                                    ),
+                        builder: (ctx, setSheetState) {
+                          return AppSheet(
+                            p: p,
+                            title: 'Days of Week'.localized(ctx),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SettingsGroup(
+                                  p: p,
+                                  children: days.map((day) {
+                                    final name = switch (day) {
+                                      1 => 'Sunday'.localized(ctx),
+                                      2 => 'Monday'.localized(ctx),
+                                      3 => 'Tuesday'.localized(ctx),
+                                      4 => 'Wednesday'.localized(ctx),
+                                      5 => 'Thursday'.localized(ctx),
+                                      6 => 'Friday'.localized(ctx),
+                                      7 => 'Saturday'.localized(ctx),
+                                      _ => '',
+                                    };
+                                    final contains = selectedDays.contains(day);
+                                    return SettingsRow(
+                                      p: p,
+                                      title: name,
+                                      trailing: Icon(
+                                        contains
+                                            ? CupertinoIcons
+                                                  .checkmark_circle_fill
+                                            : CupertinoIcons.circle,
+                                        size: 20,
+                                        color: contains ? p.accent : p.text3,
+                                      ),
+                                      onTap: () {
+                                        NotekarHaptics.selection('standard');
+                                        setSheetState(() {
+                                          if (contains) {
+                                            selectedDays.remove(day);
+                                          } else {
+                                            selectedDays.add(day);
+                                          }
+                                        });
+                                      },
+                                    );
+                                  }).toList(),
+                                ),
+                                const SizedBox(height: 12),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                  child: NkButton.primary(
+                                    p: p,
+                                    label: 'Done'.localized(ctx),
+                                    fullWidth: true,
+                                    onPressed: () {
+                                      NotekarHaptics.selection('standard');
+                                      Navigator.pop(ctx, selectedDays);
+                                    },
                                   ),
                                 ),
-                              ),
-                              actions: [
-                                CupertinoDialogAction(
-                                  onPressed: () {
-                                    NotekarHaptics.selection('standard');
-                                    Navigator.pop(context);
-                                  },
-                                  child: Text('Cancel'.localized(context)),
-                                ),
-                                CupertinoDialogAction(
-                                  isDefaultAction: true,
-                                  onPressed: () {
-                                    NotekarHaptics.selection('standard');
-                                    Navigator.pop(context, selectedDays);
-                                  },
-                                  child: Text('Done'.localized(context)),
-                                ),
+                                const SizedBox(height: 16),
                               ],
                             ),
                           );
@@ -588,34 +436,17 @@ class RemindersSettingsPage extends StatelessWidget {
                 color: p.red,
                 onTap: () async {
                   HapticFeedback.selectionClick();
-                  final selected = await showDialog<int>(
+                  final selected = await showNkActionSheet<int>(
                     context: context,
-                    builder: (context) {
-                      return SimpleDialog(
-                        backgroundColor: p.surface2,
-                        titleTextStyle: TextStyle(
-                          color: p.text,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                    p: p,
+                    title: 'Day of Month'.localized(context),
+                    items: [
+                      for (int day = 1; day <= 28; day++)
+                        NkActionSheetItem(
+                          label: '$day',
+                          onTap: () => Navigator.pop(context, day),
                         ),
-                        title: Text('Day of Month'.localized(context)),
-                        children: [
-                          for (int day = 1; day <= 28; day++)
-                            SimpleDialogOption(
-                              onPressed: () => Navigator.pop(context, day),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 6.0,
-                                ),
-                                child: Text(
-                                  '$day',
-                                  style: TextStyle(color: p.text, fontSize: 16),
-                                ),
-                              ),
-                            ),
-                        ],
-                      );
-                    },
+                    ],
                   );
                   if (selected != null) {
                     onTapMonthlyDay(selected);
@@ -740,14 +571,13 @@ class _ReminderMessagePageState extends State<ReminderMessagePage> {
                         horizontal: 16,
                         vertical: 14,
                       ),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _focusNode.hasFocus
-                              ? CupertinoIcons.checkmark_alt
-                              : CupertinoIcons.square_pencil,
-                          color: _focusNode.hasFocus ? p.accent : p.text3,
-                          size: 19,
-                        ),
+                      suffixIcon: NkIconButton(
+                        p: p,
+                        icon: _focusNode.hasFocus
+                            ? CupertinoIcons.checkmark_alt
+                            : CupertinoIcons.square_pencil,
+                        iconColor: _focusNode.hasFocus ? p.accent : p.text3,
+                        iconSize: 19,
                         onPressed: () {
                           if (_focusNode.hasFocus) {
                             _focusNode.unfocus();
@@ -808,27 +638,79 @@ class _ReminderMessagePageState extends State<ReminderMessagePage> {
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 16, top: 16),
-            child: FilledButton(
+            child: NkButton.primary(
+              p: p,
+              label: 'Save'.localized(context),
+              fullWidth: true,
               onPressed: () async {
                 final newText = _controller.text.trim();
                 await widget.onSave(widget.editingReminderType, newText);
                 widget.onPop();
               },
-              style: FilledButton.styleFrom(
-                backgroundColor: p.accent,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: Text(
-                'Save'.localized(context),
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ReminderStatusPill extends StatelessWidget {
+  const _ReminderStatusPill({
+    required this.p,
+    required this.icon,
+    required this.label,
+    required this.active,
+    this.onTap,
+    this.onDismiss,
+  });
+
+  final Palette p;
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback? onTap;
+  final VoidCallback? onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = active ? p.green : p.orange;
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: tint.withValues(alpha: 0.35), width: 0.8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: tint),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: active ? p.text : tint,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (onDismiss != null) ...[
+              const SizedBox(width: 6),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onDismiss,
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Icon(CupertinoIcons.xmark, size: 12, color: p.text3),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

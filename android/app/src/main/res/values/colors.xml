@@ -2,4 +2,12 @@
 <resources>
     <color name="bg_dark">#FF121212</color>
     <color name="ic_launcher_background">#FF121212</color>
+
+    <!-- iOS 27 Notification Day Colors -->
+    <color name="nk_notif_bg">#FFF9F9FB</color>
+    <color name="nk_notif_text_primary">#FF0F172A</color>
+    <color name="nk_notif_text_secondary">#FF475569</color>
+    <color name="nk_notif_pill_bg">#FFE2E8F0</color>
+    <color name="nk_notif_pill_text">#FF1E293B</color>
+    <color name="nk_notif_accent">#FF10B981</color>
 </resources>

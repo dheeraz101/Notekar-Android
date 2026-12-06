@@ -4,18 +4,16 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/manual_entry_dialog.dart';
 import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/goals_service.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/moment_repository.dart';
-import 'package:notekar/widgets/apple_hig_action_sheet.dart';
-import 'package:notekar/widgets/design_system/nk_empty_state.dart';
 import 'package:notekar/widgets/milestone_celebration_dialog.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,11 +79,8 @@ class GoalsSheet extends StatefulWidget {
     bool? canPop,
     PopInvokedWithResultCallback<Object?>? onPopInvokedWithResult,
   }) {
-    return showModalBottomSheet<dynamic>(
+    return AppSheet.show<dynamic>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (_) => GoalsSheet(
         p: p,
         moments: moments,
@@ -262,13 +257,8 @@ class GoalsContentViewState extends State<GoalsContentView>
     final categories = await CategoryService().getCategories();
     if (!mounted) return;
 
-    final result = await showModalBottomSheet<ManualEntryResult>(
+    final result = await AppSheet.show<ManualEntryResult>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      enableDrag: true,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (ctx) => ManualEntryDialog(
         p: widget.p,
         categories: categories,
@@ -367,7 +357,7 @@ class GoalsContentViewState extends State<GoalsContentView>
       return;
     }
 
-    showCupertinoModalPopup<void>(
+    AppSheet.show<void>(
       context: context,
       builder: (ctx) => AppSheet(
         p: widget.p,
@@ -392,26 +382,30 @@ class GoalsContentViewState extends State<GoalsContentView>
 
   void _confirmDeleteGoal(Goal goal) {
     HapticFeedback.lightImpact();
-    showCupertinoDialog<void>(
+    showNkDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Delete Goal?'.localized(context)),
-        content: Text(
-          'Are you sure you want to delete "${goal.title}"?'.localized(context),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Delete Goal?'.localized(context),
+        message: 'Are you sure you want to delete "${goal.title}"?'.localized(
+          context,
         ),
         actions: [
-          CupertinoDialogAction(
+          NkButton.ghost(
+            p: widget.p,
+            label: 'Cancel'.localized(context),
+            isPill: true,
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel'.localized(context)),
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Delete'.localized(context),
+            isPill: true,
             onPressed: () async {
               Navigator.pop(ctx);
               await GoalsService.instance.deleteGoal(goal.id);
               await loadGoals();
             },
-            child: Text('Delete'.localized(context)),
           ),
         ],
       ),
@@ -421,51 +415,44 @@ class GoalsContentViewState extends State<GoalsContentView>
   void _showAddMilestoneDialog(Goal goal) {
     HapticFeedback.lightImpact();
     final ctrl = TextEditingController();
-    showCupertinoDialog<void>(
+    showNkDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: !widget.p.isDark ? Brightness.light : Brightness.dark,
-          primaryColor: widget.p.accent,
-        ),
-        child: CupertinoAlertDialog(
-          title: Text('New Checkpoint'.localized(context)),
-          content: Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: CupertinoTextField(
-              controller: ctrl,
-              placeholder: 'Checkpoint (e.g. Draft proposal)',
-              placeholderStyle: TextStyle(color: widget.p.text3),
-              autofocus: true,
-              style: TextStyle(color: widget.p.text),
-              decoration: BoxDecoration(
-                color: widget.p.surface3,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: widget.p.border.withValues(alpha: 0.5),
-                ),
-              ),
-            ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'New Checkpoint'.localized(context),
+        content: CupertinoTextField(
+          controller: ctrl,
+          placeholder: 'Checkpoint (e.g. Draft proposal)',
+          placeholderStyle: TextStyle(color: widget.p.text3),
+          autofocus: true,
+          style: TextStyle(color: widget.p.text),
+          decoration: BoxDecoration(
+            color: widget.p.surface3,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: widget.p.border.withValues(alpha: 0.5)),
           ),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel'.localized(context)),
-            ),
-            CupertinoDialogAction(
-              isDefaultAction: true,
-              onPressed: () async {
-                final text = ctrl.text.trim();
-                if (text.isNotEmpty) {
-                  Navigator.pop(ctx);
-                  await GoalsService.instance.addMilestone(goal.id, text);
-                  await loadGoals();
-                }
-              },
-              child: Text('Add'.localized(context)),
-            ),
-          ],
         ),
+        actions: [
+          NkButton.ghost(
+            p: widget.p,
+            label: 'Cancel'.localized(context),
+            isPill: true,
+            onPressed: () => Navigator.pop(ctx),
+          ),
+          NkButton.primary(
+            p: widget.p,
+            label: 'Add'.localized(context),
+            isPill: true,
+            onPressed: () async {
+              final text = ctrl.text.trim();
+              if (text.isNotEmpty) {
+                Navigator.pop(ctx);
+                await GoalsService.instance.addMilestone(goal.id, text);
+                await loadGoals();
+              }
+            },
+          ),
+        ],
       ),
     );
   }
@@ -1585,104 +1572,97 @@ class _CreateOrEditGoalViewState extends State<CreateOrEditGoalView> {
     final textController = TextEditingController();
     Color selectedColor = CategoryService.appleHigColors[0];
 
-    final created = await showCupertinoDialog<bool>(
+    final created = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: !widget.p.isDark ? Brightness.light : Brightness.dark,
-          primaryColor: widget.p.accent,
-        ),
-        child: StatefulBuilder(
-          builder: (dialogCtx, setDialogState) {
-            return CupertinoAlertDialog(
-              title: Text('New Mode / Category'.localized(context)),
-              content: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CupertinoTextField(
-                      controller: textController,
-                      autofocus: true,
-                      placeholder: 'Category Name (e.g. Study, Gym)',
-                      placeholderStyle: TextStyle(color: widget.p.text3),
-                      textCapitalization: TextCapitalization.words,
-                      style: TextStyle(color: widget.p.text),
-                      decoration: BoxDecoration(
-                        color: widget.p.surface3,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: widget.p.border.withValues(alpha: 0.5),
-                        ),
-                      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) {
+          return NkAlertDialog(
+            p: widget.p,
+            title: 'New Mode / Category'.localized(context),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CupertinoTextField(
+                  controller: textController,
+                  autofocus: true,
+                  placeholder: 'Category Name (e.g. Study, Gym)',
+                  placeholderStyle: TextStyle(color: widget.p.text3),
+                  textCapitalization: TextCapitalization.words,
+                  style: TextStyle(color: widget.p.text),
+                  decoration: BoxDecoration(
+                    color: widget.p.surface3,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: widget.p.border.withValues(alpha: 0.5),
                     ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final col in CategoryService.appleHigColors) ...[
-                            GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setDialogState(() => selectedColor = col);
-                              },
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: col,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: selectedColor == col
-                                        ? Colors.white
-                                        : Colors.transparent,
-                                    width: 2.5,
-                                  ),
-                                  boxShadow: selectedColor == col
-                                      ? [
-                                          BoxShadow(
-                                            color: col.withValues(alpha: 0.5),
-                                            blurRadius: 6,
-                                            spreadRadius: 1,
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: selectedColor == col
-                                    ? const Icon(
-                                        CupertinoIcons.checkmark,
-                                        size: 14,
-                                        color: Colors.white,
-                                      )
-                                    : null,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final col in CategoryService.appleHigColors) ...[
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setDialogState(() => selectedColor = col);
+                          },
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              color: col,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selectedColor == col
+                                    ? Colors.white
+                                    : Colors.transparent,
+                                width: 2.5,
                               ),
+                              boxShadow: selectedColor == col
+                                  ? [
+                                      BoxShadow(
+                                        color: col.withValues(alpha: 0.5),
+                                        blurRadius: 6,
+                                        spreadRadius: 1,
+                                      ),
+                                    ]
+                                  : null,
                             ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                CupertinoDialogAction(
-                  child: Text('Cancel'.localized(context)),
-                  onPressed: () => Navigator.pop(ctx, false),
-                ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
-                  child: Text('Add'.localized(context)),
-                  onPressed: () => Navigator.pop(ctx, true),
+                            child: selectedColor == col
+                                ? const Icon(
+                                    CupertinoIcons.checkmark,
+                                    size: 14,
+                                    color: Colors.white,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
-            );
-          },
-        ),
+            ),
+            actions: [
+              NkButton.ghost(
+                p: widget.p,
+                label: 'Cancel'.localized(context),
+                isPill: true,
+                onPressed: () => Navigator.pop(ctx, false),
+              ),
+              NkButton.primary(
+                p: widget.p,
+                label: 'Add'.localized(context),
+                isPill: true,
+                onPressed: () => Navigator.pop(ctx, true),
+              ),
+            ],
+          );
+        },
       ),
     );
 

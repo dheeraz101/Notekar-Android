@@ -1,12 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/design_system/nk_ios_switch.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 class TimelineFilterCriteria {
@@ -400,7 +399,11 @@ class _TimelineFilterSheetState extends State<TimelineFilterSheet> {
             ),
             child: Row(
               children: [
-                Icon(Icons.view_agenda_rounded, size: 20, color: p.accent),
+                Icon(
+                  CupertinoIcons.rectangle_stack_fill,
+                  size: 20,
+                  color: p.accent,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -439,35 +442,28 @@ class _TimelineFilterSheetState extends State<TimelineFilterSheet> {
           // Section 5: Action Footer (Reset, Cancel, Apply)
           Row(
             children: [
-              TextButton(
+              NkButton.destructive(
+                p: p,
+                label: 'Reset'.localized(context),
+                size: NkButtonSize.small,
+                isPill: true,
                 onPressed: _reset,
-                child: Text(
-                  'Reset'.localized(context),
-                  style: TextStyle(color: p.red, fontWeight: FontWeight.w700),
-                ),
               ),
               const Spacer(),
-              TextButton(
+              NkButton.ghost(
+                p: p,
+                label: 'Cancel'.localized(context),
+                size: NkButtonSize.small,
+                isPill: true,
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  'Cancel'.localized(context),
-                  style: TextStyle(color: p.text2, fontWeight: FontWeight.w600),
-                ),
               ),
               const SizedBox(width: 8),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: p.accent,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+              NkButton.primary(
+                p: p,
+                label: 'Apply'.localized(context),
+                size: NkButtonSize.small,
+                isPill: true,
                 onPressed: _apply,
-                child: Text(
-                  'Apply'.localized(context),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
               ),
             ],
           ),

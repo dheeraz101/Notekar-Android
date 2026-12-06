@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 
@@ -48,7 +48,7 @@ class _ResetAllConfirmSheetState extends State<ResetAllConfirmSheet> {
               color: p.red.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(Icons.warning_amber_rounded, color: p.red, size: 24),
+            child: Icon(NkIcons.warning, color: p.red, size: 24),
           ),
           const SizedBox(height: 12),
           Text(
@@ -87,50 +87,30 @@ class _ResetAllConfirmSheetState extends State<ResetAllConfirmSheet> {
           Row(
             children: [
               Expanded(
-                child: SizedBox(
-                  height: 52,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: p.text,
-                      side: BorderSide(color: p.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    onPressed: () {
-                      NotekarHaptics.selection('standard');
-                      Navigator.pop(context, false);
-                    },
-                    child: Text(
-                      'Cancel'.localized(context),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
+                child: NkButton.secondary(
+                  p: p,
+                  label: 'Cancel'.localized(context),
+                  fullWidth: true,
+                  isPill: true,
+                  onPressed: () {
+                    NotekarHaptics.selection('standard');
+                    Navigator.pop(context, false);
+                  },
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: SizedBox(
-                  height: 52,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _canReset ? p.red : p.surface3,
-                      foregroundColor: _canReset ? Colors.white : p.text3,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    onPressed: _canReset
-                        ? () {
-                            NotekarHaptics.selection('standard');
-                            Navigator.pop(context, true);
-                          }
-                        : null,
-                    child: Text(
-                      'Reset'.localized(context),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
+                child: NkButton.destructive(
+                  p: p,
+                  label: 'Reset'.localized(context),
+                  fullWidth: true,
+                  isPill: true,
+                  onPressed: _canReset
+                      ? () {
+                          NotekarHaptics.selection('standard');
+                          Navigator.pop(context, true);
+                        }
+                      : null,
                 ),
               ),
             ],
@@ -353,38 +333,43 @@ class ActionConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoTheme(
-      data: CupertinoThemeData(
-        brightness: !p.isDark ? Brightness.light : Brightness.dark,
-        primaryColor: p.accent,
-        scaffoldBackgroundColor: p.bg,
-        barBackgroundColor: p.surface2,
-      ),
-      child: CupertinoAlertDialog(
-        title: Text(title.localized(context)),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(message.localized(context)),
+    return NkAlertDialog(
+      p: p,
+      icon: icon != null
+          ? Icon(icon, color: isDestructive ? p.red : p.accent, size: 28)
+          : null,
+      title: title.localized(context),
+      message: message.localized(context),
+      actions: [
+        NkButton.ghost(
+          p: p,
+          label: cancelLabel.localized(context),
+          isPill: true,
+          onPressed: () {
+            NotekarHaptics.selection('standard');
+            Navigator.pop(context, false);
+          },
         ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () {
-              NotekarHaptics.selection('standard');
-              Navigator.pop(context, false);
-            },
-            child: Text(cancelLabel.localized(context)),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: isDestructive,
-            isDefaultAction: !isDestructive,
-            onPressed: () {
-              NotekarHaptics.selection('standard');
-              Navigator.pop(context, true);
-            },
-            child: Text(confirmLabel.localized(context)),
-          ),
-        ],
-      ),
+        isDestructive
+            ? NkButton.destructive(
+                p: p,
+                label: confirmLabel.localized(context),
+                isPill: true,
+                onPressed: () {
+                  NotekarHaptics.selection('standard');
+                  Navigator.pop(context, true);
+                },
+              )
+            : NkButton.primary(
+                p: p,
+                label: confirmLabel.localized(context),
+                isPill: true,
+                onPressed: () {
+                  NotekarHaptics.selection('standard');
+                  Navigator.pop(context, true);
+                },
+              ),
+      ],
     );
   }
 }
@@ -399,7 +384,7 @@ Future<bool> showIosConfirmSheet(
   bool isDestructive = false,
   IconData? icon,
 }) async {
-  final confirmed = await showCupertinoDialog<bool>(
+  final confirmed = await showNkDialog<bool>(
     context: context,
     builder: (ctx) => ActionConfirmSheet(
       p: p,

@@ -1,9 +1,8 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/manual_entry_dialog.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
@@ -19,10 +18,8 @@ Future<DateTime?> showSmartTrimSheet(
   bool blur = false,
   bool largeText = false,
 }) {
-  return showModalBottomSheet<DateTime>(
+  return AppSheet.show<DateTime>(
     context: context,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
     builder: (ctx) => SmartTrimSheet(
       p: p,
       startDateTime: startDateTime,
@@ -151,7 +148,7 @@ class _SmartTrimSheetState extends State<SmartTrimSheet> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      Icons.auto_awesome_rounded,
+                      NkIcons.insights,
                       color: widget.p.accent,
                       size: 22,
                     ),
@@ -214,11 +211,7 @@ class _SmartTrimSheetState extends State<SmartTrimSheet> {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.check_circle_rounded,
-                      color: widget.p.accent,
-                      size: 18,
-                    ),
+                    Icon(NkIcons.checkCircle, color: widget.p.accent, size: 18),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -242,11 +235,7 @@ class _SmartTrimSheetState extends State<SmartTrimSheet> {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 14,
-                      color: widget.p.text3,
-                    ),
+                    Icon(NkIcons.chevronRight, size: 14, color: widget.p.text3),
                   ],
                 ),
               ),
@@ -301,11 +290,7 @@ class _SmartTrimSheetState extends State<SmartTrimSheet> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.access_time_rounded,
-                      size: 15,
-                      color: widget.p.text2,
-                    ),
+                    Icon(NkIcons.history, size: 15, color: widget.p.text2),
                     const SizedBox(width: 8),
                     Text(
                       'Choose Custom End Time'.localized(context),

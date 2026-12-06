@@ -8,16 +8,18 @@ import 'package:image_picker/image_picker.dart';
 import 'package:notekar/dialogs/big_note_dialog.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/audio_service.dart';
+import 'package:notekar/services/auto_categorization_engine.dart';
 import 'package:notekar/services/media_storage_service.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/markdown_text_editing_controller.dart';
+import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/widgets/hashtag_suggestion_overlay.dart';
 import 'package:notekar/widgets/photo_lightbox_dialog.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// WhatsApp-style keyboard-docked note composer with quick tags carousel,
@@ -36,6 +38,7 @@ class NoteDialog extends StatefulWidget {
     this.blur = false,
     this.largeText = false,
     this.hintText,
+    this.entries,
   });
 
   final Palette p;
@@ -49,6 +52,7 @@ class NoteDialog extends StatefulWidget {
   final bool blur;
   final bool largeText;
   final String? hintText;
+  final List<Moment>? entries;
 
   @override
   State<NoteDialog> createState() => _NoteDialogState();
@@ -77,6 +81,16 @@ class _NoteDialogState extends State<NoteDialog> {
   bool _isRecording = false;
   int _recordingSeconds = 0;
   Timer? _recordingTimer;
+  String? _suggestedMode;
+  String? _dismissedMode;
+
+  List<Moment> get _liveEntries {
+    if (widget.entries != null) return widget.entries!;
+    if (MomentRepository.instance.isInitialized) {
+      return MomentRepository.instance.getAllMoments();
+    }
+    return const [];
+  }
 
   late final UndoHistoryController _undoController;
 
@@ -111,6 +125,7 @@ class _NoteDialogState extends State<NoteDialog> {
       }
     }
     _loadSobrietyMode();
+    _warmupAutoCategorizer();
 
     if (widget.initialNote.contains('#relapse')) {
       _relapseSelected = true;
@@ -129,6 +144,74 @@ class _NoteDialogState extends State<NoteDialog> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
+  }
+
+  Future<void> _warmupAutoCategorizer() async {
+    final engine = AutoCategorizationEngine.instance;
+    if (!engine.isTrained) {
+      final loaded = await engine.loadFromPrefs();
+      if (!loaded && _liveEntries.isNotEmpty) {
+        engine.train(_liveEntries);
+      }
+    }
+    _updateModeSuggestion();
+  }
+
+  void _updateModeSuggestion() {
+    final engine = AutoCategorizationEngine.instance;
+    if (!engine.isTrained) return;
+    final text = _controller.text.trim();
+    if (text.length < 4) {
+      if (_suggestedMode != null && mounted) {
+        setState(() => _suggestedMode = null);
+      }
+      return;
+    }
+    final pred = engine.predict(text, sessionTime: DateTime.now());
+    final next =
+        (pred.category != null &&
+            pred.confidence >= 0.45 &&
+            pred.category != _dismissedMode)
+        ? pred.category
+        : null;
+    if (next != _suggestedMode && mounted) {
+      setState(() => _suggestedMode = next);
+    }
+  }
+
+  void _applySuggestedMode(String mode) {
+    HapticFeedback.selectionClick();
+    final slug = mode.toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+    final tag = '#$slug';
+    final current = _controller.text;
+    if (!current.toLowerCase().contains(tag)) {
+      final sep =
+          current.isEmpty || current.endsWith(' ') || current.endsWith('\n')
+          ? ''
+          : ' ';
+      _controller.text = '$current$sep$tag ';
+      _controller.selection = TextSelection.collapsed(
+        offset: _controller.text.length,
+      );
+    }
+    setState(() {
+      _dismissedMode = mode;
+      _suggestedMode = null;
+    });
+  }
+
+  Future<void> _launchCaptureAlive() async {
+    HapticFeedback.lightImpact();
+    try {
+      await const MethodChannel(
+        'notekar/files',
+      ).invokeMethod<void>('launchCaptureAlive');
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    } on MissingPluginException {
+      // Non-Android / test environment
+    } catch (_) {}
   }
 
   Future<void> _loadDraft() async {
@@ -177,6 +260,7 @@ class _NoteDialogState extends State<NoteDialog> {
     if (nowDirty != _isDirty && mounted) {
       setState(() => _isDirty = nowDirty);
     }
+    _updateModeSuggestion();
   }
 
   Future<bool> _handleClose() async {
@@ -194,25 +278,25 @@ class _NoteDialogState extends State<NoteDialog> {
 
       if (!mounted) return false;
 
-      final shouldDiscard = await showCupertinoDialog<bool>(
+      final shouldDiscard = await showNkDialog<bool>(
         context: context,
-        builder: (ctx) => CupertinoAlertDialog(
-          title: Text('Discard Note?'.localized(context)),
-          content: Text(
-            'You have unsaved changes. A draft has been saved.'.localized(
-              context,
-            ),
-          ),
+        builder: (ctx) => NkAlertDialog(
+          p: widget.p,
+          title: 'Discard Note?'.localized(context),
+          message: 'You have unsaved changes. A draft has been saved.'
+              .localized(context),
           actions: [
-            CupertinoDialogAction(
-              isDefaultAction: true,
+            NkButton.ghost(
+              p: widget.p,
+              label: 'Keep Editing'.localized(context),
+              isPill: true,
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('Keep Editing'.localized(context)),
             ),
-            CupertinoDialogAction(
-              isDestructiveAction: true,
+            NkButton.destructive(
+              p: widget.p,
+              label: 'Discard'.localized(context),
+              isPill: true,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Discard'.localized(context)),
             ),
           ],
         ),
@@ -290,20 +374,24 @@ class _NoteDialogState extends State<NoteDialog> {
           });
           if (_stagedImagePaths.length >= 5) break;
 
-          final shouldTakeAnother = await showCupertinoDialog<bool>(
+          final shouldTakeAnother = await showNkDialog<bool>(
             context: context,
-            builder: (ctx) => CupertinoAlertDialog(
-              title: Text('${_stagedImagePaths.length}/5 Photos Added'),
-              content: const Text('Would you like to take another photo?'),
+            builder: (ctx) => NkAlertDialog(
+              p: widget.p,
+              title: '${_stagedImagePaths.length}/5 Photos Added',
+              message: 'Would you like to take another photo?',
               actions: [
-                CupertinoDialogAction(
+                NkButton.ghost(
+                  p: widget.p,
+                  label: 'Done',
+                  isPill: true,
                   onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Done'),
                 ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
+                NkButton.primary(
+                  p: widget.p,
+                  label: 'Take Another',
+                  isPill: true,
                   onPressed: () => Navigator.of(ctx).pop(true),
-                  child: const Text('Take Another'),
                 ),
               ],
             ),
@@ -408,6 +496,7 @@ class _NoteDialogState extends State<NoteDialog> {
           title: 'Plus Note',
           blur: widget.blur,
           largeText: widget.largeText,
+          entries: _liveEntries,
         ),
       ),
     );
@@ -528,7 +617,6 @@ class _NoteDialogState extends State<NoteDialog> {
                     fontSize: 11.5,
                     fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
                     fontStyle: isItalic ? FontStyle.italic : FontStyle.normal,
-                    fontFamily: isMono ? 'monospace' : null,
                     decoration: isStrike ? TextDecoration.lineThrough : null,
                   ),
                 ),
@@ -722,8 +810,8 @@ class _NoteDialogState extends State<NoteDialog> {
                                   ),
                                   child: Icon(
                                     _isExpanded
-                                        ? Icons.keyboard_arrow_down_rounded
-                                        : Icons.keyboard_arrow_up_rounded,
+                                        ? CupertinoIcons.chevron_down
+                                        : CupertinoIcons.chevron_up,
                                     size: 14,
                                     color: widget.p.text2,
                                   ),
@@ -741,7 +829,7 @@ class _NoteDialogState extends State<NoteDialog> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
-                                    Icons.close_rounded,
+                                    NkIcons.close,
                                     size: 12,
                                     color: widget.p.text2,
                                   ),
@@ -1262,6 +1350,44 @@ class _NoteDialogState extends State<NoteDialog> {
                                     ),
                                   ),
                                 ),
+                                const SizedBox(width: 6),
+                                PressableScale(
+                                  onTap: _launchCaptureAlive,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: widget.p.surface2,
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: widget.p.border.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.videocam_fill,
+                                          size: 12,
+                                          color: widget.p.accent,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Alive',
+                                          style: TextStyle(
+                                            color: widget.p.text2,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
 
                                 if (_sobrietyMode) ...[
                                   const SizedBox(width: 6),
@@ -1327,10 +1453,80 @@ class _NoteDialogState extends State<NoteDialog> {
                             ),
                           ),
 
+                          // Local AutoCategorizationEngine Mode suggestion chip
+                          if (_suggestedMode != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: PressableScale(
+                                  onTap: () =>
+                                      _applySuggestedMode(_suggestedMode!),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: widget.p.accent.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: widget.p.accent.withValues(
+                                          alpha: 0.35,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.sparkles,
+                                          size: 12,
+                                          color: widget.p.accent,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          'Mode: $_suggestedMode',
+                                          style: TextStyle(
+                                            color: widget.p.accent,
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        GestureDetector(
+                                          onTap: () {
+                                            final rejected = _suggestedMode!;
+                                            AutoCategorizationEngine.instance
+                                                .rejectPrediction(
+                                                  rejected,
+                                                  _controller.text,
+                                                );
+                                            setState(() {
+                                              _dismissedMode = rejected;
+                                              _suggestedMode = null;
+                                            });
+                                          },
+                                          child: Icon(
+                                            CupertinoIcons.xmark,
+                                            size: 11,
+                                            color: widget.p.text3,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
                           // Inline Hashtag Autocomplete Suggestions Overlay
                           HashtagSuggestionOverlay(
                             controller: _controller,
                             p: widget.p,
+                            entries: _liveEntries,
                           ),
 
                           // Telegram-style Keyboard-Docked Rich Formatting Bar
@@ -1532,7 +1728,7 @@ class _NoteDialogState extends State<NoteDialog> {
                                   ),
                                   child: const Center(
                                     child: Icon(
-                                      Icons.arrow_upward_rounded,
+                                      CupertinoIcons.arrow_up,
                                       color: Colors.white,
                                       size: 22,
                                     ),

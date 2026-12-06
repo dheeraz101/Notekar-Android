@@ -4,8 +4,10 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
 import 'package:notekar/utils/app_utils.dart';
@@ -269,7 +271,7 @@ class _PrivacyLockOverlayState extends State<PrivacyLockOverlay>
                   width: 1.5,
                 ),
               ),
-              child: Icon(Icons.lock_rounded, color: p.accent, size: 36),
+              child: Icon(NkIcons.lock, color: p.accent, size: 36),
             ),
           ),
         ),
@@ -281,7 +283,6 @@ class _PrivacyLockOverlayState extends State<PrivacyLockOverlay>
             fontSize: 24,
             fontWeight: FontWeight.w300,
             letterSpacing: -0.5,
-            fontFamily: 'Inter',
           ),
         ),
         const SizedBox(height: spacing12),
@@ -295,7 +296,6 @@ class _PrivacyLockOverlayState extends State<PrivacyLockOverlay>
               fontSize: 15,
               fontWeight: FontWeight.w400,
               height: 1.45,
-              fontFamily: 'Inter',
             ),
           ),
         ),
@@ -346,7 +346,7 @@ class _PrivacyLockOverlayState extends State<PrivacyLockOverlay>
               );
             },
             child: Icon(
-              Icons.lock_rounded,
+              NkIcons.lock,
               color: _isCorrect
                   ? p.green
                   : (_hasError
@@ -490,16 +490,12 @@ class _PrivacyLockOverlayState extends State<PrivacyLockOverlay>
                     width: 76,
                     height: 76,
                     child: widget.isSystemLockAvailable
-                        ? Material(
-                            color: Colors.transparent,
-                            child: IconButton(
-                              onPressed: widget.onUnlock,
-                              icon: Icon(
-                                Icons.fingerprint_rounded,
-                                color: textCol.withValues(alpha: 0.8),
-                                size: 28,
-                              ),
-                            ),
+                        ? NkIconButton(
+                            p: p,
+                            onPressed: widget.onUnlock,
+                            icon: CupertinoIcons.lock_shield,
+                            iconColor: textCol.withValues(alpha: 0.8),
+                            iconSize: 28,
                           )
                         : const SizedBox.shrink(),
                   ),
@@ -515,7 +511,7 @@ class _PrivacyLockOverlayState extends State<PrivacyLockOverlay>
                         customBorder: const CircleBorder(),
                         child: Center(
                           child: Icon(
-                            Icons.backspace_outlined,
+                            CupertinoIcons.delete_left,
                             color: textCol.withValues(alpha: 0.8),
                             size: 20,
                           ),
@@ -583,7 +579,6 @@ class _PrivacyLockOverlayState extends State<PrivacyLockOverlay>
                 color: txtColor.withValues(alpha: enabled ? 1.0 : 0.25),
                 fontSize: 32,
                 fontWeight: FontWeight.w300,
-                fontFamily: 'Inter',
               ),
             ),
           ),

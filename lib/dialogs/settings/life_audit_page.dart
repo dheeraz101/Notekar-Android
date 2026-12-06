@@ -12,7 +12,7 @@ import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/life_audit_service.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 class LifeAuditPage extends StatefulWidget {
   const LifeAuditPage({
@@ -98,12 +98,9 @@ class _LifeAuditPageState extends State<LifeAuditPage> {
             'Life Audit metrics and time projections are informational aids designed for mindful reflection. They do not constitute medical, psychological, or diagnostic advice.'
                 .localized(context),
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: p.text3,
-              fontSize: 11.5,
-              height: 1.4,
-              fontFamily: 'Inter',
-            ),
+            style: NkTokens.typography
+                .caption2(p.text3)
+                .copyWith(fontSize: 11.5, height: 1.4),
           ),
         ),
         if (widget.onLearnMoreBeta != null) ...[
@@ -1116,21 +1113,17 @@ class _LifeAuditPageState extends State<LifeAuditPage> {
           if (records.length > 7) ...[
             const SizedBox(height: 6),
             Center(
-              child: TextButton(
+              child: NkButton.ghost(
+                p: p,
+                size: NkButtonSize.small,
+                isPill: true,
+                label: _showAllDays
+                    ? 'Show Recent 7 Days'.localized(context)
+                    : '${'Show All'.localized(context)} ${records.length} ${'Days'.localized(context)}',
                 onPressed: () {
                   HapticFeedback.selectionClick();
                   setState(() => _showAllDays = !_showAllDays);
                 },
-                child: Text(
-                  _showAllDays
-                      ? 'Show Recent 7 Days'.localized(context)
-                      : '${'Show All'.localized(context)} ${records.length} ${'Days'.localized(context)}',
-                  style: TextStyle(
-                    color: p.accent,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ),
             ),
           ],

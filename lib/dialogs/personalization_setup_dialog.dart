@@ -6,11 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/user_profile_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/apple_hig_action_sheet.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 /// Apple HIG Personalization Setup & Profile Edit Sheet.
@@ -32,11 +31,8 @@ class PersonalizationSetupDialog extends StatefulWidget {
     bool isFirstTime = false,
     VoidCallback? onSaved,
   }) {
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (_) => PersonalizationSetupDialog(
         p: p,
         isFirstTime: isFirstTime,
@@ -220,7 +216,7 @@ class _PersonalizationSetupDialogState
                                                     ),
                                                   )
                                                 : Icon(
-                                                    Icons.person_rounded,
+                                                    CupertinoIcons.person_fill,
                                                     size: 40,
                                                     color: p.accent,
                                                   ),
@@ -252,8 +248,8 @@ class _PersonalizationSetupDialogState
                           shape: BoxShape.circle,
                           border: Border.all(color: p.surface, width: 2),
                         ),
-                        child: const Icon(
-                          Icons.camera_alt_rounded,
+                        child: Icon(
+                          NkIcons.camera,
                           color: Colors.white,
                           size: 14,
                         ),
@@ -422,11 +418,7 @@ class _PersonalizationSetupDialogState
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.calendar_today_rounded,
-                      size: 18,
-                      color: p.accent,
-                    ),
+                    Icon(CupertinoIcons.calendar, size: 18, color: p.accent),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -440,11 +432,7 @@ class _PersonalizationSetupDialogState
                         ),
                       ),
                     ),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 14,
-                      color: p.text3,
-                    ),
+                    Icon(CupertinoIcons.chevron_down, size: 14, color: p.text3),
                   ],
                 ),
               ),
@@ -469,7 +457,7 @@ class _PersonalizationSetupDialogState
                       Row(
                         children: [
                           Icon(
-                            Icons.hourglass_bottom_rounded,
+                            CupertinoIcons.hourglass_bottomhalf_fill,
                             size: 15,
                             color: p.orange,
                           ),
@@ -618,7 +606,7 @@ class _PersonalizationSetupDialogState
                                             vertical: 8,
                                           ),
                                           child: Icon(
-                                            Icons.remove_rounded,
+                                            CupertinoIcons.minus,
                                             size: 15,
                                             color: _mementoMoriYears > minVal
                                                 ? p.text
@@ -651,7 +639,7 @@ class _PersonalizationSetupDialogState
                                             vertical: 8,
                                           ),
                                           child: Icon(
-                                            Icons.add_rounded,
+                                            NkIcons.add,
                                             size: 15,
                                             color: _mementoMoriYears < maxVal
                                                 ? p.text

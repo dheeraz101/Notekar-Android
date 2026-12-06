@@ -1,17 +1,22 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:notekar/dialogs/settings/life_audit_page.dart';
 import 'package:notekar/dialogs/settings/personal_profile_settings_page.dart';
-import 'package:notekar/dialogs/sunday_dispatch_sheet.dart';
+import 'package:notekar/dialogs/shareable_stats_sheet.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/dashboard_metrics_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/utils/life_audit_service.dart';
 import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/widgets/digital_wellbeing_card.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/executive_dashboard_widgets.dart';
+import 'package:notekar/widgets/history_analytics_card.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Executive Intelligence Hub Screen
 /// Surfaces NoteKar's flagship analytics engine: Activity Ring, Time-Slot Bias,
@@ -45,6 +50,8 @@ class _ExecutiveIntelligenceHubScreenState
   final _repo = MomentRepository();
   List<Moment> _moments = [];
   bool _isLoading = true;
+  double _sleepHours = LifeAuditService.defaultSleepHours;
+  double _essentialsHours = LifeAuditService.defaultEssentialsHours;
 
   @override
   void initState() {
@@ -56,12 +63,51 @@ class _ExecutiveIntelligenceHubScreenState
   Future<void> _loadMoments() async {
     setState(() => _isLoading = true);
     final moments = _repo.getAllMoments();
+    final prefs = await SharedPreferences.getInstance();
+    final sleep =
+        prefs.getDouble('m-life-audit-sleep-hours') ??
+        LifeAuditService.defaultSleepHours;
+    final essentials =
+        prefs.getDouble('m-life-audit-essentials-hours') ??
+        LifeAuditService.defaultEssentialsHours;
     if (mounted) {
       setState(() {
         _moments = moments;
+        _sleepHours = sleep;
+        _essentialsHours = essentials;
         _isLoading = false;
       });
     }
+  }
+
+  Future<void> _openLifeAudit(BuildContext context, Palette p) async {
+    await AppSheet.show<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => AppSheet(
+          p: p,
+          title: 'Life Audit'.localized(context),
+          child: LifeAuditPage(
+            p: p,
+            entries: _moments,
+            sleepHours: _sleepHours,
+            essentialsHours: _essentialsHours,
+            onSleepHoursChanged: (val) async {
+              setSheetState(() => _sleepHours = val);
+              setState(() => _sleepHours = val);
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setDouble('m-life-audit-sleep-hours', val);
+            },
+            onEssentialsHoursChanged: (val) async {
+              setSheetState(() => _essentialsHours = val);
+              setState(() => _essentialsHours = val);
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setDouble('m-life-audit-essentials-hours', val);
+            },
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -129,6 +175,14 @@ class _ExecutiveIntelligenceHubScreenState
                           HeroActivityRingCard(p: p, data: dashboardData),
                           const SizedBox(height: 12),
 
+                          // Anomaly & Drift Alert (folded from SettingsDashboardPage)
+                          AnomalyAlertCard(
+                            p: p,
+                            entries: _moments,
+                            onLogNow: () => Navigator.of(context).pop(),
+                          ),
+                          const SizedBox(height: 12),
+
                           // 2. Digital Wellbeing & Reality Ratio (Screen Time vs. Conscious Focus)
                           DigitalWellbeingCard(
                             p: p,
@@ -194,17 +248,15 @@ class _ExecutiveIntelligenceHubScreenState
                           ),
                           const SizedBox(height: 12),
 
-                          // 6. Memento Mori Life Horizon
+                          // 6. Memento Mori Life Horizon & Life Audit
                           MementoMoriLifeHorizonCard(
                             p: p,
                             entries: _moments,
                             timeframe: _selectedTimeframe,
+                            onOpenLifeAudit: () => _openLifeAudit(context, p),
                             onConfigure: () async {
-                              await showModalBottomSheet<void>(
+                              await AppSheet.show<void>(
                                 context: context,
-                                backgroundColor: Colors.transparent,
-                                isScrollControlled: true,
-                                useSafeArea: true,
                                 builder: (ctx) => AppSheet(
                                   p: p,
                                   title: 'Personal Profile'.localized(context),
@@ -247,11 +299,7 @@ class _ExecutiveIntelligenceHubScreenState
                   width: 0.8,
                 ),
               ),
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 16,
-                color: p.text,
-              ),
+              child: Icon(CupertinoIcons.chevron_back, size: 16, color: p.text),
             ),
           ),
           const SizedBox(width: 12),
@@ -261,38 +309,53 @@ class _ExecutiveIntelligenceHubScreenState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'EXECUTIVE INTELLIGENCE',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    color: p.text3,
-                  ),
+                  'INSIGHTS & LIFE AUDIT',
+                  style: NkTokens.typography
+                      .caption(p.text3)
+                      .copyWith(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                      ),
                 ),
                 Text(
-                  'Dashboard & Patterns',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
-                    color: p.text,
-                  ),
+                  'Intelligence Hub',
+                  style: NkTokens.typography
+                      .headline(p.text)
+                      .copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                      ),
                 ),
               ],
             ),
           ),
           Tooltip(
-            message: 'Weekly Dispatch'.localized(context),
+            message: 'Life Audit'.localized(context),
+            child: PressableScale(
+              onTap: () => _openLifeAudit(context, p),
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: p.surface2,
+                  border: Border.all(
+                    color: p.border.withValues(alpha: 0.3),
+                    width: 0.8,
+                  ),
+                ),
+                child: Icon(CupertinoIcons.hourglass, size: 17, color: p.text2),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Tooltip(
+            message: 'Share Insights'.localized(context),
             child: PressableScale(
               onTap: () {
-                showModalBottomSheet<void>(
-                  context: context,
-                  backgroundColor: Colors.transparent,
-                  isScrollControlled: true,
-                  builder: (_) => SundayDispatchSheet(p: p, entries: _moments),
-                );
+                ShareableStatsSheet.show(context, p: p, entries: _moments);
               },
               child: Container(
                 width: 38,
@@ -305,7 +368,7 @@ class _ExecutiveIntelligenceHubScreenState
                     width: 0.8,
                   ),
                 ),
-                child: Icon(Icons.article_rounded, size: 17, color: p.text2),
+                child: Icon(CupertinoIcons.share, size: 17, color: p.text2),
               ),
             ),
           ),
@@ -323,7 +386,7 @@ class _ExecutiveIntelligenceHubScreenState
                   width: 0.8,
                 ),
               ),
-              child: Icon(Icons.refresh_rounded, size: 18, color: p.text2),
+              child: Icon(CupertinoIcons.refresh, size: 18, color: p.text2),
             ),
           ),
         ],

@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/goals_sheet.dart';
-import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/theme/app_tokens.dart';
-import 'package:notekar/widgets/activity_heatmap_widget.dart';
 import 'package:notekar/widgets/design_system/nk_empty_state.dart';
 import 'package:notekar/widgets/photo_lightbox_dialog.dart';
 import 'package:notekar/widgets/timeline_media_attachment_card.dart';
@@ -21,36 +19,6 @@ void main() {
   });
 
   group('NoteKar 112 Micro-Improvements Targeted Verification', () {
-    testWidgets(
-      'ActivityHeatmapWidget renders with CustomPainter inside RepaintBoundary',
-      (tester) async {
-        final now = DateTime.now();
-        final entries = [
-          Moment(
-            id: 1,
-            timestamp: now.millisecondsSinceEpoch,
-            type: 'in',
-            date: '2026-09-21',
-            note: 'Deep work',
-          ),
-        ];
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: ActivityHeatmapWidget(p: p, entries: entries),
-            ),
-          ),
-        );
-
-        // Verify RepaintBoundary and CustomPaint exist
-        expect(find.byType(ActivityHeatmapWidget), findsOneWidget);
-        expect(find.byType(RepaintBoundary), findsWidgets);
-        expect(find.byType(CustomPaint), findsWidgets);
-        expect(find.text('16-Week Habit Activity Grid'), findsOneWidget);
-      },
-    );
-
     testWidgets(
       'AppSheet header buttons differentiate Back vs Close semantics',
       (tester) async {

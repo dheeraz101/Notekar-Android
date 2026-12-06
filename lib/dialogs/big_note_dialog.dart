@@ -8,12 +8,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:notekar/dialogs/reset_sheets.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/audio_service.dart';
+import 'package:notekar/services/auto_categorization_engine.dart';
 import 'package:notekar/services/media_storage_service.dart';
-import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/markdown_text_editing_controller.dart';
+import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/widgets/hashtag_suggestion_overlay.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
@@ -33,6 +35,7 @@ class BigNoteDialog extends StatefulWidget {
     this.allowEmpty = true,
     this.blur = false,
     this.largeText = false,
+    this.entries,
   });
 
   final Palette p;
@@ -45,6 +48,7 @@ class BigNoteDialog extends StatefulWidget {
   final bool allowEmpty;
   final bool blur;
   final bool largeText;
+  final List<Moment>? entries;
 
   @override
   State<BigNoteDialog> createState() => _BigNoteDialogState();
@@ -65,6 +69,16 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
   bool _isDirty = false;
 
   List<String> _tags = const [];
+  String? _suggestedMode;
+  String? _dismissedMode;
+
+  List<Moment> get _liveEntries {
+    if (widget.entries != null) return widget.entries!;
+    if (MomentRepository.instance.isInitialized) {
+      return MomentRepository.instance.getAllMoments();
+    }
+    return const [];
+  }
 
   @override
   void initState() {
@@ -97,6 +111,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
       }
     }
     _loadTags();
+    _warmupAutoCategorizer();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
@@ -106,6 +121,74 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
     final tagService = TagService.instance;
     await tagService.load();
     if (mounted) setState(() => _tags = tagService.customTags);
+  }
+
+  Future<void> _warmupAutoCategorizer() async {
+    final engine = AutoCategorizationEngine.instance;
+    if (!engine.isTrained) {
+      final loaded = await engine.loadFromPrefs();
+      if (!loaded && _liveEntries.isNotEmpty) {
+        engine.train(_liveEntries);
+      }
+    }
+    _updateModeSuggestion();
+  }
+
+  void _updateModeSuggestion() {
+    final engine = AutoCategorizationEngine.instance;
+    if (!engine.isTrained) return;
+    final text = _controller.text.trim();
+    if (text.length < 4) {
+      if (_suggestedMode != null && mounted) {
+        setState(() => _suggestedMode = null);
+      }
+      return;
+    }
+    final pred = engine.predict(text, sessionTime: DateTime.now());
+    final next =
+        (pred.category != null &&
+            pred.confidence >= 0.45 &&
+            pred.category != _dismissedMode)
+        ? pred.category
+        : null;
+    if (next != _suggestedMode && mounted) {
+      setState(() => _suggestedMode = next);
+    }
+  }
+
+  void _applySuggestedMode(String mode) {
+    HapticFeedback.selectionClick();
+    final slug = mode.toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+    final tag = '#$slug';
+    final current = _controller.text;
+    if (!current.toLowerCase().contains(tag)) {
+      final sep =
+          current.isEmpty || current.endsWith(' ') || current.endsWith('\n')
+          ? ''
+          : ' ';
+      _controller.text = '$current$sep$tag ';
+      _controller.selection = TextSelection.collapsed(
+        offset: _controller.text.length,
+      );
+    }
+    setState(() {
+      _dismissedMode = mode;
+      _suggestedMode = null;
+    });
+  }
+
+  Future<void> _launchCaptureAlive() async {
+    HapticFeedback.lightImpact();
+    try {
+      await const MethodChannel(
+        'notekar/files',
+      ).invokeMethod<void>('launchCaptureAlive');
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    } on MissingPluginException {
+      // Non-Android / test environment
+    } catch (_) {}
   }
 
   @override
@@ -186,43 +269,44 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
 
   Future<void> _showAddTagDialog() async {
     final textController = TextEditingController();
-    final created = await showCupertinoDialog<String>(
+    final created = await showNkDialog<String>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('New Hashtag'),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 12.0),
-          child: CupertinoTextField(
-            controller: textController,
-            autofocus: true,
-            placeholder: 'tag (e.g. journal, gym)',
-            style: TextStyle(color: widget.p.text),
-            prefix: Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: Text(
-                '#',
-                style: TextStyle(
-                  color: widget.p.accent,
-                  fontWeight: FontWeight.bold,
-                ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'New Hashtag',
+        content: CupertinoTextField(
+          controller: textController,
+          autofocus: true,
+          placeholder: 'tag (e.g. journal, gym)',
+          style: TextStyle(color: widget.p.text),
+          prefix: Padding(
+            padding: const EdgeInsets.only(left: 8.0),
+            child: Text(
+              '#',
+              style: TextStyle(
+                color: widget.p.accent,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
         ),
         actions: [
-          CupertinoDialogAction(
+          NkButton.ghost(
+            p: widget.p,
+            label: 'Cancel',
+            isPill: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
           ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
+          NkButton.primary(
+            p: widget.p,
+            label: 'Add',
+            isPill: true,
             onPressed: () {
               final raw = textController.text.trim();
               if (raw.isEmpty) return;
               final clean = raw.startsWith('#') ? raw : '#$raw';
               Navigator.pop(ctx, clean);
             },
-            child: const Text('Add'),
           ),
         ],
       ),
@@ -238,22 +322,24 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
   }
 
   Future<void> _confirmDeleteTag(String tag) async {
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Remove $tag?'),
-        content: const Text(
-          'Do you want to remove this tag from your quick list?',
-        ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Remove $tag?',
+        message: 'Do you want to remove this tag from your quick list?',
         actions: [
-          CupertinoDialogAction(
+          NkButton.ghost(
+            p: widget.p,
+            label: 'Cancel',
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Remove',
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remove'),
           ),
         ],
       ),
@@ -384,20 +470,24 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
           });
           if (_stagedImagePaths.length >= 5) break;
 
-          final shouldTakeAnother = await showCupertinoDialog<bool>(
+          final shouldTakeAnother = await showNkDialog<bool>(
             context: context,
-            builder: (ctx) => CupertinoAlertDialog(
-              title: Text('${_stagedImagePaths.length}/5 Photos Added'),
-              content: const Text('Would you like to take another photo?'),
+            builder: (ctx) => NkAlertDialog(
+              p: widget.p,
+              title: '${_stagedImagePaths.length}/5 Photos Added',
+              message: 'Would you like to take another photo?',
               actions: [
-                CupertinoDialogAction(
+                NkButton.ghost(
+                  p: widget.p,
+                  label: 'Done',
+                  isPill: true,
                   onPressed: () => Navigator.of(ctx).pop(false),
-                  child: const Text('Done'),
                 ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
+                NkButton.primary(
+                  p: widget.p,
+                  label: 'Take Another',
+                  isPill: true,
                   onPressed: () => Navigator.of(ctx).pop(true),
-                  child: const Text('Take Another'),
                 ),
               ],
             ),
@@ -559,6 +649,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
     if (nowDirty != _isDirty && mounted) {
       setState(() => _isDirty = nowDirty);
     }
+    _updateModeSuggestion();
   }
 
   Future<void> _confirmDiscard() async {
@@ -566,20 +657,24 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
       if (mounted) Navigator.pop(context);
       return;
     }
-    final discard = await showCupertinoDialog<bool>(
+    final discard = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Discard changes?'),
-        content: const Text('You have unsaved edits in this note.'),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Discard changes?',
+        message: 'You have unsaved edits in this note.',
         actions: [
-          CupertinoDialogAction(
+          NkButton.ghost(
+            p: widget.p,
+            label: 'Keep Editing',
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Keep Editing'),
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Discard',
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard'),
           ),
         ],
       ),
@@ -809,10 +904,73 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
               ),
             ),
 
-            // 4. Inline Hashtag Suggestions Overlay (above keyboard)
+            // 4. Local Mode suggestion + Inline Hashtag Suggestions Overlay
+            if (_suggestedMode != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: PressableScale(
+                    onTap: () => _applySuggestedMode(_suggestedMode!),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: p.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: p.accent.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            CupertinoIcons.sparkles,
+                            size: 12,
+                            color: p.accent,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Mode: $_suggestedMode',
+                            style: TextStyle(
+                              color: p.accent,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          GestureDetector(
+                            onTap: () {
+                              final rejected = _suggestedMode!;
+                              AutoCategorizationEngine.instance
+                                  .rejectPrediction(rejected, _controller.text);
+                              setState(() {
+                                _dismissedMode = rejected;
+                                _suggestedMode = null;
+                              });
+                            },
+                            child: Icon(
+                              CupertinoIcons.xmark,
+                              size: 11,
+                              color: p.text3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: HashtagSuggestionOverlay(controller: _controller, p: p),
+              child: HashtagSuggestionOverlay(
+                controller: _controller,
+                p: p,
+                entries: _liveEntries,
+              ),
             ),
 
             // 5. Live Voice Recording Bar (when active)
@@ -1036,7 +1194,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
 
                         // Checklist
                         _buildQuickAction(
-                          icon: Icons.check_circle_outline_rounded,
+                          icon: NkIcons.checkCircle,
                           label: 'Checklist',
                           onTap: () => _insertLinePrefix('- [ ] '),
                         ),
@@ -1044,7 +1202,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
 
                         // Bullet List
                         _buildQuickAction(
-                          icon: Icons.format_list_bulleted_rounded,
+                          icon: CupertinoIcons.list_bullet,
                           label: 'Bullet',
                           onTap: () => _insertLinePrefix('• '),
                         ),
@@ -1052,7 +1210,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
 
                         // Timestamp
                         _buildQuickAction(
-                          icon: Icons.schedule_rounded,
+                          icon: NkIcons.history,
                           label: 'Time',
                           onTap: _insertTimestamp,
                         ),
@@ -1152,6 +1310,12 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
                                     : 'Voice'),
                           onTap: _toggleVoiceRecording,
                         ),
+                        const SizedBox(width: 6),
+                        _buildQuickAction(
+                          icon: CupertinoIcons.videocam_fill,
+                          label: 'Alive',
+                          onTap: _launchCaptureAlive,
+                        ),
                         Container(
                           margin: const EdgeInsets.symmetric(horizontal: 8),
                           width: 1,
@@ -1208,11 +1372,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.add_rounded,
-                                  size: 12,
-                                  color: p.accent,
-                                ),
+                                Icon(NkIcons.add, size: 12, color: p.accent),
                                 const SizedBox(width: 4),
                                 Text(
                                   'Tag',
@@ -1276,7 +1436,6 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
                         fontStyle: isItalic
                             ? FontStyle.italic
                             : FontStyle.normal,
-                        fontFamily: isMono ? 'monospace' : null,
                         decoration: isStrike
                             ? TextDecoration.lineThrough
                             : null,

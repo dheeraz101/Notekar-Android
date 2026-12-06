@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/day_detail_sheet.dart';
 import 'package:notekar/dialogs/goals_sheet.dart';
 import 'package:notekar/dialogs/manual_entry_dialog.dart';
@@ -21,7 +20,7 @@ import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/theme/app_tokens.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/screens/checkpoints_dashboard_screen.dart';
 import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/services/goals_service.dart';
@@ -30,6 +29,7 @@ import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/utils/scroll_state_preserver.dart';
+import 'package:notekar/utils/settings_provider.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/history_calendar_view.dart';
@@ -588,18 +588,18 @@ class _HistoryDialogState extends State<HistoryDialog> {
 
   IconData get _emptyIcon {
     return switch (_filter) {
-      'today' => Icons.today_rounded,
-      'week' => Icons.date_range_rounded,
-      'date' => Icons.event_busy_rounded,
-      'sessions' => Icons.hourglass_empty_rounded,
-      'in' => Icons.login_rounded,
-      'out' => Icons.logout_rounded,
-      'single' => Icons.radio_button_checked_rounded,
-      'notes' => Icons.speaker_notes_off_rounded,
-      'checkpoints' => Icons.flag_rounded,
-      'media' => Icons.perm_media_rounded,
-      'advanced' => Icons.tune_rounded,
-      _ => Icons.history_toggle_off_rounded,
+      'today' => CupertinoIcons.calendar_today,
+      'week' => CupertinoIcons.calendar,
+      'date' => CupertinoIcons.calendar_badge_minus,
+      'sessions' => CupertinoIcons.hourglass,
+      'in' => CupertinoIcons.arrow_down_left,
+      'out' => CupertinoIcons.arrow_up_right,
+      'single' => CupertinoIcons.smallcircle_fill_circle,
+      'notes' => CupertinoIcons.doc_text,
+      'checkpoints' => NkIcons.flagFill,
+      'media' => CupertinoIcons.photo_on_rectangle,
+      'advanced' => CupertinoIcons.slider_horizontal_3,
+      _ => NkIcons.history,
     };
   }
 
@@ -651,7 +651,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
               .localized(context),
       confirmLabel: 'Delete All'.localized(context),
       isDestructive: true,
-      icon: Icons.delete_sweep_rounded,
+      icon: NkIcons.delete,
     );
 
     if (confirmed == true && widget.onClearAll != null) {
@@ -690,9 +690,281 @@ class _HistoryDialogState extends State<HistoryDialog> {
     }
   }
 
+  Widget _buildHistoryFilterHeader(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(left: 12.0, right: 6.0),
+                child: Row(
+                  children: [
+                    for (final f in const [
+                      'all',
+                      'sessions',
+                      'single',
+                      'checkpoints',
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(right: spacing8),
+                        child: ChipButton(
+                          p: widget.p,
+                          label: f == 'date'
+                              ? (_selectedDateKey != null &&
+                                        _selectedDateKey !=
+                                            dateKey(DateTime.now())
+                                    ? fullDateLabel(_selectedDateKey!)
+                                    : null)
+                              : switch (f) {
+                                  'all' => 'All'.localized(context),
+                                  'sessions' => 'Sessions'.localized(context),
+                                  'single' => 'Singles'.localized(context),
+                                  'notes' => 'With Notes'.localized(context),
+                                  'checkpoints' => 'Routine'.localized(context),
+                                  'consolidate' => 'Grouped'.localized(context),
+                                  'media' => 'Media'.localized(context),
+                                  _ => f,
+                                },
+                          icon: f == 'date'
+                              ? Icons.calendar_today_rounded
+                              : (f == 'checkpoints'
+                                    ? Icons.flag_rounded
+                                    : (f == 'consolidate'
+                                          ? CupertinoIcons.folder_fill
+                                          : null)),
+                          active: _filter == f,
+                          onTap: f == 'date'
+                              ? () => _openDateFilter()
+                              : () {
+                                  setState(() {
+                                    _filter = f;
+                                    _selectedDateKey = null;
+                                    _visibleCount = _pageSize;
+                                    _rebuildMemoizedLists();
+                                  });
+                                  if (_scrollController.hasClients) {
+                                    _scrollController.jumpTo(0.0);
+                                  }
+                                },
+                          onLongPress: f == 'date' ? _openDateFilter : null,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: spacing8),
+            ChipButton(
+              p: widget.p,
+
+              semanticLabel: _secondaryFilterSemanticsLabel,
+              icon: _hasSecondaryHistoryFilter
+                  ? NkIcons.filter
+                  : CupertinoIcons.slider_horizontal_3,
+              active: _hasSecondaryHistoryFilter,
+              onTap: _openFilterSheet,
+            ),
+
+            const SizedBox(width: 12),
+          ],
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          child: _selected.isEmpty
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(12, spacing8, 12, 0),
+                  child: Row(
+                    children: [
+                      if (_selected.length < 2) ...[
+                        Expanded(
+                          child: PressableScale(
+                            onTap: () => setState(() => _selected.clear()),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 7,
+                                horizontal: 14,
+                              ),
+                              decoration: BoxDecoration(
+                                color: widget.p.accent.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: widget.p.accent.withValues(
+                                    alpha: 0.20,
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                '1 selected (tap another to pair)'.localized(
+                                  context,
+                                ),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: widget.p.accent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ] else ...[
+                        Expanded(
+                          child: PressableScale(
+                            onTap: () {
+                              final a = _selected[0];
+                              final b = _selected[1];
+                              setState(() => _selected.clear());
+                              widget.onDuration(a, b);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 7,
+                                horizontal: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: widget.p.accent.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: widget.p.accent.withValues(
+                                    alpha: 0.24,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.timer_outlined,
+                                    size: 13,
+                                    color: widget.p.accent,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      'Duration'.localized(context),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: widget.p.accent,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: PressableScale(
+                            onTap: _mergeSelectedEntries,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 7,
+                                horizontal: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: widget.p.green.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: widget.p.green.withValues(alpha: 0.30),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.merge_type_rounded,
+                                    size: 13,
+                                    color: widget.p.green,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
+                                    child: Text(
+                                      'Merge Session'.localized(context),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: widget.p.green,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(width: 6),
+                      PressableScale(
+                        onTap: _deleteSelectedEntries,
+                        child: SizedBox(
+                          width: NkTokens.touchTarget.minInteractive,
+                          height: NkTokens.touchTarget.minInteractive,
+                          child: Center(
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: widget.p.red.withValues(alpha: 0.14),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: widget.p.red.withValues(alpha: 0.28),
+                                ),
+                              ),
+                              child: Icon(
+                                CupertinoIcons.trash,
+                                size: 14,
+                                color: widget.p.red,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      PressableScale(
+                        onTap: () => setState(() => _selected.clear()),
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: widget.p.accent.withValues(alpha: 0.14),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: widget.p.accent.withValues(alpha: 0.22),
+                            ),
+                          ),
+                          child: Icon(
+                            NkIcons.close,
+                            size: 15,
+                            color: widget.p.accent,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasOlderRows = _hasOlderRows;
+    final effectiveRainbowCards =
+        SettingsProvider.maybeOf(context)?.rainbowCards ?? _rainbowCards;
 
     return PopScope(
       canPop: _activeInsightsSection == null && _inSheetView == null,
@@ -741,6 +1013,14 @@ class _HistoryDialogState extends State<HistoryDialog> {
             ? _scrollToTop
             : null,
         removeBottomPadding: true,
+        pinnedSubHeader:
+            (_inSheetView == null &&
+                _activeInsightsSection == null &&
+                _viewMode == 'list')
+            ? _buildHistoryFilterHeader(context)
+            : null,
+        fullBleedContent:
+            _inSheetView == null && _activeInsightsSection == null,
         leadingAction: (_inSheetView != null || _activeInsightsSection != null)
             ? Tooltip(
                 message: 'Back'.localized(context),
@@ -779,7 +1059,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          Icons.chevron_left_rounded,
+                          CupertinoIcons.chevron_left,
                           color: widget.p.text,
                           size: 19,
                         ),
@@ -819,7 +1099,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
-                                Icons.flag_rounded,
+                                NkIcons.flagFill,
                                 size: 19,
                                 color: widget.p.text,
                               ),
@@ -849,7 +1129,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              Icons.search_rounded,
+                              NkIcons.search,
                               color: widget.p.text,
                               size: 18,
                             ),
@@ -880,7 +1160,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            Icons.add_rounded,
+                            NkIcons.add,
                             color: widget.p.accent,
                             size: 19,
                           ),
@@ -905,7 +1185,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      Icons.more_horiz_rounded,
+                      CupertinoIcons.ellipsis,
                       color: widget.p.text,
                       size: 20,
                     ),
@@ -1078,7 +1358,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                   },
                   onDelete: _removeEntry,
                   onDeleteSession: _removeSession,
-                  rainbowCards: _rainbowCards,
+                  rainbowCards: effectiveRainbowCards,
                   onOpenGodModeSettings: _openGodModeSettings,
                   isMomentImageCollapsed: _isMomentImageCollapsed,
                   onToggleMomentImageCollapse: _toggleMomentImageCollapse,
@@ -1133,7 +1413,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                           slivers: [
                             SliverPadding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 2.0,
+                                horizontal: 12.0,
                               ),
                               sliver: SliverToBoxAdapter(
                                 child: AppSheetLargeTitle(
@@ -1141,499 +1421,6 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                   title: 'History'.localized(context),
                                   scrollController: _scrollController,
                                   onTap: _scrollToTop,
-                                ),
-                              ),
-                            ),
-                            SliverPersistentHeader(
-                              pinned: true,
-                              delegate: SliverStickyHeaderDelegate(
-                                height:
-                                    56.0 + (_selected.isNotEmpty ? 52.0 : 0.0),
-                                child: Container(
-                                  clipBehavior: Clip.hardEdge,
-                                  decoration: BoxDecoration(
-                                    color: widget.p.surface.withValues(
-                                      alpha: widget.blur ? 0.65 : 1.0,
-                                    ),
-                                  ),
-                                  padding: const EdgeInsets.only(
-                                    bottom: spacing8,
-                                  ),
-                                  child: SingleChildScrollView(
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: SingleChildScrollView(
-                                                scrollDirection:
-                                                    Axis.horizontal,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 2.0,
-                                                    ),
-                                                child: Row(
-                                                  children: [
-                                                    for (final f in const [
-                                                      'all',
-                                                      'sessions',
-                                                      'single',
-                                                      'checkpoints',
-                                                    ])
-                                                      Padding(
-                                                        padding:
-                                                            const EdgeInsets.only(
-                                                              right: spacing8,
-                                                            ),
-                                                        child: ChipButton(
-                                                          p: widget.p,
-                                                          label: f == 'date'
-                                                              ? (_selectedDateKey !=
-                                                                            null &&
-                                                                        _selectedDateKey !=
-                                                                            dateKey(
-                                                                              DateTime.now(),
-                                                                            )
-                                                                    ? fullDateLabel(
-                                                                        _selectedDateKey!,
-                                                                      )
-                                                                    : null)
-                                                              : switch (f) {
-                                                                  'all' =>
-                                                                    'All'.localized(
-                                                                      context,
-                                                                    ),
-                                                                  'sessions' =>
-                                                                    'Sessions'
-                                                                        .localized(
-                                                                          context,
-                                                                        ),
-                                                                  'single' =>
-                                                                    'Singles'
-                                                                        .localized(
-                                                                          context,
-                                                                        ),
-                                                                  'notes' =>
-                                                                    'With Notes'
-                                                                        .localized(
-                                                                          context,
-                                                                        ),
-                                                                  'checkpoints' =>
-                                                                    'Routine'
-                                                                        .localized(
-                                                                          context,
-                                                                        ),
-                                                                  'consolidate' =>
-                                                                    'Grouped'
-                                                                        .localized(
-                                                                          context,
-                                                                        ),
-                                                                  'media' =>
-                                                                    'Media'
-                                                                        .localized(
-                                                                          context,
-                                                                        ),
-                                                                  _ => f,
-                                                                },
-                                                          icon: f == 'date'
-                                                              ? Icons
-                                                                    .calendar_today_rounded
-                                                              : (f == 'checkpoints'
-                                                                    ? Icons
-                                                                          .flag_rounded
-                                                                    : (f == 'consolidate'
-                                                                          ? Icons.folder_copy_rounded
-                                                                          : null)),
-                                                          active: _filter == f,
-                                                          onTap: f == 'date'
-                                                              ? () =>
-                                                                    _openDateFilter()
-                                                              : () {
-                                                                  setState(() {
-                                                                    _filter = f;
-                                                                    _selectedDateKey =
-                                                                        null;
-                                                                    _visibleCount =
-                                                                        _pageSize;
-                                                                    _rebuildMemoizedLists();
-                                                                  });
-                                                                  if (_scrollController
-                                                                      .hasClients) {
-                                                                    _scrollController
-                                                                        .jumpTo(
-                                                                          0.0,
-                                                                        );
-                                                                  }
-                                                                },
-                                                          onLongPress:
-                                                              f == 'date'
-                                                              ? _openDateFilter
-                                                              : null,
-                                                        ),
-                                                      ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: spacing8),
-                                            ChipButton(
-                                              p: widget.p,
-
-                                              semanticLabel:
-                                                  _secondaryFilterSemanticsLabel,
-                                              icon: _hasSecondaryHistoryFilter
-                                                  ? Icons.filter_alt_rounded
-                                                  : Icons.tune_rounded,
-                                              active:
-                                                  _hasSecondaryHistoryFilter,
-                                              onTap: _openFilterSheet,
-                                            ),
-
-                                            const SizedBox(width: 4),
-                                          ],
-                                        ),
-                                        AnimatedSize(
-                                          duration: const Duration(
-                                            milliseconds: 160,
-                                          ),
-                                          curve: Curves.easeOutCubic,
-                                          child: _selected.isEmpty
-                                              ? const SizedBox.shrink()
-                                              : Padding(
-                                                  padding:
-                                                      const EdgeInsets.fromLTRB(
-                                                        0,
-                                                        spacing8,
-                                                        0,
-                                                        0,
-                                                      ),
-                                                  child: Row(
-                                                    children: [
-                                                      if (_selected.length <
-                                                          2) ...[
-                                                        Expanded(
-                                                          child: PressableScale(
-                                                            onTap: () =>
-                                                                setState(
-                                                                  () => _selected
-                                                                      .clear(),
-                                                                ),
-                                                            child: Container(
-                                                              padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    vertical: 7,
-                                                                    horizontal:
-                                                                        14,
-                                                                  ),
-                                                              decoration: BoxDecoration(
-                                                                color: widget
-                                                                    .p
-                                                                    .accent
-                                                                    .withValues(
-                                                                      alpha:
-                                                                          0.12,
-                                                                    ),
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      999,
-                                                                    ),
-                                                                border: Border.all(
-                                                                  color: widget
-                                                                      .p
-                                                                      .accent
-                                                                      .withValues(
-                                                                        alpha:
-                                                                            0.20,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                              child: Text(
-                                                                '1 selected (tap another to pair)'
-                                                                    .localized(
-                                                                      context,
-                                                                    ),
-                                                                textAlign:
-                                                                    TextAlign
-                                                                        .center,
-                                                                style: TextStyle(
-                                                                  color: widget
-                                                                      .p
-                                                                      .accent,
-                                                                  fontSize: 12,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w800,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ] else ...[
-                                                        Expanded(
-                                                          child: PressableScale(
-                                                            onTap: () {
-                                                              final a =
-                                                                  _selected[0];
-                                                              final b =
-                                                                  _selected[1];
-                                                              setState(
-                                                                () => _selected
-                                                                    .clear(),
-                                                              );
-                                                              widget.onDuration(
-                                                                a,
-                                                                b,
-                                                              );
-                                                            },
-                                                            child: Container(
-                                                              padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    vertical: 7,
-                                                                    horizontal:
-                                                                        10,
-                                                                  ),
-                                                              decoration: BoxDecoration(
-                                                                color: widget
-                                                                    .p
-                                                                    .accent
-                                                                    .withValues(
-                                                                      alpha:
-                                                                          0.14,
-                                                                    ),
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      999,
-                                                                    ),
-                                                                border: Border.all(
-                                                                  color: widget
-                                                                      .p
-                                                                      .accent
-                                                                      .withValues(
-                                                                        alpha:
-                                                                            0.24,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                              child: Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .center,
-                                                                children: [
-                                                                  Icon(
-                                                                    Icons
-                                                                        .timer_outlined,
-                                                                    size: 13,
-                                                                    color: widget
-                                                                        .p
-                                                                        .accent,
-                                                                  ),
-                                                                  const SizedBox(
-                                                                    width: 4,
-                                                                  ),
-                                                                  Flexible(
-                                                                    child: Text(
-                                                                      'Duration'
-                                                                          .localized(
-                                                                            context,
-                                                                          ),
-                                                                      maxLines:
-                                                                          1,
-                                                                      overflow:
-                                                                          TextOverflow
-                                                                              .ellipsis,
-                                                                      style: TextStyle(
-                                                                        color: widget
-                                                                            .p
-                                                                            .accent,
-                                                                        fontSize:
-                                                                            11.5,
-                                                                        fontWeight:
-                                                                            FontWeight.w800,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        const SizedBox(
-                                                          width: 6,
-                                                        ),
-                                                        Expanded(
-                                                          child: PressableScale(
-                                                            onTap:
-                                                                _mergeSelectedEntries,
-                                                            child: Container(
-                                                              padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    vertical: 7,
-                                                                    horizontal:
-                                                                        10,
-                                                                  ),
-                                                              decoration: BoxDecoration(
-                                                                color: widget
-                                                                    .p
-                                                                    .green
-                                                                    .withValues(
-                                                                      alpha:
-                                                                          0.16,
-                                                                    ),
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      999,
-                                                                    ),
-                                                                border: Border.all(
-                                                                  color: widget
-                                                                      .p
-                                                                      .green
-                                                                      .withValues(
-                                                                        alpha:
-                                                                            0.30,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                              child: Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .center,
-                                                                children: [
-                                                                  Icon(
-                                                                    Icons
-                                                                        .merge_type_rounded,
-                                                                    size: 13,
-                                                                    color: widget
-                                                                        .p
-                                                                        .green,
-                                                                  ),
-                                                                  const SizedBox(
-                                                                    width: 4,
-                                                                  ),
-                                                                  Flexible(
-                                                                    child: Text(
-                                                                      'Merge Session'
-                                                                          .localized(
-                                                                            context,
-                                                                          ),
-                                                                      maxLines:
-                                                                          1,
-                                                                      overflow:
-                                                                          TextOverflow
-                                                                              .ellipsis,
-                                                                      style: TextStyle(
-                                                                        color: widget
-                                                                            .p
-                                                                            .green,
-                                                                        fontSize:
-                                                                            11.5,
-                                                                        fontWeight:
-                                                                            FontWeight.w800,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                      const SizedBox(width: 6),
-                                                      PressableScale(
-                                                        onTap:
-                                                            _deleteSelectedEntries,
-                                                        child: SizedBox(
-                                                          width: NkTokens
-                                                              .touchTarget
-                                                              .minInteractive,
-                                                          height: NkTokens
-                                                              .touchTarget
-                                                              .minInteractive,
-                                                          child: Center(
-                                                            child: Container(
-                                                              width: 30,
-                                                              height: 30,
-                                                              alignment:
-                                                                  Alignment
-                                                                      .center,
-                                                              decoration: BoxDecoration(
-                                                                color: widget
-                                                                    .p
-                                                                    .red
-                                                                    .withValues(
-                                                                      alpha:
-                                                                          0.14,
-                                                                    ),
-                                                                shape: BoxShape
-                                                                    .circle,
-                                                                border: Border.all(
-                                                                  color: widget
-                                                                      .p
-                                                                      .red
-                                                                      .withValues(
-                                                                        alpha:
-                                                                            0.28,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                              child: Icon(
-                                                                CupertinoIcons
-                                                                    .trash,
-                                                                size: 14,
-                                                                color: widget
-                                                                    .p
-                                                                    .red,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 6),
-                                                      PressableScale(
-                                                        onTap: () => setState(
-                                                          () =>
-                                                              _selected.clear(),
-                                                        ),
-                                                        child: Container(
-                                                          width: 30,
-                                                          height: 30,
-                                                          alignment:
-                                                              Alignment.center,
-                                                          decoration: BoxDecoration(
-                                                            color: widget
-                                                                .p
-                                                                .accent
-                                                                .withValues(
-                                                                  alpha: 0.14,
-                                                                ),
-                                                            shape:
-                                                                BoxShape.circle,
-                                                            border: Border.all(
-                                                              color: widget
-                                                                  .p
-                                                                  .accent
-                                                                  .withValues(
-                                                                    alpha: 0.22,
-                                                                  ),
-                                                            ),
-                                                          ),
-                                                          child: Icon(
-                                                            Icons.close_rounded,
-                                                            size: 15,
-                                                            color:
-                                                                widget.p.accent,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
                                 ),
                               ),
                             ),
@@ -1646,42 +1433,49 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                 ),
                               )
                             else if (_timelineRows.isEmpty)
-                              SliverFillRemaining(
-                                hasScrollBody: false,
-                                child: HIGEmptyState(
-                                  p: widget.p,
-                                  icon: _emptyIcon,
-                                  title: _emptyTitle,
-                                  message: _emptyMessage,
-                                  actionLabel: _filter == 'checkpoints'
-                                      ? 'Checkpoints Dashboard'
-                                      : (_filter == 'all'
-                                            ? 'Start Logging'
-                                            : 'Show All'),
-                                  onAction: _filter == 'checkpoints'
-                                      ? () => CheckpointsDashboardScreen.show(
-                                          context,
-                                          p: widget.p,
-                                          moments: _entries,
-                                          onLogCheckpoint: (preset) async {
-                                            final m = await CheckpointService
-                                                .instance
-                                                .logCheckpoint(preset: preset);
-                                            setState(() {
-                                              _entries.insert(0, m);
-                                              _rebuildMemoizedLists();
-                                            });
-                                          },
-                                        )
-                                      : (_filter == 'all'
-                                            ? () => Navigator.pop(context)
-                                            : () {
-                                                setState(() {
-                                                  _filter = 'all';
-                                                  _visibleCount = _pageSize;
-                                                  _rebuildMemoizedLists();
-                                                });
-                                              }),
+                              SliverPadding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12.0,
+                                ),
+                                sliver: SliverFillRemaining(
+                                  hasScrollBody: false,
+                                  child: HIGEmptyState(
+                                    p: widget.p,
+                                    icon: _emptyIcon,
+                                    title: _emptyTitle,
+                                    message: _emptyMessage,
+                                    actionLabel: _filter == 'checkpoints'
+                                        ? 'Checkpoints Dashboard'
+                                        : (_filter == 'all'
+                                              ? 'Start Logging'
+                                              : 'Show All'),
+                                    onAction: _filter == 'checkpoints'
+                                        ? () => CheckpointsDashboardScreen.show(
+                                            context,
+                                            p: widget.p,
+                                            moments: _entries,
+                                            onLogCheckpoint: (preset) async {
+                                              final m = await CheckpointService
+                                                  .instance
+                                                  .logCheckpoint(
+                                                    preset: preset,
+                                                  );
+                                              setState(() {
+                                                _entries.insert(0, m);
+                                                _rebuildMemoizedLists();
+                                              });
+                                            },
+                                          )
+                                        : (_filter == 'all'
+                                              ? () => Navigator.pop(context)
+                                              : () {
+                                                  setState(() {
+                                                    _filter = 'all';
+                                                    _visibleCount = _pageSize;
+                                                    _rebuildMemoizedLists();
+                                                  });
+                                                }),
+                                  ),
                                 ),
                               )
                             else ...[
@@ -1689,9 +1483,9 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                 SliverToBoxAdapter(
                                   child: Padding(
                                     padding: const EdgeInsets.fromLTRB(
-                                      spacing16,
+                                      12.0 + spacing16,
                                       0,
-                                      spacing16,
+                                      12.0 + spacing16,
                                       spacing12,
                                     ),
                                     child: Container(
@@ -1721,7 +1515,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                               shape: BoxShape.circle,
                                             ),
                                             child: Icon(
-                                              Icons.flag_rounded,
+                                              NkIcons.flagFill,
                                               color: widget.p.accent,
                                               size: 18,
                                             ),
@@ -1789,19 +1583,19 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                                 children: [
                                                   Text(
                                                     'Open'.localized(context),
-                                                    style: const TextStyle(
-                                                      color: Colors.white,
+                                                    style: TextStyle(
+                                                      color: widget.p.onAccent,
                                                       fontSize: 11.5,
                                                       fontWeight:
                                                           FontWeight.w700,
                                                     ),
                                                   ),
                                                   const SizedBox(width: 3),
-                                                  const Icon(
+                                                  Icon(
                                                     Icons
                                                         .arrow_forward_ios_rounded,
                                                     size: 10,
-                                                    color: Colors.white,
+                                                    color: widget.p.onAccent,
                                                   ),
                                                 ],
                                               ),
@@ -1814,9 +1608,9 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                 ),
                               SliverPadding(
                                 padding: const EdgeInsets.fromLTRB(
+                                  12.0,
                                   0,
-                                  0,
-                                  0,
+                                  12.0,
                                   spacing48,
                                 ),
                                 sliver: SliverList(
@@ -2086,7 +1880,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                             consolidatedItem:
                                                 elem.item
                                                     as TimelineConsolidatedItem,
-                                            rainbowCards: _rainbowCards,
+                                            rainbowCards: effectiveRainbowCards,
                                             compact: _compactRows,
                                             onEditNote: (m) =>
                                                 _openDirectNoteEditor(m),
@@ -2111,7 +1905,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                             session: session,
                                             selected: isSelected,
                                             compact: _compactRows,
-                                            rainbowCards: _rainbowCards,
+                                            rainbowCards: effectiveRainbowCards,
                                             isOngoing:
                                                 session.isOngoing &&
                                                 !_endingSessionIds.contains(
@@ -2203,7 +1997,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                                               : null,
                                           selected: isSelected,
                                           compact: _compactRows,
-                                          rainbowCards: _rainbowCards,
+                                          rainbowCards: effectiveRainbowCards,
                                           isFirst: elem.isFirst,
                                           isLast: elem.isLast,
                                           previewItems: elem.dayPreviewItems,
@@ -2314,23 +2108,26 @@ class _HistoryDialogState extends State<HistoryDialog> {
 
   Future<void> _removeEntry(Moment entry, {bool skipConfirm = false}) async {
     if (!skipConfirm && widget.confirmDelete) {
-      final confirmed = await showCupertinoDialog<bool>(
+      final confirmed = await showNkDialog<bool>(
         context: context,
-        builder: (ctx) => CupertinoAlertDialog(
-          title: Text('Delete Moment?'.localized(ctx)),
-          content: Text(
-            'Are you sure you want to delete this moment? This cannot be undone.'
-                .localized(ctx),
-          ),
+        builder: (ctx) => NkAlertDialog(
+          p: widget.p,
+          title: 'Delete Moment?'.localized(ctx),
+          message:
+              'Are you sure you want to delete this moment? This cannot be undone.'
+                  .localized(ctx),
           actions: [
-            CupertinoDialogAction(
+            NkButton.ghost(
+              p: widget.p,
+              label: 'Cancel'.localized(ctx),
+              isPill: true,
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('Cancel'.localized(ctx)),
             ),
-            CupertinoDialogAction(
-              isDestructiveAction: true,
+            NkButton.destructive(
+              p: widget.p,
+              label: 'Delete'.localized(ctx),
+              isPill: true,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Delete'.localized(ctx)),
             ),
           ],
         ),
@@ -2476,23 +2273,26 @@ class _HistoryDialogState extends State<HistoryDialog> {
     if (toRemove.isEmpty) return;
 
     if (!skipConfirm && widget.confirmDelete) {
-      final confirmed = await showCupertinoDialog<bool>(
+      final confirmed = await showNkDialog<bool>(
         context: context,
-        builder: (ctx) => CupertinoAlertDialog(
-          title: Text('Delete Session?'.localized(ctx)),
-          content: Text(
-            'Are you sure you want to delete this entire session? This cannot be undone.'
-                .localized(ctx),
-          ),
+        builder: (ctx) => NkAlertDialog(
+          p: widget.p,
+          title: 'Delete Session?'.localized(ctx),
+          message:
+              'Are you sure you want to delete this entire session? This cannot be undone.'
+                  .localized(ctx),
           actions: [
-            CupertinoDialogAction(
+            NkButton.ghost(
+              p: widget.p,
+              label: 'Cancel'.localized(ctx),
+              isPill: true,
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text('Cancel'.localized(ctx)),
             ),
-            CupertinoDialogAction(
-              isDestructiveAction: true,
+            NkButton.destructive(
+              p: widget.p,
+              label: 'Delete'.localized(ctx),
+              isPill: true,
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text('Delete'.localized(ctx)),
             ),
           ],
         ),
@@ -2783,7 +2583,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
   }
 
   void _showThreeDotsMenu() {
-    showCupertinoModalPopup<void>(
+    AppSheet.show<void>(
       context: context,
       builder: (ctx) => CupertinoTheme(
         data: CupertinoThemeData(
@@ -3132,7 +2932,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
       : 'More filters';
 
   void _openFilterSheet() {
-    showCupertinoModalPopup<void>(
+    AppSheet.show<void>(
       context: context,
       builder: (ctx) => CupertinoTheme(
         data: CupertinoThemeData(
@@ -3188,11 +2988,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (_filter == f) ...[
-                      Icon(
-                        Icons.check_rounded,
-                        size: 16,
-                        color: widget.p.accent,
-                      ),
+                      Icon(NkIcons.check, size: 16, color: widget.p.accent),
                       const SizedBox(width: 8),
                     ],
                     Text(
@@ -3232,10 +3028,14 @@ class _HistoryDialogState extends State<HistoryDialog> {
                 children: [
                   if (_filter == 'advanced' ||
                       _timelineFilterCriteria.isActive) ...[
-                    Icon(Icons.check_rounded, size: 16, color: widget.p.accent),
+                    Icon(NkIcons.check, size: 16, color: widget.p.accent),
                     const SizedBox(width: 8),
                   ],
-                  Icon(Icons.tune_rounded, size: 16, color: widget.p.accent),
+                  Icon(
+                    CupertinoIcons.slider_horizontal_3,
+                    size: 16,
+                    color: widget.p.accent,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Advanced'.localized(context),
@@ -3564,13 +3364,12 @@ class _HistoryDialogState extends State<HistoryDialog> {
             }
 
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Entries merged into a session!'.localized(context),
-                  ),
-                  duration: const Duration(seconds: 2),
-                ),
+              NkToast.show(
+                context,
+                p: widget.p,
+                message: 'Entries merged into a session!'.localized(context),
+                tone: NkToastTone.success,
+                duration: const Duration(seconds: 2),
               );
             }
           },
@@ -3734,9 +3533,8 @@ class _HistoryDialogState extends State<HistoryDialog> {
         allCategories.add(c);
       }
     }
-    final selectedCat = await showModalBottomSheet<String>(
+    final selectedCat = await AppSheet.show<String>(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => AppSheet(
         p: widget.p,
         title: 'Select Mode'.localized(ctx),
@@ -3750,7 +3548,7 @@ class _HistoryDialogState extends State<HistoryDialog> {
             final meta = isGeneral
                 ? CategoryMeta(
                     name: 'General Mode',
-                    icon: Icons.all_inclusive_rounded,
+                    icon: CupertinoIcons.infinite,
                     color: widget.p.text2,
                   )
                 : getCategoryMeta(cat, widget.p);
@@ -3990,8 +3788,8 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
                   _MinimalActionButton(
                     p: p,
                     icon: hasNote
-                        ? Icons.edit_rounded
-                        : Icons.add_comment_rounded,
+                        ? NkIcons.edit
+                        : CupertinoIcons.chat_bubble_text,
                     color: p.accent,
                     onTap: widget.onAddOrEditNote,
                   ),
@@ -3999,7 +3797,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
                     const SizedBox(width: 20),
                     _MinimalActionButton(
                       p: p,
-                      icon: Icons.category_rounded,
+                      icon: NkIcons.tag,
                       color: p.accent,
                       onTap: widget.onChangeCategory!,
                     ),
@@ -4008,7 +3806,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
                     const SizedBox(width: 20),
                     _MinimalActionButton(
                       p: p,
-                      icon: Icons.merge_type_rounded,
+                      icon: CupertinoIcons.arrow_merge,
                       color: p.accent,
                       onTap: widget.onSelectForPairing!,
                     ),
@@ -4017,7 +3815,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
                     const SizedBox(width: 20),
                     _MinimalActionButton(
                       p: p,
-                      icon: Icons.comments_disabled_rounded,
+                      icon: CupertinoIcons.bubble_left,
                       color: p.orange,
                       pending: _pendingAction == 'note',
                       onTap: () => _confirmOrRun('note', widget.onDeleteNote!),
@@ -4026,7 +3824,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
                   const SizedBox(width: 20),
                   _MinimalActionButton(
                     p: p,
-                    icon: Icons.delete_outline_rounded,
+                    icon: NkIcons.delete,
                     color: p.red,
                     pending: _pendingAction == 'moment',
                     onTap: () => _confirmOrRun('moment', widget.onDeleteMoment),
@@ -4091,8 +3889,8 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
                   child: MomentOptionPill(
                     p: p,
                     icon: hasNote
-                        ? Icons.edit_rounded
-                        : Icons.add_comment_rounded,
+                        ? NkIcons.edit
+                        : CupertinoIcons.chat_bubble_text,
                     label: hasNote ? 'Edit Note' : 'Add Note',
                     color: p.accent,
                     onTap: widget.onAddOrEditNote,
@@ -4103,7 +3901,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
                   Expanded(
                     child: MomentOptionPill(
                       p: p,
-                      icon: Icons.comments_disabled_rounded,
+                      icon: CupertinoIcons.bubble_left,
                       label: _pendingAction == 'note'
                           ? 'Confirm'
                           : 'Delete Note',
@@ -4118,7 +3916,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
               const SizedBox(height: 10),
               MomentOptionPill(
                 p: p,
-                icon: Icons.category_rounded,
+                icon: NkIcons.tag,
                 label: 'Change Mode / Category'.localized(context),
                 color: p.accent,
                 fullWidth: true,
@@ -4129,7 +3927,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
               const SizedBox(height: 10),
               MomentOptionPill(
                 p: p,
-                icon: Icons.merge_type_rounded,
+                icon: CupertinoIcons.arrow_merge,
                 label: 'Select to Merge / Compare',
                 color: p.accent,
                 fullWidth: true,
@@ -4139,7 +3937,7 @@ class _MomentActionsDialogState extends State<MomentActionsDialog> {
             const SizedBox(height: 10),
             MomentOptionPill(
               p: p,
-              icon: Icons.delete_outline_rounded,
+              icon: NkIcons.delete,
               label: _pendingAction == 'moment' ? 'Confirm' : 'Delete Moment',
               color: p.red,
               fullWidth: true,
@@ -4184,8 +3982,10 @@ class _MinimalActionButton extends StatelessWidget {
           ),
         ),
         child: Icon(
-          pending ? Icons.check_rounded : icon,
-          color: pending ? Colors.white : color,
+          pending ? NkIcons.check : icon,
+          color: pending
+              ? (color.computeLuminance() > 0.179 ? Colors.black : Colors.white)
+              : color,
           size: 26,
         ),
       ),
@@ -4379,8 +4179,8 @@ class _HistoryNoticePillState extends State<_HistoryNoticePill>
                         ),
                         child: Text(
                           'Undo'.localized(context),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: widget.p.onAccent,
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),
@@ -4492,7 +4292,7 @@ class _TodayInlineInsightCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.auto_awesome_rounded, size: 13, color: p.accent),
+                    Icon(NkIcons.insights, size: 13, color: p.accent),
                     const SizedBox(width: 5),
                     Flexible(
                       child: Text(

@@ -1,13 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart'
-    show
-        CupertinoAlertDialog,
-        CupertinoDialogAction,
-        CupertinoIcons,
-        CupertinoTextField,
-        CupertinoTheme,
-        CupertinoThemeData;
+import 'package:flutter/cupertino.dart' show CupertinoIcons, CupertinoTextField;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/history_timeline_models.dart';
@@ -16,9 +9,9 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ModesCategoriesSettingsPage extends StatefulWidget {
@@ -107,155 +100,143 @@ class _ModesCategoriesSettingsPageState
     Color selectedColor = CategoryService.appleHigColors[0];
     IconData selectedIcon = CategoryService.minimalGlyphIcons[0];
 
-    final created = await showDialog<bool>(
+    final created = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: widget.p.name == 'light'
-              ? Brightness.light
-              : Brightness.dark,
-          primaryColor: widget.p.accent,
-        ),
-        child: StatefulBuilder(
-          builder: (dialogCtx, setDialogState) {
-            return CupertinoAlertDialog(
-              title: Text('New Mode'.localized(ctx)),
-              content: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CupertinoTextField(
-                      controller: textController,
-                      autofocus: true,
-                      placeholder: 'Mode Name (e.g. Study, Gym)',
-                      placeholderStyle: TextStyle(color: widget.p.text3),
-                      textCapitalization: TextCapitalization.words,
-                      maxLength: 15,
-                      inputFormatters: [LengthLimitingTextInputFormatter(15)],
-                      style: TextStyle(color: widget.p.text),
-                      decoration: BoxDecoration(
-                        color: widget.p.name == 'light'
-                            ? const Color(0xFFE5E5EA)
-                            : (widget.p.name == 'amoled'
-                                  ? const Color(0xFF161616)
-                                  : widget.p.surface3),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: widget.p.border.withValues(alpha: 0.5),
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) {
+          return NkAlertDialog(
+            p: widget.p,
+            title: 'New Mode'.localized(ctx),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CupertinoTextField(
+                  controller: textController,
+                  autofocus: true,
+                  placeholder: 'Mode Name (e.g. Study, Gym)',
+                  placeholderStyle: TextStyle(color: widget.p.text3),
+                  textCapitalization: TextCapitalization.words,
+                  maxLength: 15,
+                  inputFormatters: [LengthLimitingTextInputFormatter(15)],
+                  style: TextStyle(color: widget.p.text),
+                  decoration: BoxDecoration(
+                    color: widget.p.name == 'light'
+                        ? const Color(0xFFE5E5EA)
+                        : (widget.p.name == 'amoled'
+                              ? const Color(0xFF161616)
+                              : widget.p.surface3),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: widget.p.border.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final col in CategoryService.appleHigColors) ...[
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setDialogState(() => selectedColor = col);
+                          },
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              color: col,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selectedColor == col
+                                    ? Colors.white
+                                    : Colors.transparent,
+                                width: 2.5,
+                              ),
+                              boxShadow: selectedColor == col
+                                  ? [
+                                      BoxShadow(
+                                        color: col.withValues(alpha: 0.5),
+                                        blurRadius: 6,
+                                        spreadRadius: 1,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: selectedColor == col
+                                ? const Icon(
+                                    CupertinoIcons.checkmark,
+                                    size: 15,
+                                    color: Colors.white,
+                                  )
+                                : null,
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final col in CategoryService.appleHigColors) ...[
-                            GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setDialogState(() => selectedColor = col);
-                              },
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: col,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: selectedColor == col
-                                        ? Colors.white
-                                        : Colors.transparent,
-                                    width: 2.5,
-                                  ),
-                                  boxShadow: selectedColor == col
-                                      ? [
-                                          BoxShadow(
-                                            color: col.withValues(alpha: 0.5),
-                                            blurRadius: 6,
-                                            spreadRadius: 1,
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: selectedColor == col
-                                    ? const Icon(
-                                        CupertinoIcons.checkmark,
-                                        size: 15,
-                                        color: Colors.white,
-                                      )
-                                    : null,
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final ic in CategoryService.minimalGlyphIcons) ...[
+                        GestureDetector(
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setDialogState(() => selectedIcon = ic);
+                          },
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                            decoration: BoxDecoration(
+                              color: selectedIcon == ic
+                                  ? selectedColor.withValues(alpha: 0.22)
+                                  : widget.p.surface3,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selectedIcon == ic
+                                    ? selectedColor
+                                    : Colors.transparent,
+                                width: 1.5,
                               ),
                             ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (final ic
-                              in CategoryService.minimalGlyphIcons) ...[
-                            GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setDialogState(() => selectedIcon = ic);
-                              },
-                              child: Container(
-                                width: 30,
-                                height: 30,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 2.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: selectedIcon == ic
-                                      ? selectedColor.withValues(alpha: 0.22)
-                                      : widget.p.surface3,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: selectedIcon == ic
-                                        ? selectedColor
-                                        : Colors.transparent,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Icon(
-                                  ic,
-                                  size: 15,
-                                  color: selectedIcon == ic
-                                      ? selectedColor
-                                      : widget.p.text2,
-                                ),
-                              ),
+                            child: Icon(
+                              ic,
+                              size: 15,
+                              color: selectedIcon == ic
+                                  ? selectedColor
+                                  : widget.p.text2,
                             ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                CupertinoDialogAction(
-                  child: Text('Cancel'.localized(ctx)),
-                  onPressed: () => Navigator.pop(ctx, false),
-                ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
-                  child: Text('Create'.localized(ctx)),
-                  onPressed: () => Navigator.pop(ctx, true),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
-            );
-          },
-        ),
+            ),
+            actions: [
+              NkButton.secondary(
+                p: widget.p,
+                label: 'Cancel'.localized(ctx),
+                isPill: true,
+                onPressed: () => Navigator.pop(ctx, false),
+              ),
+              NkButton.primary(
+                p: widget.p,
+                label: 'Create'.localized(ctx),
+                isPill: true,
+                onPressed: () => Navigator.pop(ctx, true),
+              ),
+            ],
+          );
+        },
       ),
     );
 
@@ -485,136 +466,129 @@ class _ModesCategoriesSettingsPageState
     Color selectedColor = currentMeta.color;
     IconData selectedIcon = currentMeta.icon;
 
-    final result = await showDialog<String>(
+    final result = await showNkDialog<String>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => CupertinoTheme(
-          data: CupertinoThemeData(
-            brightness: widget.p.name == 'light'
-                ? Brightness.light
-                : Brightness.dark,
-            primaryColor: selectedColor,
-          ),
-          child: CupertinoAlertDialog(
-            title: Text('Mode Appearance'.localized(ctx)),
-            content: Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Choose color and icon for "$category"'.localized(ctx),
-                    style: TextStyle(fontSize: 13, color: widget.p.text2),
-                  ),
-                  const SizedBox(height: 14),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (final col in CategoryService.appleHigColors) ...[
-                          GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setDialogState(() => selectedColor = col);
-                            },
-                            child: Container(
-                              width: 28,
-                              height: 28,
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              decoration: BoxDecoration(
-                                color: col,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: selectedColor == col
-                                      ? Colors.white
-                                      : Colors.transparent,
-                                  width: 2.5,
-                                ),
-                                boxShadow: selectedColor == col
-                                    ? [
-                                        BoxShadow(
-                                          color: col.withValues(alpha: 0.5),
-                                          blurRadius: 6,
-                                          spreadRadius: 1,
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: selectedColor == col
-                                  ? const Icon(
-                                      CupertinoIcons.checkmark,
-                                      size: 15,
-                                      color: Colors.white,
-                                    )
-                                  : null,
+        builder: (ctx, setDialogState) => NkAlertDialog(
+          p: widget.p,
+          title: 'Mode Appearance'.localized(ctx),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Choose color and icon for "$category"'.localized(ctx),
+                style: TextStyle(fontSize: 13, color: widget.p.text2),
+              ),
+              const SizedBox(height: 14),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final col in CategoryService.appleHigColors) ...[
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setDialogState(() => selectedColor = col);
+                        },
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          decoration: BoxDecoration(
+                            color: col,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selectedColor == col
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              width: 2.5,
+                            ),
+                            boxShadow: selectedColor == col
+                                ? [
+                                    BoxShadow(
+                                      color: col.withValues(alpha: 0.5),
+                                      blurRadius: 6,
+                                      spreadRadius: 1,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: selectedColor == col
+                              ? const Icon(
+                                  CupertinoIcons.checkmark,
+                                  size: 15,
+                                  color: Colors.white,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final ic in CategoryService.minimalGlyphIcons) ...[
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setDialogState(() => selectedIcon = ic);
+                        },
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                          decoration: BoxDecoration(
+                            color: selectedIcon == ic
+                                ? selectedColor.withValues(alpha: 0.22)
+                                : widget.p.surface3,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selectedIcon == ic
+                                  ? selectedColor
+                                  : Colors.transparent,
+                              width: 1.5,
                             ),
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final ic in CategoryService.minimalGlyphIcons) ...[
-                          GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setDialogState(() => selectedIcon = ic);
-                            },
-                            child: Container(
-                              width: 30,
-                              height: 30,
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 2.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: selectedIcon == ic
-                                    ? selectedColor.withValues(alpha: 0.22)
-                                    : widget.p.surface3,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: selectedIcon == ic
-                                      ? selectedColor
-                                      : Colors.transparent,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Icon(
-                                ic,
-                                size: 15,
-                                color: selectedIcon == ic
-                                    ? selectedColor
-                                    : widget.p.text2,
-                              ),
-                            ),
+                          child: Icon(
+                            ic,
+                            size: 15,
+                            color: selectedIcon == ic
+                                ? selectedColor
+                                : widget.p.text2,
                           ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              CupertinoDialogAction(
-                child: Text('Reset to Default'.localized(ctx)),
-                onPressed: () => Navigator.pop(ctx, 'reset'),
-              ),
-              CupertinoDialogAction(
-                child: Text('Cancel'.localized(ctx)),
-                onPressed: () => Navigator.pop(ctx, 'cancel'),
-              ),
-              CupertinoDialogAction(
-                isDefaultAction: true,
-                child: Text('Save'.localized(ctx)),
-                onPressed: () => Navigator.pop(ctx, 'save'),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
           ),
+          actions: [
+            NkButton.ghost(
+              p: widget.p,
+              label: 'Reset to Default'.localized(ctx),
+              isPill: true,
+              onPressed: () => Navigator.pop(ctx, 'reset'),
+            ),
+            NkButton.secondary(
+              p: widget.p,
+              label: 'Cancel'.localized(ctx),
+              isPill: true,
+              onPressed: () => Navigator.pop(ctx, 'cancel'),
+            ),
+            NkButton.primary(
+              p: widget.p,
+              label: 'Save'.localized(ctx),
+              isPill: true,
+              onPressed: () => Navigator.pop(ctx, 'save'),
+            ),
+          ],
         ),
       ),
     );
@@ -737,53 +711,44 @@ class _ModeDetailSettingsPageState extends State<ModeDetailSettingsPage> {
     HapticFeedback.lightImpact();
     final textController = TextEditingController(text: _currentCategoryName);
 
-    final renamed = await showDialog<bool>(
+    final renamed = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: widget.p.name == 'light'
-              ? Brightness.light
-              : Brightness.dark,
-          primaryColor: _currentColor,
-        ),
-        child: CupertinoAlertDialog(
-          title: Text('Rename Mode'.localized(ctx)),
-          content: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: CupertinoTextField(
-              controller: textController,
-              autofocus: true,
-              placeholder: 'New Mode Name'.localized(ctx),
-              placeholderStyle: TextStyle(color: widget.p.text3),
-              textCapitalization: TextCapitalization.words,
-              maxLength: 15,
-              inputFormatters: [LengthLimitingTextInputFormatter(15)],
-              style: TextStyle(color: widget.p.text),
-              decoration: BoxDecoration(
-                color: widget.p.name == 'light'
-                    ? const Color(0xFFE5E5EA)
-                    : (widget.p.name == 'amoled'
-                          ? const Color(0xFF161616)
-                          : widget.p.surface3),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: widget.p.border.withValues(alpha: 0.5),
-                ),
-              ),
-            ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Rename Mode'.localized(ctx),
+        content: CupertinoTextField(
+          controller: textController,
+          autofocus: true,
+          placeholder: 'New Mode Name'.localized(ctx),
+          placeholderStyle: TextStyle(color: widget.p.text3),
+          textCapitalization: TextCapitalization.words,
+          maxLength: 15,
+          inputFormatters: [LengthLimitingTextInputFormatter(15)],
+          style: TextStyle(color: widget.p.text),
+          decoration: BoxDecoration(
+            color: widget.p.name == 'light'
+                ? const Color(0xFFE5E5EA)
+                : (widget.p.name == 'amoled'
+                      ? const Color(0xFF161616)
+                      : widget.p.surface3),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: widget.p.border.withValues(alpha: 0.5)),
           ),
-          actions: [
-            CupertinoDialogAction(
-              child: Text('Cancel'.localized(ctx)),
-              onPressed: () => Navigator.pop(ctx, false),
-            ),
-            CupertinoDialogAction(
-              isDefaultAction: true,
-              child: Text('Save'.localized(ctx)),
-              onPressed: () => Navigator.pop(ctx, true),
-            ),
-          ],
         ),
+        actions: [
+          NkButton.secondary(
+            p: widget.p,
+            label: 'Cancel'.localized(ctx),
+            isPill: true,
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          NkButton.primary(
+            p: widget.p,
+            label: 'Save'.localized(ctx),
+            isPill: true,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
       ),
     );
 
@@ -807,33 +772,28 @@ class _ModeDetailSettingsPageState extends State<ModeDetailSettingsPage> {
 
   Future<void> _confirmDeleteCategory(BuildContext context) async {
     HapticFeedback.heavyImpact();
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: widget.p.name == 'light'
-              ? Brightness.light
-              : Brightness.dark,
-          primaryColor: widget.p.accent,
-        ),
-        child: CupertinoAlertDialog(
-          title: Text('Delete Mode?'.localized(ctx)),
-          content: Text(
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Delete Mode?'.localized(ctx),
+        message:
             'Are you sure you want to remove "$_currentCategoryName"? Existing logged moments will retain their history.'
                 .localized(ctx),
+        actions: [
+          NkButton.secondary(
+            p: widget.p,
+            label: 'Cancel'.localized(ctx),
+            isPill: true,
+            onPressed: () => Navigator.pop(ctx, false),
           ),
-          actions: [
-            CupertinoDialogAction(
-              child: Text('Cancel'.localized(ctx)),
-              onPressed: () => Navigator.pop(ctx, false),
-            ),
-            CupertinoDialogAction(
-              isDestructiveAction: true,
-              child: Text('Delete'.localized(ctx)),
-              onPressed: () => Navigator.pop(ctx, true),
-            ),
-          ],
-        ),
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Delete'.localized(ctx),
+            isPill: true,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
       ),
     );
 

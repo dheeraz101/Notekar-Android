@@ -50,7 +50,7 @@ class Glass extends StatelessWidget {
 
     // Base surface tint tuned for physical translucency
     final baseSurface = isLight
-        ? const Color(0xFFFFFFFF)
+        ? p.surface2
         : (p.isDark ? p.surface : const Color(0xFF1C1C1E));
 
     final effectiveAlpha = effectiveBlur ? (isLight ? 0.72 : 0.68) : 1.0;
@@ -60,14 +60,13 @@ class Glass extends StatelessWidget {
 
     // Apple Liquid Glass specular rim gradient:
     // Light strikes from the top, creating a crisp highlight that tapers
-    // into ambient border tint at the bottom. In light mode, enforce crisp
-    // #D1D1D6 border definition so surfaces never blend into light canvas.
+    // into ambient border tint at the bottom.
     final topHighlightColor = isLight
-        ? const Color(0xFFD1D1D6).withValues(alpha: 0.85)
-        : Colors.white.withValues(alpha: isAmoled ? 0.12 : 0.18);
+        ? p.border.withValues(alpha: 0.85)
+        : p.text.withValues(alpha: isAmoled ? 0.12 : 0.18);
 
     final borderColor = isLight
-        ? const Color(0xFFD1D1D6).withValues(alpha: 0.85)
+        ? p.border.withValues(alpha: 0.85)
         : ((effectiveBlur && showSpecularHighlight)
               ? topHighlightColor
               : p.border.withValues(alpha: opacity * p.border.a));

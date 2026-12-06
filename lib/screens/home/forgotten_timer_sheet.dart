@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/screens/home/day_summary_strip.dart';
-import 'package:notekar/utils/nk_icons.dart';
-import 'package:notekar/utils/nk_tokens.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 /// Bottom sheet prompting the user about a session running longer than 4 hours.
 class ForgottenTimerSheet extends StatelessWidget {
@@ -34,16 +33,8 @@ class ForgottenTimerSheet extends StatelessWidget {
     required ValueChanged<DateTime> onSetCustomEndTime,
     required VoidCallback onKeepRunning,
   }) {
-    final p = context.palette;
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      backgroundColor: p.surface,
-      isScrollControlled: true,
-      shape: ContinuousSquircleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(NkTokens.radii.cardVal),
-        ),
-      ),
       builder: (ctx) => ForgottenTimerSheet(
         sessionLabel: sessionLabel,
         startedAt: startedAt,

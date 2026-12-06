@@ -11,5 +11,5 @@
     android:targetCellHeight="1"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
-    android:previewImage="@drawable/widget_preview_main"
+    android:previewImage="@drawable/widget_preview_session"
     android:previewLayout="@layout/notekar_session_widget" />

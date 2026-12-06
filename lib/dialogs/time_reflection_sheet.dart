@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
@@ -151,11 +153,7 @@ class _TimeReflectionSheetState extends State<TimeReflectionSheet>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.notifications_active_rounded,
-                          color: p.accent,
-                          size: 16,
-                        ),
+                        Icon(NkIcons.bell, color: p.accent, size: 16),
                         const SizedBox(width: 6),
                         Text(
                           'Mindfulness Alarm'.localized(context),
@@ -185,11 +183,7 @@ class _TimeReflectionSheetState extends State<TimeReflectionSheet>
                           width: 0.8,
                         ),
                       ),
-                      child: Icon(
-                        Icons.close_rounded,
-                        color: p.text2,
-                        size: 20,
-                      ),
+                      child: Icon(NkIcons.close, color: p.text2, size: 20),
                     ),
                   ),
                 ],
@@ -257,7 +251,7 @@ class _TimeReflectionSheetState extends State<TimeReflectionSheet>
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(
-                                      Icons.self_improvement_rounded,
+                                      CupertinoIcons.sparkles,
                                       color: p.accent,
                                       size: 42,
                                     ),
@@ -358,32 +352,16 @@ class _TimeReflectionSheetState extends State<TimeReflectionSheet>
             // Single Primary Action Button at Bottom
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: () {
-                    HapticFeedback.mediumImpact();
-                    Navigator.pop(context);
-                    widget.onLogMoment?.call();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: p.accent,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                  child: Text(
-                    "I'm Mindful".localized(context),
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                ),
+              child: NkButton.primary(
+                p: p,
+                label: "I'm Mindful".localized(context),
+                fullWidth: true,
+                isPill: true,
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  Navigator.pop(context);
+                  widget.onLogMoment?.call();
+                },
               ),
             ),
           ],

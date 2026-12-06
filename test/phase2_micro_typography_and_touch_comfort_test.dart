@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/widgets/markdown_text.dart';
 
 void main() {
@@ -112,13 +112,14 @@ void main() {
           ),
         );
 
-        // Verify CupertinoButtons have minimumSize >= 44
-        final cupertinoButtons = tester.widgetList<CupertinoButton>(
-          find.byType(CupertinoButton),
-        );
-        expect(cupertinoButtons.length, greaterThanOrEqualTo(2));
-        for (final button in cupertinoButtons) {
-          expect(button.minimumSize?.height, greaterThanOrEqualTo(44.0));
+        // Verify NkButtons have height >= 44
+        final nkButtons = find.byType(NkButton);
+        expect(nkButtons, findsAtLeastNWidgets(2));
+        for (var i = 0; i < tester.widgetList(nkButtons).length; i++) {
+          expect(
+            tester.getSize(nkButtons.at(i)).height,
+            greaterThanOrEqualTo(44.0),
+          );
         }
 
         // Verify Container top squircle radius

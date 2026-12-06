@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/app_sheet.dart';
@@ -94,7 +95,9 @@ void main() {
           await tester.pumpAndSettle();
 
           // Tune or filter icon exists in the filter row
-          final tuneIconFinder = find.byIcon(Icons.tune_rounded);
+          final tuneIconFinder = find.byIcon(
+            CupertinoIcons.slider_horizontal_3,
+          );
           expect(tuneIconFinder, findsOneWidget);
 
           // ChipButton wrapping tune icon does not render text
@@ -103,8 +106,8 @@ void main() {
           );
           final filterChip = chipButtons.firstWhere(
             (c) =>
-                c.icon == Icons.tune_rounded ||
-                c.icon == Icons.filter_alt_rounded,
+                c.icon == CupertinoIcons.slider_horizontal_3 ||
+                c.icon == CupertinoIcons.line_horizontal_3_decrease,
           );
           expect(filterChip.label, isNull);
         },

@@ -50,7 +50,7 @@ Previous revisions of `DESIGN_SYSTEM.md` contained stale colors (`#F8FAFC`, `#0B
 
 ## 2. Semantic Color & Theme System (`Palette` — Tailwind-Style Roles)
 
-All colors resolve through `Palette extends ThemeExtension<Palette>` (`lib/models/palette.dart`) across **5 Themes** (`dark` default, `amoled`, `light`, `matrix`, `eink`), **High Contrast**, and **20 Accents** (`blue`, `green`, `purple`, `pink`, `orange`, `graphite`, `teal`, `mint`, `cyan`, `indigo`, `violet`, `lavender`, `rose`, `coral`, `amber`, `sand`, `sage`, `olive`, `slate`, `brown`). **Zero raw `Color(0x...)` literals are permitted outside `lib/models/palette.dart` and `lib/theme/`.**
+All colors resolve through `Palette extends ThemeExtension<Palette>` (`lib/models/palette.dart`) across **5 Themes** (`dark` default, `amoled`, `light`, `matrix`, `eink`), **High Contrast**, and **11 Curated iOS 27 Tonal Accents** (`blue`, `indigo`, `violet`, `rose`, `coral`, `orange`, `amber`, `green`, `teal`, `cyan`, `graphite`, with `migrateAccentKey` for legacy keys and `supportsCustomAccent = false` on `matrix` & `eink`). **Zero raw `Color(0x...)` literals are permitted outside `lib/models/palette.dart` and `lib/theme/`.****
 
 ### 2.1 Core Surface, Border & Ink Roles (Verified Hexes from `lib/models/palette.dart`)
 
@@ -75,7 +75,7 @@ All colors resolve through `Palette extends ThemeExtension<Palette>` (`lib/model
 | Warning / Paused | `orange` / `orangeSoft` | `#C46A00` | `#FF9500` | `#FF9F0A` | `orange.withValues(alpha: isLight ? 0.12 : 0.16)` |
 | Destructive / Alert | `red` / `redSoft` | `#D70015` | `#FA2D48` | `#FF453A` | `red.withValues(alpha: isLight ? 0.12 : 0.16)` |
 | Info / Neutral Accent | `blue` / `blueSoft` | `#007AFF` | `#007AFF` | `#0A84FF` | `blue.withValues(alpha: isLight ? 0.12 : 0.16)` |
-| Brand Interactive | `accent` / `onAccent` | `accentColorFor(name, 'light')` | `accentColorFor(name, 'dark')` | `accentColorFor(name, 'amoled')` | `onAccent`: `accent.computeLuminance() > 0.45 ? #000000 : #FFFFFF` |
+| Brand Interactive | `accent` / `onAccent` | `accentColorFor(name, 'light')` | `accentColorFor(name, 'dark')` | `accentColorFor(name, 'amoled')` | `onAccent`: `accent.computeLuminance() > 0.179 ? #000000 : #FFFFFF`; `accentSoft` & `accentGlassTint` |
 
 ### 2.3 `NkHabitTone` — Day-Tint / Night-Jewel Tokens *(Original Adaptation of Artefact `CardTone`)*
 Replaces hardcoded hexes in `lib/utils/category_service.dart:53-108` (`#007AFF`, `#5856D6`, `#AF52DE`, `#34C759`, `#FF2D55`, `#30B0C7`):
@@ -162,11 +162,12 @@ Retires `spacing4..spacing64` in `lib/utils/app_utils.dart:51-59` (278 legacy re
 | `rXs` | `6pt` | `BorderRadius` | Micro count badges, heatmap cells |
 | `rSm` | `8pt` | `ContinuousSquircleBorder` | Leading `32×32` icon tiles in `NkListTile` |
 | `rMd` | `12pt` | `BorderRadius` | Compact inputs, media thumbnails, chips |
-| `rButton` | `14pt` | `ContinuousSquircleBorder` | `NkButton` primary/secondary/destructive |
+| `nested` / `rButton` | `14pt` | `ContinuousSquircleBorder` | Nested cards, compact inputs, chips |
 | `rCardCompact` | `16pt` | `BorderRadius` (scrolling) / `Squircle` (static) | Compact timeline items, habit chips, toast pills |
-| `rCard` | `24pt` | `ContinuousSquircleBorder` (static) / `BorderRadius` (lists) | Standard grouped `NkCard`, dashboard containers |
-| `rSheet` / `rDialog` | `28pt` | `ContinuousSquircleBorder` | `NkSheetScaffold`, `AppSheet`, modal dialogs |
-| `rPill` | `999pt` | `StadiumBorder` / `BorderRadius.circular(999)` | `DynamicHeaderCapsule`, `Toolbar`, `NkPillSegmentedControl` |
+| `cardGrouped` | `20pt` | `ContinuousSquircleBorder` | Grouped settings cards, timeline cards |
+| `rCard` | `26pt` | `ContinuousSquircleBorder` (static) / `BorderRadius` (lists) | Standard standalone `NkCard`, dashboard containers |
+| `sheetOuter` / `rSheet` / `rDialog` | `28pt` | `ContinuousSquircleBorder` | `NkSheetScaffold`, `AppSheet`, modal dialogs |
+| `rPill` | `999pt` | `StadiumBorder` / `BorderRadius.circular(999)` | `NkButton` (default `isPill: true`), `DynamicHeaderCapsule`, `Toolbar`, `NkPillSegmentedControl` |
 
 > **Skia / Impeller Performance Rule *(from Artefact `Shapes.kt`)***: Use `ContinuousSquircleBorder` **only** on static or transform-animated surfaces (`NkSheetScaffold`, modal dialogs, `DynamicHeaderCapsule`, static `NkCard` settings groups). Inside high-velocity scrolling `ListView.builder` cells (`HistoryDialog`, `TimelineSessionCard`), use circular `BorderRadius` (`rCard` / `rCardCompact`) to avoid per-frame Skia path-mask re-uploads.
 
@@ -203,7 +204,7 @@ All UI code MUST compose from the canonical `design_system.dart` barrel. Legacy 
 | **`NkListTile`** | `SettingsRow`, `HigRow` | `minHeight >= 48dp`, `32×32` `rSm = 8pt` icon badge, `body` title, `subheadline`/`footnote` subtitle, trailing status/chevron, `PressableScale` + `NkFocusRing`. |
 | **`NkSwitchTile`** | `SettingsSwitchRow`, `HigSwitchRow` | Identical to `NkListTile` + **`NkIosSwitch`** (`62×32` stretchable capsule, fixing `Switch.adaptive` at `nk_list_tile.dart:283`) + `AppHaptics.selection()`. |
 | **`NkSubToggleRow`** *(new — BitChord adaptation)* | Flat indented switch rows | Parent-anchored dependent toggle: no leading icon, no top divider, tight `4pt` coupling under parent `NkSwitchTile`; auto-restores top divider/padding if isolated by search filtering inside **`NkSearchableCard`**. |
-| **`NkButton`** | Ad-hoc `FilledButton` / `Container` | Variants: `.primary`, `.secondary`, `.ghost`, `.destructive`; `52pt` regular / `40pt` small (`>= 48dp` hit box), `rButton = 14pt` squircle, `NkTokens.typography.callout`, `isLoading` state. |
+| **`NkButton`** | Ad-hoc `FilledButton` / `Container` | Variants: `.primary`, `.secondary`, `.ghost`, `.destructive`; `52pt` regular / `48pt` min interactive (`>= 48dp` hit box), `isPill: true` (`999pt` capsule default), `p.onAccent` foreground contrast, `NkTokens.typography.callout`, `isLoading` state. |
 | **`NkPillSegmentedControl`** | `SegmentedSetting` | Sliding pill thumb (`NkMotion.capsule`), `rPill`, `maxLines: 2` when `textScale > 1.15`, `AppHaptics.selection()`. |
 | **`NkEmptyState`** | `HIGEmptyState` | Circle-tinted icon (`64×64`), `title2` headline, `footnote` description, optional `NkButton.secondary` CTA, `compact` mode. |
 | **`NkBottomBarTapGuard`** *(new — BitChord adaptation)* | Unprotected bottom home gap | `8pt` `HitTestBehavior.opaque` pointer buffer above `Toolbar` / `HomeMinimalToolbarCapsule` / `UndoToast` preventing phantom home-screen chronometer logs. |

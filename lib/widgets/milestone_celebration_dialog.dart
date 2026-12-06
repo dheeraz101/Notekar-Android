@@ -1,3 +1,5 @@
+import 'package:notekar/widgets/design_system/design_system.dart';
+import 'package:flutter/cupertino.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -78,7 +80,7 @@ Future<void> showGodModeUnlockCelebrationDialog({
                         ),
                         alignment: Alignment.center,
                         child: const Icon(
-                          Icons.auto_awesome_rounded,
+                          CupertinoIcons.sparkles,
                           color: Colors.white,
                           size: 38,
                         ),
@@ -129,18 +131,10 @@ Future<void> showGodModeUnlockCelebrationDialog({
                       Row(
                         children: [
                           Expanded(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFFFD600),
-                                foregroundColor: Colors.black,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                              ),
+                            child: NkButton.primary(
+                              p: p,
+                              label: 'Explore God Mode',
+                              fullWidth: true,
                               onPressed: () {
                                 Navigator.of(
                                   context,
@@ -148,13 +142,6 @@ Future<void> showGodModeUnlockCelebrationDialog({
                                 ).pop();
                                 onOpenGodMode?.call();
                               },
-                              child: const Text(
-                                'Explore God Mode',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 15,
-                                ),
-                              ),
                             ),
                           ),
                         ],
@@ -240,7 +227,7 @@ Future<void> showGoalCompletionCelebrationDialog({
                         ),
                         alignment: Alignment.center,
                         child: const Icon(
-                          Icons.military_tech_rounded,
+                          CupertinoIcons.rosette,
                           color: Colors.white,
                           size: 40,
                         ),
@@ -459,67 +446,35 @@ Future<void> showMilestoneUnlockDialog({
                       Row(
                         children: [
                           Expanded(
-                            child: SizedBox(
-                              height: 48,
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(color: p.border),
-                                  foregroundColor: p.text,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                onPressed: () => Navigator.pop(context),
-                                icon: const Icon(Icons.check_rounded, size: 20),
-                                label: Text(
-                                  'Done'.localized(context),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
+                            child: NkButton.secondary(
+                              p: p,
+                              label: 'Done'.localized(context),
+                              icon: CupertinoIcons.checkmark,
+                              fullWidth: true,
+                              onPressed: () => Navigator.pop(context),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: SizedBox(
-                              height: 48,
-                              child: FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: p.orange,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                onPressed: () {
-                                  Navigator.pop(context);
-                                  showModalBottomSheet<void>(
-                                    context: context,
-                                    isScrollControlled: true,
-                                    backgroundColor: Colors.transparent,
-                                    builder: (context) {
-                                      return ShareableMilestoneSheet(
-                                        p: p,
-                                        milestoneTitle: title,
-                                        dayLabel: milestone.dayLabel,
-                                        streakDays: streakDays,
-                                      );
-                                    },
-                                  );
-                                },
-                                icon: const Icon(Icons.share_rounded, size: 18),
-                                label: Text(
-                                  'Share'.localized(context),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
+                            child: NkButton.primary(
+                              p: p,
+                              label: 'Share'.localized(context),
+                              icon: CupertinoIcons.share,
+                              fullWidth: true,
+                              onPressed: () {
+                                Navigator.pop(context);
+                                AppSheet.show<void>(
+                                  context: context,
+                                  builder: (context) {
+                                    return ShareableMilestoneSheet(
+                                      p: p,
+                                      milestoneTitle: title,
+                                      dayLabel: milestone.dayLabel,
+                                      streakDays: streakDays,
+                                    );
+                                  },
+                                );
+                              },
                             ),
                           ),
                         ],
@@ -590,7 +545,7 @@ class _AnimatedTrophyBadgeState extends State<_AnimatedTrophyBadge>
             ],
           ),
           child: const Center(
-            child: Icon(Icons.terrain_rounded, color: Colors.white, size: 46),
+            child: Icon(CupertinoIcons.flame, color: Colors.white, size: 46),
           ),
         );
       },

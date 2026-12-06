@@ -143,7 +143,7 @@ void main() {
         expect(find.text('1 of 2'), findsOneWidget);
 
         // Tap next '>'
-        await tester.tap(find.byIcon(Icons.arrow_forward_ios_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.chevron_forward));
         await tester.pumpAndSettle();
 
         expect(find.textContaining('I CAN AND I WILL'), findsOneWidget);

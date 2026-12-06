@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/checkpoint_session_sheet.dart';
@@ -307,11 +308,11 @@ Do not forget ~~deprecated steps~~.
         expect(find.textContaining('~~deprecated steps~~'), findsNothing);
 
         // Checkboxes
+        expect(find.byIcon(CupertinoIcons.square), findsOneWidget);
         expect(
-          find.byIcon(Icons.check_box_outline_blank_rounded),
+          find.byIcon(CupertinoIcons.checkmark_square_fill),
           findsOneWidget,
         );
-        expect(find.byIcon(Icons.check_box_rounded), findsOneWidget);
         expect(find.textContaining('First task'), findsOneWidget);
         expect(find.textContaining('Completed task'), findsOneWidget);
 
@@ -373,7 +374,7 @@ Do not forget ~~deprecated steps~~.
         expect(find.text('1 of 3'), findsOneWidget);
 
         // Tap Next Note (>) on bottom bar
-        await tester.tap(find.byIcon(Icons.arrow_forward_ios_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.chevron_forward));
         await tester.pumpAndSettle();
 
         // Verify Note 2 is displayed
@@ -385,7 +386,7 @@ Do not forget ~~deprecated steps~~.
         expect(find.text('2 of 3'), findsOneWidget);
 
         // Tap Next Note (>) to reach Note 3
-        await tester.tap(find.byIcon(Icons.arrow_forward_ios_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.chevron_forward));
         await tester.pumpAndSettle();
 
         // Verify Note 3 is displayed
@@ -397,12 +398,12 @@ Do not forget ~~deprecated steps~~.
         expect(find.text('3 of 3'), findsOneWidget);
 
         // Tap Next Note again on boundary (should stay on 3 of 3)
-        await tester.tap(find.byIcon(Icons.arrow_forward_ios_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.chevron_forward));
         await tester.pumpAndSettle();
         expect(find.text('3 of 3'), findsOneWidget);
 
         // Tap Previous Note (<) to go back to Note 2
-        await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.chevron_back));
         await tester.pumpAndSettle();
         expect(find.text('Code Review'), findsOneWidget);
         expect(find.text('2 of 3'), findsOneWidget);

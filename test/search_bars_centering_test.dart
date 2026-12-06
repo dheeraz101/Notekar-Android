@@ -160,7 +160,7 @@ void main() {
         final looseIcon = tester.firstRenderObject<RenderBox>(
           find.descendant(
             of: find.byKey(const ValueKey('notes_loose')),
-            matching: find.byIcon(Icons.search_rounded),
+            matching: find.byIcon(CupertinoIcons.search),
           ),
         );
         final looseIconCenterY =
@@ -183,7 +183,7 @@ void main() {
         final tightIcon = tester.firstRenderObject<RenderBox>(
           find.descendant(
             of: find.byKey(const ValueKey('notes_tight_60')),
-            matching: find.byIcon(Icons.search_rounded),
+            matching: find.byIcon(CupertinoIcons.search),
           ),
         );
         final tightIconCenterY =
@@ -199,7 +199,7 @@ void main() {
         final tightClose = tester.firstRenderObject<RenderBox>(
           find.descendant(
             of: find.byKey(const ValueKey('notes_tight_60')),
-            matching: find.byIcon(Icons.close_rounded),
+            matching: find.byIcon(CupertinoIcons.xmark),
           ),
         );
         final tightCloseCenterY =

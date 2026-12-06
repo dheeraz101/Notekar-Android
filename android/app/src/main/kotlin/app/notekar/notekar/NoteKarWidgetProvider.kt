@@ -91,6 +91,8 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
         const val KEY_AVAILABLE_CATEGORIES = "available_categories"
         const val KEY_SOBRIETY_START_TS = "sobriety_start_ts"
         const val KEY_LAST_PHOTO_PATH = "last_photo_path"
+        const val KEY_LAST_VIDEO_PATH = "last_video_path"
+        const val KEY_LAST_VIDEO_DURATION_MS = "last_video_duration_ms"
 
         fun launchIntent(
             context: Context,
@@ -179,7 +181,10 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
             goalId: String? = null,
             imagePath: String? = null,
             voicePath: String? = null,
-            voiceDurationMs: Long? = null
+            voiceDurationMs: Long? = null,
+            videoPath: String? = null,
+            videoDurationMs: Int? = null,
+            videoThumbnailPath: String? = null
         ) {
             val now = System.currentTimeMillis()
             val json = org.json.JSONObject().apply {
@@ -202,6 +207,15 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                 }
                 if (voiceDurationMs != null && voiceDurationMs > 0) {
                     put("voiceDurationMs", voiceDurationMs)
+                }
+                if (!videoPath.isNullOrEmpty()) {
+                    put("videoPath", videoPath)
+                }
+                if (videoDurationMs != null && videoDurationMs > 0) {
+                    put("videoDurationMs", videoDurationMs)
+                }
+                if (!videoThumbnailPath.isNullOrEmpty()) {
+                    put("videoThumbnailPath", videoThumbnailPath)
                 }
             }
             val logString = json.toString()
@@ -229,12 +243,23 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                 "single"
             }
 
+            val existingHistory = widgetPrefs.getString(KEY_HISTORY, "") ?: ""
+            val historyItems = if (existingHistory.isEmpty()) {
+                mutableListOf()
+            } else {
+                existingHistory.split("\n").toMutableList()
+            }
+            val cleanNote = note.replace("\n", " ").replace("|", " ").trim()
+            historyItems.add(0, "$now|$type|$cleanNote")
+            val newHistory = historyItems.take(5).joinToString("\n")
+
             val editor = widgetPrefs.edit()
                 .putInt(KEY_TODAY_COUNT, todayCount + 1)
                 .putString(KEY_NEXT_ACTION, newNextAction)
                 .putLong(KEY_LAST_TIMESTAMP, now)
                 .putBoolean(KEY_HAS_MOMENTS, true)
                 .putString(KEY_LAST_TYPE, type)
+                .putString(KEY_HISTORY, newHistory)
 
             if (type == "in" || type == "out") {
                 editor.putBoolean(KEY_IS_PAUSED, false)
@@ -250,7 +275,9 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
 
             // Notify running foreground activity
             MainActivity.notifyBackgroundLogRecorded()
-            Toast.makeText(context, "⚡ Logged to NoteKar", Toast.LENGTH_SHORT).show()
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                Toast.makeText(context.applicationContext, "⚡ Logged to NoteKar", Toast.LENGTH_SHORT).show()
+            }
         }
 
         fun oldPerformBackgroundLog(context: Context, type: String, note: String = "") {
@@ -354,7 +381,9 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                 "out" -> "OUT"
                 else -> "Moment"
             }
-            Toast.makeText(context, "Logged $label successfully", Toast.LENGTH_SHORT).show()
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                Toast.makeText(context.applicationContext, "Logged $label successfully", Toast.LENGTH_SHORT).show()
+            }
         }
 
         fun togglePauseResume(context: Context) {
@@ -390,7 +419,9 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                     .remove("flutter.m-paused-at")
                     .apply()
 
-                Toast.makeText(context, "Session Resumed", Toast.LENGTH_SHORT).show()
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    Toast.makeText(context.applicationContext, "Session Resumed", Toast.LENGTH_SHORT).show()
+                }
             } else {
                 prefs.edit()
                     .putBoolean(KEY_IS_PAUSED, true)
@@ -404,7 +435,9 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                     .putLong("flutter.m-paused-at", now)
                     .apply()
 
-                Toast.makeText(context, "Session Paused", Toast.LENGTH_SHORT).show()
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    Toast.makeText(context.applicationContext, "Session Paused", Toast.LENGTH_SHORT).show()
+                }
             }
 
             updateAllWidgets(context)
@@ -442,10 +475,21 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.notekar_widget)
 
             // Normal Layout Binding
-            views.setViewVisibility(R.id.widget_in, View.VISIBLE)
-            views.setViewVisibility(R.id.widget_out, View.VISIBLE)
+            if (mode == "single") {
+                views.setViewVisibility(R.id.widget_in_out_row, View.GONE)
+            } else {
+                views.setViewVisibility(R.id.widget_in_out_row, View.VISIBLE)
+            }
             views.setTextViewText(R.id.widget_single, "TAP")
             views.setTextViewText(R.id.widget_note, "NOTE")
+
+            val focusRatio = prefs.getInt(KEY_FOCUS_RATIO, 0)
+            if (focusRatio > 0) {
+                views.setViewVisibility(R.id.widget_focus_pill, View.VISIBLE)
+                views.setTextViewText(R.id.widget_focus_pill, "$focusRatio% Focus")
+            } else {
+                views.setViewVisibility(R.id.widget_focus_pill, View.GONE)
+            }
 
             val modeText = if (isCurrentlyIn && isPaused) {
                 "PAUSED • ${activeCategory.uppercase(Locale.ROOT)}"
@@ -588,6 +632,19 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                 launchQuickNoteActivityIntent(context, appWidgetId + 40)
             )
 
+            val captureIntent = Intent(context, CaptureAliveActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            views.setOnClickPendingIntent(
+                R.id.widget_capture,
+                PendingIntent.getActivity(
+                    context,
+                    appWidgetId + 50,
+                    captureIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+
             manager.updateAppWidget(appWidgetId, views)
         }
 
@@ -614,27 +671,7 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                 SobrietyWidgetProvider.updateWidget(context, manager, id)
             }
 
-            // 3. Update Life Audit Widgets
-            val lifeAuditComponent = ComponentName(
-                context,
-                LifeAuditWidgetProvider::class.java
-            )
-            val lifeAuditIds = manager.getAppWidgetIds(lifeAuditComponent)
-            for (id in lifeAuditIds) {
-                LifeAuditWidgetProvider.updateWidget(context, manager, id)
-            }
-
-            // 4. Update Minimal Sobriety Widgets
-            val minimalSobrietyComponent = ComponentName(
-                context,
-                MinimalSobrietyWidgetProvider::class.java
-            )
-            val minimalSobrietyIds = manager.getAppWidgetIds(minimalSobrietyComponent)
-            for (id in minimalSobrietyIds) {
-                MinimalSobrietyWidgetProvider.updateWidget(context, manager, id)
-            }
-
-            // 5. Update Instant Camera Widgets
+            // 3. Update Capture Alive Widgets
             val instantCameraComponent = ComponentName(
                 context,
                 InstantCameraWidgetProvider::class.java
@@ -644,7 +681,7 @@ class NoteKarWidgetProvider : AppWidgetProvider() {
                 InstantCameraWidgetProvider.updateWidget(context, manager, id)
             }
 
-            // 6. Update Fast Session Widgets
+            // 4. Update Fast Session Widgets
             val sessionComponent = ComponentName(
                 context,
                 SessionWidgetProvider::class.java

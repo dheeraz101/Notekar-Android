@@ -1,7 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/digital_wellbeing_service.dart';
-import 'package:notekar/theme/app_tokens.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 /// Card rendering Android Digital Wellbeing metrics contrasted with NoteKar's
@@ -94,7 +95,7 @@ class _DigitalWellbeingCardState extends State<DigitalWellbeingCard>
                   borderRadius: NkTokens.radii.md,
                 ),
                 child: Icon(
-                  Icons.hourglass_top_rounded,
+                  CupertinoIcons.hourglass,
                   color: p.accent,
                   size: 20,
                 ),
@@ -115,11 +116,7 @@ class _DigitalWellbeingCardState extends State<DigitalWellbeingCard>
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        Icon(
-                          Icons.lock_outline_rounded,
-                          size: 11,
-                          color: p.text2,
-                        ),
+                        Icon(NkIcons.lock, size: 11, color: p.text2),
                         const SizedBox(width: 4),
                         Text(
                           '100% On-Device · Zero Network Access',
@@ -192,7 +189,7 @@ class _DigitalWellbeingCardState extends State<DigitalWellbeingCard>
                             ),
                           ),
                         )
-                      : Icon(Icons.refresh_rounded, color: p.text2, size: 18),
+                      : Icon(CupertinoIcons.refresh, color: p.text2, size: 18),
                 ),
               ),
             ],
@@ -247,7 +244,7 @@ class _DigitalWellbeingCardState extends State<DigitalWellbeingCard>
                   borderRadius: NkTokens.radii.sm,
                 ),
                 child: Icon(
-                  Icons.pie_chart_outline_rounded,
+                  CupertinoIcons.chart_pie,
                   color: p.accent,
                   size: 17,
                 ),
@@ -292,7 +289,7 @@ class _DigitalWellbeingCardState extends State<DigitalWellbeingCard>
                             ),
                           ),
                         )
-                      : Icon(Icons.refresh_rounded, color: p.text2, size: 15),
+                      : Icon(CupertinoIcons.refresh, color: p.text2, size: 15),
                 ),
               ),
             ],
@@ -391,7 +388,7 @@ class _DigitalWellbeingCardState extends State<DigitalWellbeingCard>
             children: [
               Row(
                 children: [
-                  Icon(Icons.lock_open_rounded, size: 14, color: p.text2),
+                  Icon(NkIcons.lockOpen, size: 14, color: p.text2),
                   const SizedBox(width: 5),
                   Text(
                     '${snapshot.unlockCount} pickups',
@@ -405,7 +402,7 @@ class _DigitalWellbeingCardState extends State<DigitalWellbeingCard>
               ),
               Row(
                 children: [
-                  Icon(Icons.touch_app_rounded, size: 14, color: p.text2),
+                  Icon(CupertinoIcons.hand_draw, size: 14, color: p.text2),
                   const SizedBox(width: 5),
                   Text(
                     '${widget.todayMomentsCount} moments logged',

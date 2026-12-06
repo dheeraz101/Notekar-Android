@@ -326,11 +326,23 @@ class RemoteNoticeReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
+            val customView = android.widget.RemoteViews(
+                context.packageName,
+                R.layout.notekar_ios27_notification
+            ).apply {
+                setTextViewText(R.id.nk_notif_pill, "NOTICE")
+                setTextViewText(R.id.nk_notif_title, title)
+                setTextViewText(R.id.nk_notif_body, body)
+                setViewVisibility(R.id.nk_notif_chronometer, android.view.View.GONE)
+            }
+
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_notekar)
                 .setContentTitle(title)
                 .setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setCustomContentView(customView)
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setColorized(false)
                 .setContentIntent(openApp)
                 .setAutoCancel(true)
                 .addAction(

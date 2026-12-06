@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
@@ -494,7 +495,7 @@ class UserProfileService extends ChangeNotifier {
       content = _buildFallbackMonogram(p, size);
     } else {
       content = Center(
-        child: Icon(Icons.person_rounded, size: size * 0.52, color: p.accent),
+        child: Icon(CupertinoIcons.person, size: size * 0.52, color: p.accent),
       );
     }
 

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/daily_wrapup_sheet.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/screens/executive_intelligence_hub_screen.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/moment_repository.dart';
@@ -96,10 +97,13 @@ class _LoggingSettingsPageState extends State<LoggingSettingsPage> {
 
   Future<void> _loadPreferences() async {
     final prefs = await SharedPreferences.getInstance();
+    final savedConcurrency = prefs.getString('timer_concurrency_mode');
+    final legacyExclusive = prefs.getBool('goals_exclusive_mode');
     if (mounted) {
       setState(() {
         _concurrencyMode =
-            prefs.getString('timer_concurrency_mode') ?? 'exclusive';
+            savedConcurrency ??
+            ((legacyExclusive ?? true) ? 'exclusive' : 'parallel');
       });
     }
   }
@@ -135,16 +139,18 @@ class _LoggingSettingsPageState extends State<LoggingSettingsPage> {
             SettingsRow(
               p: p,
               icon: CupertinoIcons.chart_bar_square,
-              title: 'Dashboard'.localized(context),
+              title: 'Intelligence Hub'.localized(context),
               status: '$entriesCount ${'Logs'.localized(context)}',
               color: p.accent,
-              onTap: () => onOpenCategory('Dashboard', parent: 'Logging'),
+              onTap: () => Navigator.of(
+                context,
+              ).push(ExecutiveIntelligenceHubScreen.route()),
             ),
             SettingsRow(
               p: p,
               icon: CupertinoIcons.hourglass,
               title: 'Life Audit'.localized(context),
-              status: 'Time Wastage'.localized(context),
+              status: '24h Baseline'.localized(context),
               color: p.red,
               onTap: () => onOpenCategory('Life Audit', parent: 'Logging'),
             ),
@@ -153,7 +159,7 @@ class _LoggingSettingsPageState extends State<LoggingSettingsPage> {
         SettingsPageDescription(
           p: p,
           text:
-              'Executive activity intelligence, time wastage auditing, 24-hour baseline accounting, and mortality insights.'
+              'Executive activity intelligence, 24-hour baseline accounting, and mortality insights.'
                   .localized(context),
         ),
         const SizedBox(height: 12),
@@ -210,14 +216,6 @@ class _LoggingSettingsPageState extends State<LoggingSettingsPage> {
               status: remindersStatus,
               color: p.accent,
               onTap: () => onOpenCategory('Reminders', parent: 'Logging'),
-            ),
-            SettingsRow(
-              p: p,
-              icon: CupertinoIcons.arrow_up_doc,
-              title: 'Backup & Export'.localized(context),
-              status: 'Data'.localized(context),
-              color: p.green,
-              onTap: () => onOpenCategory('Backup & Export', parent: 'Logging'),
             ),
             SettingsRow(
               p: p,
@@ -331,6 +329,7 @@ class _LoggingSettingsPageState extends State<LoggingSettingsPage> {
           children: [
             SegmentedSetting(
               p: p,
+              embedded: true,
               title: 'Timer Concurrency'.localized(context),
               subtitle: 'Auto-pause previous timer on mode switch'.localized(
                 context,
@@ -340,6 +339,10 @@ class _LoggingSettingsPageState extends State<LoggingSettingsPage> {
               onChanged: (newMode) async {
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.setString('timer_concurrency_mode', newMode);
+                await prefs.setBool(
+                  'goals_exclusive_mode',
+                  newMode == 'exclusive',
+                );
                 if (mounted) setState(() => _concurrencyMode = newMode);
               },
             ),
@@ -438,10 +441,10 @@ class _NotificationPreviewCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(5),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(
+                child: Icon(
                   CupertinoIcons.clock_fill,
                   size: 10,
-                  color: Colors.white,
+                  color: p.onAccent,
                 ),
               ),
               const SizedBox(width: 7),
@@ -486,70 +489,78 @@ class _NotificationPreviewCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
 
-          // Action Chips
-          Row(
+          // Action Chips (matches native 3-action layout: Log OUT, Pause, Capture)
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: p.accent.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(CupertinoIcons.square_fill, size: 9, color: p.accent),
-                    const SizedBox(width: 5),
-                    Text(
-                      'Check Out'.localized(context),
-                      style: TextStyle(
-                        color: p.accent,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
+              _PreviewActionChip(
+                icon: CupertinoIcons.stop_fill,
+                label: 'Log OUT'.localized(context),
+                bgColor: p.accent.withValues(alpha: 0.14),
+                fgColor: p.accent,
+                fontWeight: FontWeight.w700,
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: p.surface3,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: p.border),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      quickNoteEnabled
-                          ? CupertinoIcons.pencil_circle
-                          : CupertinoIcons.bolt_fill,
-                      size: 10,
-                      color: p.text,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      (quickNoteEnabled ? 'Quick Note' : 'Quick Log').localized(
-                        context,
-                      ),
-                      style: TextStyle(
-                        color: p.text,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
+              _PreviewActionChip(
+                icon: CupertinoIcons.pause_fill,
+                label: 'Pause'.localized(context),
+                bgColor: p.surface3,
+                fgColor: p.text,
+                borderColor: p.border,
+              ),
+              _PreviewActionChip(
+                icon: CupertinoIcons.camera_fill,
+                label: 'Capture'.localized(context),
+                bgColor: p.surface3,
+                fgColor: p.text,
+                borderColor: p.border,
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviewActionChip extends StatelessWidget {
+  const _PreviewActionChip({
+    required this.icon,
+    required this.label,
+    required this.bgColor,
+    required this.fgColor,
+    this.borderColor,
+    this.fontWeight = FontWeight.w600,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color bgColor;
+  final Color fgColor;
+  final Color? borderColor;
+  final FontWeight fontWeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(8),
+        border: borderColor != null ? Border.all(color: borderColor!) : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: fgColor),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: fgColor,
+              fontSize: 11,
+              fontWeight: fontWeight,
+            ),
           ),
         ],
       ),

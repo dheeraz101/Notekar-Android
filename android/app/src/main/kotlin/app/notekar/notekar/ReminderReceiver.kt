@@ -488,34 +488,12 @@ class ReminderReceiver : BroadcastReceiver() {
             val notificationManager =
                 context.getSystemService(NotificationManager::class.java) ?: return
             val isReflection = reminderId.contains("reflection")
-            val targetChannelId = if (isReflection) REFLECTION_CHANNEL_ID else CHANNEL_ID
-            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channelName = if (isReflection) "Time Reflection Alarms" else "Reminders"
-                val channelDesc =
-                    if (isReflection) "Full-screen hourly mindfulness & time reflection alerts" else "NoteKar logging reminders"
-                val channel = NotificationChannel(
-                    targetChannelId,
-                    channelName,
-                    NotificationManager.IMPORTANCE_HIGH
-                ).apply {
-                    description = channelDesc
-                    enableLights(true)
-                    enableVibration(true)
-                    lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
-                    if (isReflection) {
-                        setBypassDnd(true)
-                        val audioAttributes = AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build()
-                        setSound(soundUri, audioAttributes)
-                    }
-                }
-                notificationManager.createNotificationChannel(channel)
+            val targetChannelId = if (isReflection) {
+                NotificationConsistencyManager.CHANNEL_REFLECTION_ALARMS
+            } else {
+                NotificationConsistencyManager.CHANNEL_DEFAULT_REMINDERS
             }
+            NotificationConsistencyManager.setupChannels(context)
 
             val notificationId = NOTIFICATION_ID_BASE + Math.abs(reminderId.hashCode() % 1000)
 
@@ -546,11 +524,26 @@ class ReminderReceiver : BroadcastReceiver() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
+            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+
+            val customView = android.widget.RemoteViews(
+                context.packageName,
+                R.layout.notekar_ios27_notification
+            ).apply {
+                setTextViewText(R.id.nk_notif_pill, if (isReflection) "REFLECT" else "REMINDER")
+                setTextViewText(R.id.nk_notif_title, title)
+                setTextViewText(R.id.nk_notif_body, body)
+                setViewVisibility(R.id.nk_notif_chronometer, android.view.View.GONE)
+            }
+
             val builder = NotificationCompat.Builder(context, targetChannelId)
                 .setSmallIcon(R.drawable.ic_stat_notekar)
                 .setContentTitle(title)
                 .setContentText(body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setCustomContentView(customView)
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setColorized(false)
                 .setContentIntent(openPending)
                 .setAutoCancel(true)
                 .setSound(soundUri)

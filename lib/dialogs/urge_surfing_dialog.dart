@@ -1,7 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -307,27 +308,21 @@ class _UrgeSurfingDialogState extends State<UrgeSurfingDialog>
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 20),
-            SizedBox(
-              height: 48,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: _isActive ? p.red : p.accent,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
+            _isActive
+                ? NkButton.destructive(
+                    p: p,
+                    label: 'Pause Timer'.localized(context),
+                    icon: NkIcons.stop,
+                    isPill: true,
+                    onPressed: _stopBreathing,
+                  )
+                : NkButton.primary(
+                    p: p,
+                    label: 'Start 60s Breathing Session'.localized(context),
+                    icon: NkIcons.play,
+                    isPill: true,
+                    onPressed: _startBreathing,
                   ),
-                ),
-                onPressed: _isActive ? _stopBreathing : _startBreathing,
-                icon: Icon(
-                  _isActive ? Icons.stop_rounded : Icons.play_arrow_rounded,
-                ),
-                label: Text(
-                  (_isActive ? 'Pause Timer' : 'Start 60s Breathing Session')
-                      .localized(context),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
           ] else ...[
             // Grounding 5-4-3-2-1
             Container(
@@ -388,35 +383,25 @@ class _UrgeSurfingDialogState extends State<UrgeSurfingDialog>
               ),
             ),
             const SizedBox(height: 20),
-            SizedBox(
-              height: 48,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: p.accent,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-                onPressed: () {
-                  AppHaptics.light();
-                  setState(() {
-                    if (_groundingStep > 1) {
-                      _groundingStep--;
-                    } else {
-                      _groundingStep = 5;
-                      AppHaptics.heavy();
-                    }
-                  });
-                },
-                child: Text(
+            NkButton.primary(
+              p: p,
+              label:
                   (_groundingStep > 1
                           ? 'Next Grounding Sense'
                           : 'Reset Technique')
                       .localized(context),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
+              isPill: true,
+              onPressed: () {
+                AppHaptics.light();
+                setState(() {
+                  if (_groundingStep > 1) {
+                    _groundingStep--;
+                  } else {
+                    _groundingStep = 5;
+                    AppHaptics.heavy();
+                  }
+                });
+              },
             ),
           ],
           const SizedBox(height: 12),
@@ -428,17 +413,17 @@ class _UrgeSurfingDialogState extends State<UrgeSurfingDialog>
   IconData _getGroundingIcon(int step) {
     switch (step) {
       case 5:
-        return Icons.visibility_rounded;
+        return CupertinoIcons.eye_fill;
       case 4:
-        return Icons.draw_rounded;
+        return CupertinoIcons.hand_raised_fill;
       case 3:
-        return Icons.volume_up_rounded;
+        return CupertinoIcons.speaker_2_fill;
       case 2:
-        return Icons.air_rounded;
+        return CupertinoIcons.wind;
       case 1:
-        return Icons.favorite_rounded;
+        return CupertinoIcons.heart_fill;
       default:
-        return Icons.circle_outlined;
+        return CupertinoIcons.circle;
     }
   }
 }

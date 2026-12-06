@@ -1,9 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
+        android:shortcutId="capture_alive"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_capture_alive"
+        android:shortcutShortLabel="@string/shortcut_capture_alive_short"
+        android:shortcutLongLabel="@string/shortcut_capture_alive_long">
+        <intent
+            android:action="app.notekar.notekar.ACTION_CAPTURE_ALIVE"
+            android:targetPackage="app.notekar.notekar"
+            android:targetClass="app.notekar.notekar.CaptureAliveActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_quick_note"
+        android:shortcutShortLabel="@string/shortcut_quick_note_short"
+        android:shortcutLongLabel="@string/shortcut_quick_note_long">
+        <intent
+            android:action="app.notekar.notekar.ACTION_QUICK_NOTE"
+            android:targetPackage="app.notekar.notekar"
+            android:targetClass="app.notekar.notekar.QuickNoteActivity" />
+    </shortcut>
+    <shortcut
         android:shortcutId="quick_session"
         android:enabled="true"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/ic_notif_play"
         android:shortcutShortLabel="@string/shortcut_quick_session_short"
         android:shortcutLongLabel="@string/shortcut_quick_session_long">
         <intent
@@ -12,20 +34,9 @@
             android:targetClass="app.notekar.notekar.MainActivity" />
     </shortcut>
     <shortcut
-        android:shortcutId="log_past_moment"
-        android:enabled="true"
-        android:icon="@mipmap/ic_launcher"
-        android:shortcutShortLabel="@string/shortcut_log_past_moment_short"
-        android:shortcutLongLabel="@string/shortcut_log_past_moment_long">
-        <intent
-            android:action="app.notekar.notekar.ACTION_MANUAL_ENTRY"
-            android:targetPackage="app.notekar.notekar"
-            android:targetClass="app.notekar.notekar.MainActivity" />
-    </shortcut>
-    <shortcut
         android:shortcutId="open_search"
         android:enabled="true"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/ic_stat_notekar"
         android:shortcutShortLabel="@string/shortcut_search_short"
         android:shortcutLongLabel="@string/shortcut_search_long">
         <intent

@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -131,7 +133,7 @@ class _PinSetupWidgetState extends State<PinSetupWidget>
       children: [
         const SizedBox(height: 36),
         Icon(
-          Icons.shield_outlined,
+          CupertinoIcons.shield,
           color: _isCorrect
               ? p.green
               : (_hasError ? p.red : (isDark ? Colors.white : Colors.black87)),
@@ -252,7 +254,7 @@ class _PinSetupWidgetState extends State<PinSetupWidget>
                         customBorder: const CircleBorder(),
                         child: Center(
                           child: Icon(
-                            Icons.backspace_outlined,
+                            CupertinoIcons.delete_left,
                             color: textCol.withValues(alpha: 0.8),
                             size: 20,
                           ),
@@ -297,7 +299,11 @@ class _PinSetupWidgetState extends State<PinSetupWidget>
               width: 1.5,
             ),
           ),
-          child: Icon(Icons.warning_amber_rounded, color: p.red, size: 48),
+          child: Icon(
+            CupertinoIcons.exclamationmark_triangle,
+            color: p.red,
+            size: 48,
+          ),
         ),
         const SizedBox(height: 32),
         Text(
@@ -572,12 +578,9 @@ class _PinSetupWidgetState extends State<PinSetupWidget>
           child: Center(
             child: Text(
               digit,
-              style: TextStyle(
-                color: txtColor.withValues(alpha: enabled ? 1.0 : 0.25),
-                fontSize: 32,
-                fontWeight: FontWeight.w300,
-                fontFamily: 'Inter',
-              ),
+              style: NkTokens.typography
+                  .largeTitle(txtColor.withValues(alpha: enabled ? 1.0 : 0.25))
+                  .copyWith(fontSize: 32, fontWeight: FontWeight.w300),
             ),
           ),
         ),

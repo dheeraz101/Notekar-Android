@@ -5,7 +5,7 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/digital_wellbeing_service.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 class AppPermissionsSettingsPage extends StatefulWidget {
   const AppPermissionsSettingsPage({super.key, required this.p});
@@ -277,9 +277,11 @@ class _AppPermissionsSettingsPageState extends State<AppPermissionsSettingsPage>
                   ],
                 ),
               ),
-              IconButton(
-                icon: const Icon(CupertinoIcons.arrow_clockwise, size: 18),
-                color: p.text2,
+              NkIconButton(
+                p: p,
+                icon: CupertinoIcons.arrow_clockwise,
+                iconSize: 18,
+                iconColor: p.text2,
                 tooltip: 'Refresh Status',
                 onPressed: _checkAllPermissions,
               ),
@@ -390,21 +392,12 @@ class _AppPermissionsSettingsPageState extends State<AppPermissionsSettingsPage>
         // 6. Action Button: Open Android System App Settings
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: OutlinedButton.icon(
+          child: NkButton.secondary(
+            p: p,
+            label: 'Open System App Settings'.localized(context),
+            icon: CupertinoIcons.gear_alt_fill,
+            isPill: true,
             onPressed: () => _requestPermission('settings'),
-            icon: const Icon(CupertinoIcons.gear_alt_fill, size: 16),
-            label: Text(
-              'Open System App Settings'.localized(context),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: p.text,
-              side: BorderSide(color: p.border.withValues(alpha: 0.6)),
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-            ),
           ),
         ),
 
@@ -486,13 +479,13 @@ class _AppPermissionsSettingsPageState extends State<AppPermissionsSettingsPage>
                         alignment: Alignment.centerLeft,
                         child: Text(
                           permissionTag,
-                          style: TextStyle(
-                            color: p.text3,
-                            fontSize: 9.5,
-                            fontFamily: 'monospace',
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.2,
-                          ),
+                          style: NkTokens.typography
+                              .caption2(p.text3)
+                              .copyWith(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.2,
+                              ),
                         ),
                       ),
                     ),

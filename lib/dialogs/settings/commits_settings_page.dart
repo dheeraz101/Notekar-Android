@@ -8,6 +8,7 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/update_service.dart';
 import 'package:notekar/widgets/common_elements.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -370,11 +371,9 @@ class CommitsSettingsPageState extends State<CommitsSettingsPage> {
                                 ),
                                 child: Text(
                                   shortSha,
-                                  style: TextStyle(
-                                    color: p.text3,
-                                    fontSize: 9.5,
-                                    fontFamily: 'monospace',
-                                  ),
+                                  style: NkTokens.typography
+                                      .caption2(p.text3)
+                                      .copyWith(fontSize: 9.5),
                                 ),
                               ),
                               const Spacer(),

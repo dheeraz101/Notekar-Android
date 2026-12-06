@@ -1,6 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/glass.dart';
@@ -84,7 +85,7 @@ class _UpdatePermissionSheetState extends State<UpdatePermissionSheet>
 
             // Card 1: Notification Permission
             _buildSetupCard(
-              icon: Icons.notifications_active_rounded,
+              icon: NkIcons.bell,
               title: 'Push Alerts & Notices'.localized(context),
               subtitle:
                   'Notifies you immediately when new releases are compiled.'
@@ -105,7 +106,7 @@ class _UpdatePermissionSheetState extends State<UpdatePermissionSheet>
 
             // Card 2: Install Unknown Apps Permission
             _buildSetupCard(
-              icon: Icons.install_mobile_rounded,
+              icon: CupertinoIcons.arrow_down_circle,
               title: 'Allow App Installation'.localized(context),
               subtitle:
                   'Required by Android to launch the system package archive installer for downloaded APKs.'
@@ -121,26 +122,15 @@ class _UpdatePermissionSheetState extends State<UpdatePermissionSheet>
             ),
             const SizedBox(height: 28),
 
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.accent,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
+            NkButton.primary(
+              p: p,
+              label: 'Done'.localized(context),
+              fullWidth: true,
+              isPill: true,
               onPressed: () {
                 HapticFeedback.mediumImpact();
                 Navigator.of(context).pop();
               },
-              child: Text(
-                'Done'.localized(context),
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
             ),
             const SizedBox(height: 24),
           ],
@@ -180,7 +170,7 @@ class _UpdatePermissionSheetState extends State<UpdatePermissionSheet>
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  isConfigured ? Icons.check_rounded : icon,
+                  isConfigured ? NkIcons.check : icon,
                   color: isConfigured ? p.green : p.accent,
                   size: 20,
                 ),

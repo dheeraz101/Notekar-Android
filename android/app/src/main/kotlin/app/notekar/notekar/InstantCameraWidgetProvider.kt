@@ -34,7 +34,7 @@ class InstantCameraWidgetProvider : AppWidgetProvider() {
 
     companion object {
         fun launchCameraCaptureIntent(context: Context, requestCode: Int): PendingIntent {
-            val intent = Intent(context, InstantCameraCaptureActivity::class.java).apply {
+            val intent = Intent(context, CaptureAliveActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
             return PendingIntent.getActivity(
@@ -43,6 +43,14 @@ class InstantCameraWidgetProvider : AppWidgetProvider() {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+        }
+
+        private fun resolveMediaFile(context: Context, rawPath: String): File {
+            if (rawPath.isEmpty()) return File("")
+            val direct = File(rawPath)
+            if (direct.isAbsolute && direct.exists()) return direct
+            val clean = rawPath.replace("\\", "/").removePrefix("notekar_media/").removePrefix("/")
+            return File(context.filesDir, "notekar_media/$clean")
         }
 
         fun updateWidget(
@@ -60,15 +68,33 @@ class InstantCameraWidgetProvider : AppWidgetProvider() {
                     NoteKarWidgetProvider.KEY_LAST_PHOTO_PATH,
                     ""
                 ) ?: ""
+                val lastVideoPath = prefs.getString(
+                    NoteKarWidgetProvider.KEY_LAST_VIDEO_PATH,
+                    ""
+                ) ?: ""
+                val lastVideoDurationMs = prefs.getInt(
+                    NoteKarWidgetProvider.KEY_LAST_VIDEO_DURATION_MS,
+                    0
+                )
 
                 val views = RemoteViews(
                     context.packageName,
                     R.layout.notekar_instant_camera_widget
                 )
 
+                if (lastVideoPath.isNotEmpty() && lastVideoDurationMs > 0) {
+                    val secs = ((lastVideoDurationMs / 1000.0).let { Math.round(it) }).toInt()
+                    views.setTextViewText(R.id.widget_camera_video_badge, "▶ 0:${secs.toString().padStart(2, '0')}")
+                    views.setViewVisibility(R.id.widget_camera_video_badge, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_camera_status, "Latest Video")
+                } else {
+                    views.setViewVisibility(R.id.widget_camera_video_badge, View.GONE)
+                    views.setTextViewText(R.id.widget_camera_status, "Latest Photo")
+                }
+
                 var thumbnailLoaded = false
                 if (lastPhotoPath.isNotEmpty()) {
-                    val file = File(lastPhotoPath)
+                    val file = resolveMediaFile(context, lastPhotoPath)
                     if (file.exists() && file.length() > 0) {
                         try {
                             val options = BitmapFactory.Options().apply {

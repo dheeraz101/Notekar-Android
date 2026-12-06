@@ -29,6 +29,7 @@ class FloatingBubbleTileService : TileService() {
         updateTileState()
     }
 
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
         triggerHaptic()
@@ -81,6 +82,7 @@ class FloatingBubbleTileService : TileService() {
 
     private fun updateTileState() {
         val tile = qsTile ?: return
+        tile.icon = android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_tile_bubble)
         val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         val isEnabled = flutterPrefs.getBoolean("flutter.floating_timer_enabled", false)
 

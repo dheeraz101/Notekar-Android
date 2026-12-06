@@ -52,6 +52,15 @@ class MediaStorageService {
     return voiceDir;
   }
 
+  Future<Directory> getVideosDirectory() async {
+    final mediaDir = await getMediaDirectory();
+    final videosDir = Directory('${mediaDir.path}/videos');
+    if (!videosDir.existsSync()) {
+      await videosDir.create(recursive: true);
+    }
+    return videosDir;
+  }
+
   /// Eagerly initializes persistent storage paths on app launch.
   Future<void> initialize() async {
     try {
@@ -153,8 +162,9 @@ class MediaStorageService {
       File('${Directory.systemTemp.path}/images/$fileName'),
       File('$parentDir/cache/notekar_media/$clean'),
       File('$parentDir/files/notekar_media/$clean'),
-      // Also check if stored with 'images/' prefix in media root
+      // Also check if stored with 'images/' or 'videos/' prefix in media root
       File('${mediaDir.path}/images/$fileName'),
+      File('${mediaDir.path}/videos/$fileName'),
     ];
 
     for (final candidate in candidates) {
@@ -213,6 +223,7 @@ class MediaStorageService {
       File('${Directory.systemTemp.path}/notekar_media/images/$fileName'),
       File('${Directory.systemTemp.path}/$fileName'),
       File('$root/notekar_media/images/$fileName'),
+      File('$root/notekar_media/videos/$fileName'),
     ];
 
     for (final fallback in fallbackCandidates) {
@@ -298,6 +309,78 @@ class MediaStorageService {
     }
   }
 
+  /// Saves a video file to internal storage (`videos/vid_<ts>_<rand>.mp4`)
+  /// and returns the relative path.
+  Future<String> saveVideo({
+    File? sourceFile,
+    String? sourcePath,
+    Uint8List? bytes,
+    String extension = 'mp4',
+  }) async {
+    try {
+      final videosDir = await getVideosDirectory();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final rand = math.Random().nextInt(999999).toString().padLeft(6, '0');
+      final fileName = 'vid_${now}_$rand.$extension';
+      final targetFile = File('${videosDir.path}/$fileName');
+
+      if (bytes != null) {
+        await targetFile.writeAsBytes(bytes);
+      } else if (sourceFile != null) {
+        await sourceFile.copy(targetFile.path);
+      } else if (sourcePath != null && sourcePath.isNotEmpty) {
+        final src = File(sourcePath);
+        if (src.existsSync()) {
+          await src.copy(targetFile.path);
+        } else {
+          throw FileNotFoundException(
+            'Source video file not found: $sourcePath',
+          );
+        }
+      } else {
+        throw ArgumentError(
+          'One of sourceFile, sourcePath, or bytes must be provided.',
+        );
+      }
+
+      _logger.info('Saved video to ${targetFile.path}');
+      return 'videos/$fileName';
+    } catch (e, stack) {
+      _logger.error('Failed to save video asset', e, stack);
+      rethrow;
+    }
+  }
+
+  /// Saves a video thumbnail to internal storage (`videos/thumb_<ts>_<rand>.jpg`)
+  /// and returns the relative path.
+  Future<String> saveVideoThumbnail({
+    File? sourceFile,
+    Uint8List? bytes,
+    String extension = 'jpg',
+  }) async {
+    try {
+      final videosDir = await getVideosDirectory();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final rand = math.Random().nextInt(999999).toString().padLeft(6, '0');
+      final fileName = 'thumb_${now}_$rand.$extension';
+      final targetFile = File('${videosDir.path}/$fileName');
+
+      if (bytes != null) {
+        await targetFile.writeAsBytes(bytes);
+      } else if (sourceFile != null) {
+        await sourceFile.copy(targetFile.path);
+      } else {
+        throw ArgumentError('One of sourceFile or bytes must be provided.');
+      }
+
+      _logger.info('Saved video thumbnail to ${targetFile.path}');
+      return 'videos/$fileName';
+    } catch (e, stack) {
+      _logger.error('Failed to save video thumbnail', e, stack);
+      rethrow;
+    }
+  }
+
   /// Deletes associated media files when a moment is permanently purged.
   Future<void> deleteMediaForMoment(Moment moment) async {
     for (final img in moment.imagePaths) {
@@ -305,6 +388,12 @@ class MediaStorageService {
     }
     for (final voice in moment.voicePaths) {
       await deleteMediaFile(voice);
+    }
+    for (final vid in moment.videoPaths) {
+      await deleteMediaFile(vid);
+    }
+    for (final thumb in moment.videoThumbnailPaths) {
+      await deleteMediaFile(thumb);
     }
   }
 

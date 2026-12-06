@@ -29,7 +29,7 @@ extension _HomeResetLifecycleExtension on _NoteKarHomeState {
       _factoryResetProgress = 0.0;
       _factoryResetText = 'Preparing Factory Reset...';
       _factoryResetSubText = 'Initializing secure wipe sequence...';
-      _factoryResetIcon = Icons.settings_suggest_rounded;
+      _factoryResetIcon = CupertinoIcons.gear_alt_fill;
       _factoryResetWelcomePrefs = prefs;
       _entries = [];
       _lastId = null;
@@ -89,7 +89,7 @@ extension _HomeResetLifecycleExtension on _NoteKarHomeState {
       _factoryResetProgress = 0.20;
       _factoryResetText = 'Deleting Database Records...';
       _factoryResetSubText = 'Clearing moments, notes, and trash data...';
-      _factoryResetIcon = Icons.delete_sweep_rounded;
+      _factoryResetIcon = CupertinoIcons.trash_fill;
     });
 
     // Stage 2: Clear DB
@@ -103,7 +103,7 @@ extension _HomeResetLifecycleExtension on _NoteKarHomeState {
       _factoryResetText = 'Purging Shared Preferences...';
       _factoryResetSubText =
           'Resetting personalization settings and secure keys...';
-      _factoryResetIcon = Icons.lock_reset_rounded;
+      _factoryResetIcon = CupertinoIcons.lock_rotation;
     });
 
     // Stage 3: Wipe Prefs (1.2s)
@@ -238,7 +238,7 @@ extension _HomeResetLifecycleExtension on _NoteKarHomeState {
       _factoryResetText = 'Cancelling Scheduled Alarms...';
       _factoryResetSubText =
           'De-registering background broadcast receivers and reminders...';
-      _factoryResetIcon = Icons.alarm_off_rounded;
+      _factoryResetIcon = CupertinoIcons.alarm;
     });
 
     // Stage 4: Wiping background alarms & notices
@@ -270,7 +270,7 @@ extension _HomeResetLifecycleExtension on _NoteKarHomeState {
       _factoryResetText = 'Finalizing System Recovery...';
       _factoryResetSubText =
           'Reset completed. Setting up system for a clean launch...';
-      _factoryResetIcon = Icons.published_with_changes_rounded;
+      _factoryResetIcon = CupertinoIcons.arrow_2_circlepath;
     });
 
     // Stage 5: Done
@@ -281,7 +281,7 @@ extension _HomeResetLifecycleExtension on _NoteKarHomeState {
       _factoryResetComplete = true;
       _factoryResetText = 'Reset complete';
       _factoryResetSubText = 'Click Start to begin new setup';
-      _factoryResetIcon = Icons.check_circle_rounded;
+      _factoryResetIcon = CupertinoIcons.check_mark_circled_solid;
     });
     unawaited(_updateAndroidWidget());
   }

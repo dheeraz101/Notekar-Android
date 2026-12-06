@@ -267,6 +267,7 @@ Here is **bold text** and `inline code` and [NoteKar Web](https://notekar.app)
 
         // Now reset was called
         expect(resetCalledMs, isNotNull);
+        await tester.pump(const Duration(seconds: 3));
       },
     );
 

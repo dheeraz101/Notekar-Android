@@ -1,13 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/checkpoint.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/apple_hig_action_sheet.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 /// Modal bottom sheet allowing users to log a habit checkpoint as a full Two-Way Session
@@ -63,13 +62,8 @@ class CheckpointSessionSheet extends StatefulWidget {
     onLogSingle,
   }) {
     HapticFeedback.selectionClick();
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => CheckpointSessionSheet(
         p: p,
         preset: preset,
@@ -176,12 +170,12 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TextButton(
+                    NkButton.ghost(
+                      p: widget.p,
+                      label: 'Cancel'.localized(context),
+                      size: NkButtonSize.small,
+                      isPill: true,
                       onPressed: () => Navigator.pop(ctx),
-                      child: Text(
-                        'Cancel'.localized(context),
-                        style: TextStyle(color: widget.p.text3),
-                      ),
                     ),
                     Text(
                       'Custom Duration'.localized(context),
@@ -191,7 +185,11 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                         fontSize: 16,
                       ),
                     ),
-                    TextButton(
+                    NkButton.primary(
+                      p: widget.p,
+                      label: 'Done'.localized(context),
+                      size: NkButtonSize.small,
+                      isPill: true,
                       onPressed: () {
                         Navigator.pop(ctx);
                         final totalMins = selectedDuration.inMinutes;
@@ -199,13 +197,6 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                           _applyDuration(totalMins);
                         }
                       },
-                      child: Text(
-                        'Done'.localized(context),
-                        style: TextStyle(
-                          color: widget.p.accent,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -329,12 +320,12 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TextButton(
+                    NkButton.ghost(
+                      p: widget.p,
+                      label: 'Cancel'.localized(context),
+                      size: NkButtonSize.small,
+                      isPill: true,
                       onPressed: () => Navigator.pop(ctx),
-                      child: Text(
-                        'Cancel'.localized(context),
-                        style: TextStyle(color: widget.p.text3),
-                      ),
                     ),
                     Text(
                       isStart
@@ -346,7 +337,11 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                         fontSize: 16,
                       ),
                     ),
-                    TextButton(
+                    NkButton.primary(
+                      p: widget.p,
+                      label: 'Done'.localized(context),
+                      size: NkButtonSize.small,
+                      isPill: true,
                       onPressed: () {
                         Navigator.pop(ctx);
                         setState(() {
@@ -370,13 +365,6 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                               .inMinutes;
                         });
                       },
-                      child: Text(
-                        'Done'.localized(context),
-                        style: TextStyle(
-                          color: widget.p.accent,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -567,11 +555,7 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(
-                                    Icons.play_arrow_rounded,
-                                    size: 14,
-                                    color: p.green,
-                                  ),
+                                  Icon(NkIcons.play, size: 14, color: p.green),
                                   const SizedBox(width: 3),
                                   Text(
                                     'START POINT'.localized(context),
@@ -609,7 +593,7 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.arrow_forward_rounded,
+                            CupertinoIcons.arrow_right,
                             size: 16,
                             color: p.text3,
                           ),
@@ -660,11 +644,7 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(
-                                    Icons.stop_rounded,
-                                    size: 14,
-                                    color: p.red,
-                                  ),
+                                  Icon(NkIcons.stop, size: 14, color: p.red),
                                   const SizedBox(width: 3),
                                   Text(
                                     'END POINT'.localized(context),
@@ -789,24 +769,13 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
           Row(
             children: [
               Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.accent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
+                child: NkButton.primary(
+                  p: p,
+                  label: 'Log 2-Way Session'.localized(context),
+                  icon: NkIcons.checkCircle,
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: _handleSaveSession,
-                  icon: const Icon(Icons.check_circle_rounded, size: 18),
-                  label: Text(
-                    'Log 2-Way Session'.localized(context),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                    ),
-                  ),
                 ),
               ),
             ],
@@ -818,26 +787,13 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: p.text,
-                      side: BorderSide(color: p.border.withValues(alpha: 0.8)),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
+                  child: NkButton.secondary(
+                    p: p,
+                    label: 'Start Live Timer Now'.localized(context),
+                    icon: NkIcons.play,
+                    fullWidth: true,
+                    isPill: true,
                     onPressed: _handleStartLive,
-                    icon: Icon(
-                      Icons.play_arrow_rounded,
-                      size: 18,
-                      color: p.green,
-                    ),
-                    label: Text(
-                      'Start Live Timer Now'.localized(context),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
                   ),
                 ),
               ],
@@ -849,29 +805,13 @@ class _CheckpointSessionSheetState extends State<CheckpointSessionSheet> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: p.text2,
-                      side: BorderSide(color: p.border.withValues(alpha: 0.8)),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
+                  child: NkButton.secondary(
+                    p: p,
+                    label: 'Log as single timestamp'.localized(context),
+                    icon: CupertinoIcons.smallcircle_fill_circle,
+                    fullWidth: true,
+                    isPill: true,
                     onPressed: _handleLogSingle,
-                    icon: Icon(
-                      Icons.radio_button_checked_rounded,
-                      size: 16,
-                      color: p.accent,
-                    ),
-                    label: Text(
-                      'Log as single timestamp'.localized(context),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
                   ),
                 ),
               ],

@@ -450,6 +450,7 @@ void main() {
         final outMoment = moments.where((m) => m.type == 'out').firstOrNull;
         expect(outMoment, isNotNull);
         expect(outMoment!.category, equals('Work'));
+        await tester.pump(const Duration(seconds: 3));
       },
     );
 
@@ -499,6 +500,7 @@ void main() {
               const Color(0xFF000000),
         );
         expect(hasDarkBg, isTrue);
+        await tester.pump(const Duration(seconds: 3));
       },
     );
 
@@ -548,6 +550,7 @@ void main() {
               const Color(0xFF000000),
         );
         expect(hasDarkBg, isTrue);
+        await tester.pump(const Duration(seconds: 3));
       },
     );
 

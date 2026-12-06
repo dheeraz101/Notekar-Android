@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/models/project.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/goals_service.dart';
 import 'package:notekar/widgets/hashtag_suggestion_overlay.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
@@ -37,33 +36,24 @@ class ProjectReflectionDialog extends StatefulWidget {
   const ProjectReflectionDialog({
     super.key,
     required this.p,
-    this.project,
-    this.goal,
+    required this.goal,
     this.sessionDuration,
-  }) : assert(
-         project != null || goal != null,
-         'Either project or goal must be provided',
-       );
+  });
 
   final Palette p;
-  final Project? project;
-  final Goal? goal;
+  final Goal goal;
   final Duration? sessionDuration;
 
   static Future<ProjectReflectionResult?> show(
     BuildContext context, {
     required Palette p,
-    Project? project,
-    Goal? goal,
+    required Goal goal,
     Duration? sessionDuration,
   }) {
-    return showModalBottomSheet<ProjectReflectionResult>(
+    return AppSheet.show<ProjectReflectionResult>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => ProjectReflectionDialog(
         p: p,
-        project: project,
         goal: goal,
         sessionDuration: sessionDuration,
       ),
@@ -81,29 +71,15 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
   final Set<String> _checkedMilestones = <String>{};
 
   List<_ReflectionMilestoneItem> get _milestonesList {
-    if (widget.project != null) {
-      return widget.project!.milestones
-          .map(
-            (m) => _ReflectionMilestoneItem(
-              id: m.id,
-              title: m.title,
-              isCompleted: m.isCompleted,
-            ),
-          )
-          .toList();
-    }
-    if (widget.goal != null) {
-      return widget.goal!.milestones
-          .map(
-            (m) => _ReflectionMilestoneItem(
-              id: m.id,
-              title: m.title,
-              isCompleted: m.isCompleted,
-            ),
-          )
-          .toList();
-    }
-    return [];
+    return widget.goal.milestones
+        .map(
+          (m) => _ReflectionMilestoneItem(
+            id: m.id,
+            title: m.title,
+            isCompleted: m.isCompleted,
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -144,10 +120,7 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
     final newlyCompleted = _checkedMilestones.difference(originalCompleted);
     final newlyUncompleted = originalCompleted.difference(_checkedMilestones);
     for (final msId in newlyCompleted.union(newlyUncompleted)) {
-      final targetId = widget.goal?.id ?? widget.project?.id;
-      if (targetId != null) {
-        await GoalsService.instance.toggleMilestone(targetId, msId);
-      }
+      await GoalsService.instance.toggleMilestone(widget.goal.id, msId);
     }
 
     if (mounted) {
@@ -180,7 +153,7 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
           height: 32,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: p.surface2, shape: BoxShape.circle),
-          child: Icon(Icons.close_rounded, size: 18, color: p.subtext),
+          child: Icon(NkIcons.close, size: 18, color: p.subtext),
         ),
       ),
       child: Padding(
@@ -207,7 +180,7 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(Icons.flag_rounded, size: 24, color: p.accent),
+                    child: Icon(NkIcons.flagFill, size: 24, color: p.accent),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -215,9 +188,7 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.project?.title ??
-                              widget.goal?.title ??
-                              'Target',
+                          widget.goal.title,
                           style: TextStyle(
                             color: p.text,
                             fontSize: 16,
@@ -230,11 +201,7 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
                         Row(
                           children: [
                             if (widget.sessionDuration != null) ...[
-                              Icon(
-                                Icons.timer_outlined,
-                                size: 14,
-                                color: p.subtext,
-                              ),
+                              Icon(NkIcons.timer, size: 14, color: p.subtext),
                               const SizedBox(width: 4),
                               Text(
                                 '${_formatDuration(widget.sessionDuration!)} session',
@@ -249,9 +216,7 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
                               const SizedBox(width: 8),
                             ],
                             Text(
-                              widget.project?.category ??
-                                  widget.goal?.category ??
-                                  'Target',
+                              widget.goal.category ?? 'Target',
                               style: TextStyle(
                                 color: p.accent,
                                 fontSize: 13,
@@ -337,8 +302,8 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
                               ),
                               alignment: Alignment.center,
                               child: isChecked
-                                  ? const Icon(
-                                      Icons.check_rounded,
+                                  ? Icon(
+                                      NkIcons.check,
                                       size: 14,
                                       color: Colors.white,
                                     )
@@ -459,16 +424,12 @@ class _ProjectReflectionDialogState extends State<ProjectReflectionDialog> {
                         ],
                       ),
                       alignment: Alignment.center,
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.check_rounded,
-                            size: 20,
-                            color: Colors.white,
-                          ),
-                          SizedBox(width: 8),
-                          Text(
+                          Icon(NkIcons.check, size: 20, color: Colors.white),
+                          const SizedBox(width: 8),
+                          const Text(
                             'Save Reflection',
                             style: TextStyle(
                               color: Colors.white,

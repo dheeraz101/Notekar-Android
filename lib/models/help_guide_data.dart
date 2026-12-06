@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class HelpGuideItem {
   final String title;
@@ -18,14 +18,14 @@ class HelpGuideItem {
 
 const List<HelpGuideItem> allGuideItems = [
   HelpGuideItem(
-    icon: Icons.touch_app_rounded,
+    icon: CupertinoIcons.hand_point_left,
     title: 'Save a Moment',
     content: 'Tap the home screen once to save the current time.',
     isFaq: false,
     keywords: ['tap', 'save', 'log', 'moment', 'time', 'home'],
   ),
   HelpGuideItem(
-    icon: Icons.compare_arrows_rounded,
+    icon: CupertinoIcons.arrow_left_right,
     title: 'Two-Way Mode',
     content:
         'First tap saves In. The next tap saves Out and completes the pair.',
@@ -33,14 +33,14 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['two-way', 'in', 'out', 'session', 'interval', 'pair'],
   ),
   HelpGuideItem(
-    icon: Icons.radio_button_checked_rounded,
+    icon: CupertinoIcons.smallcircle_fill_circle,
     title: 'Single Mode',
     content: 'Every tap saves one standalone moment.',
     isFaq: false,
     keywords: ['single', 'moment', 'standalone', 'tap'],
   ),
   HelpGuideItem(
-    icon: Icons.history_toggle_off_rounded,
+    icon: CupertinoIcons.clock,
     title: 'Startup Mode & Last Used',
     content:
         'Choose whether NoteKar launches in Single mode, Two-Way mode, or Last Used. When set to Last Used, the app automatically remembers and restores the exact capture mode you were using before closing.',
@@ -60,7 +60,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.note_add_rounded,
+    icon: CupertinoIcons.doc_text,
     title: 'Add a Note & Bottom Composer',
     content:
         'Touch and hold the home screen, tap the + floating pill, or write from notifications to open the full-width bottom composer. Features smooth multi-line Enter line breaks, quick #tag selection, expandable viewport height, and minimal distraction-free styling.',
@@ -79,7 +79,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.track_changes_rounded,
+    icon: CupertinoIcons.scope,
     title: 'Goals & Intentional Targets',
     content:
         'Set intentional hourly targets (weekly, monthly, yearly, or custom) scoped to specific categories or all modes. Features Apple HIG cards with gradient progress indicators, daily pacing targets for month/year goals, live Twitter/X title countdown, and direct 1-tap flag access from the History header.',
@@ -103,7 +103,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.photo_camera_rounded,
+    icon: CupertinoIcons.camera,
     title: 'Multimodal Logging: Photos & Voice Notes',
     content:
         'Attach visual photos and voice audio recordings to any moment or session. Capture receipts, whiteboards, or memories directly from camera or gallery, and record quick spoken voice notes with real-time audio waveforms. Works seamlessly from the bottom composer, widgets, and notification popups.',
@@ -124,7 +124,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.image_outlined,
+    icon: CupertinoIcons.photo,
     title: 'Twitter/X-Style Media Cards & Lightbox',
     content:
         'Moments with photos display sleek Twitter/X-style media cards in your history timeline. Tap to collapse or expand previews smoothly, or tap into the full-screen Lightbox with pinch-to-zoom and pan support. Audio voice notes feature an Apple Voice Memos-style pill player with interactive scrubbing.',
@@ -142,7 +142,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.visibility_rounded,
+    icon: CupertinoIcons.eye,
     title: 'Show Images Always & Ephemeral Collapse',
     content:
         'Configure whether moment photos start expanded or collapsed in Settings > History Controls. When disabled, images start collapsed into a compact preview pill. You can freely toggle any image in your timeline, and your global preference is restored when the sheet reopens.',
@@ -158,7 +158,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.more_vert_rounded,
+    icon: CupertinoIcons.ellipsis_vertical,
     title: 'History 3-Dots Action Menu',
     content:
         'Tap the 3-dots menu in the top right of the History sheet to access secondary power tools without visual clutter: Switch between Timeline View & Calendar Day View, Delete All, Add Manual Entry, and Filters.',
@@ -175,7 +175,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.timelapse_rounded,
+    icon: CupertinoIcons.timelapse,
     title: 'Life Audit & Life Horizon Bridge',
     content:
         'Connect daily intentionality directly to your mortal window: the Life Audit calculates your awake intentional ratio and projects your conscious living years versus void years over your 100-year horizon, with 1-tap birthdate calibration.',
@@ -192,7 +192,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.compare_arrows_rounded,
+    icon: CupertinoIcons.arrow_left_right,
     title: 'Compare Time Between Moments',
     content:
         'Select any two moments in the History Calendar or Search Notes to inspect the exact elapsed time between them with an Apple HIG breakdown and category badges.',
@@ -207,7 +207,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.palette_outlined,
+    icon: CupertinoIcons.paintbrush,
     title: 'Rainbow Cards (Category Chromatics)',
     content:
         'Enable Rainbow Cards in Settings > Logging to apply a subtle, elegant tint of each moment\'s category color to timeline cards, calendar entries, and search results while preserving WCAG AAA contrast.',
@@ -223,7 +223,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.volume_up_rounded,
+    icon: CupertinoIcons.speaker_2,
     title: 'Sound Effects (Acoustic Feedback)',
     content:
         'Experience crisp, instant tactile click feedback on home screen session/moment taps and a soft "shhh" whoosh acoustic effect when swiping moments to delete. Scoped strictly to core actions to prevent auditory fatigue. Toggle on or off under Settings > Accessibility.',
@@ -241,7 +241,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.tune_rounded,
+    icon: CupertinoIcons.slider_horizontal_3,
     title: 'Timeline & Search Filters',
     content:
         'Tap the filter icon in Search Notes or the History Calendar to open the unified Apple HIG filter modal. Filter by mode (Single/Two-Way), colored category dots, or hashtags with Reset and Apply actions.',
@@ -256,7 +256,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.category_rounded,
+    icon: CupertinoIcons.square_grid_2x2,
     title: 'Modes & Categories',
     content:
         'Select an active mode like Work or Deep Focus from the home screen pills carousel to automatically tag all subsequent moments and sessions.',
@@ -272,7 +272,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.touch_app_rounded,
+    icon: CupertinoIcons.hand_point_left,
     title: 'Ergonomic Tap Zone',
     content:
         'The tap logging zone is vertically centered on the clock band with full-width reach, eliminating accidental taps on status bars and navigation gestures.',
@@ -280,7 +280,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['tap zone', 'ergonomic', 'reach', 'safety', 'gesture'],
   ),
   HelpGuideItem(
-    icon: Icons.widgets_rounded,
+    icon: CupertinoIcons.square_grid_2x2,
     title: 'Android Home Screen Widgets',
     content:
         'Place NoteKar Quick Log, Sobriety Companion, and Life Audit widgets on your launcher for instant logging and live statistics without opening the app.',
@@ -295,7 +295,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.auto_stories_rounded,
+    icon: CupertinoIcons.book,
     title: 'Life Ledger Timeline',
     content:
         'Open History to explore connected session cards pairing Two-Way IN and OUT intervals with duration badges. Filter seamlessly across All, Sessions, Singles, or With Notes.',
@@ -303,7 +303,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['timeline', 'ledger', 'history', 'sessions', 'filter'],
   ),
   HelpGuideItem(
-    icon: Icons.stop_circle_rounded,
+    icon: CupertinoIcons.stop_circle,
     title: '1-Tap Live Session End',
     content:
         'Active ongoing sessions in History feature a red "End" button right on the card. Tap it anytime to seal the session at the current moment with zero friction.',
@@ -311,7 +311,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['end', 'live', 'session', 'stop', 'close'],
   ),
   HelpGuideItem(
-    icon: Icons.hourglass_top_rounded,
+    icon: CupertinoIcons.hourglass,
     title: 'Timeline Gap Recovery & Rest',
     content:
         'Unaccounted intervals between sessions are highlighted as gentle timeline gaps. Tap "Rest" to instantly convert untracked time into accounted rest and recovery in your Life Audit, or tap "Log" to open a pre-filled manual session.',
@@ -328,7 +328,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.screen_lock_portrait_rounded,
+    icon: CupertinoIcons.lock_shield,
     title: 'Lock Screen & Time Tracking',
     content:
         'Enable the persistent control panel in Settings > Logging to view your tracked and untracked time ("Today: 3h 15m tracked • 4h 45m untracked") directly on your lock screen, with one-tap IN/OUT, Quick Note, and Mode toggle.',
@@ -344,7 +344,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.history_rounded,
+    icon: CupertinoIcons.clock,
     title: 'Review History',
     content:
         'Open History to review moments, use Select Date for a calendar day, or filter by Today and This Week.',
@@ -352,7 +352,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['history', 'calendar', 'review', 'filter', 'today', 'week'],
   ),
   HelpGuideItem(
-    icon: Icons.search_rounded,
+    icon: CupertinoIcons.search,
     title: 'Search Notes',
     content:
         'Open Settings, then Logging, Moments, Search Notes to find note text by words, date, or time.',
@@ -360,7 +360,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['search', 'notes', 'find', 'filter'],
   ),
   HelpGuideItem(
-    icon: Icons.timer_rounded,
+    icon: CupertinoIcons.timer,
     title: 'Time Between Moments',
     content:
         'Select one moment, then another, to calculate the time between them.',
@@ -368,7 +368,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['time between', 'calculate', 'duration', 'diff'],
   ),
   HelpGuideItem(
-    icon: Icons.subject_rounded,
+    icon: CupertinoIcons.text_alignleft,
     title: 'Manage Moment Notes',
     content:
         'Touch and hold any history moment to add, read, edit, or delete its note.',
@@ -376,7 +376,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['edit note', 'manage note', 'long press', 'moment'],
   ),
   HelpGuideItem(
-    icon: Icons.lock_rounded,
+    icon: CupertinoIcons.lock,
     title: 'App Lock & Custom PIN',
     content:
         'Configure App Lock to use either native biometrics (System Lock) or a secure local passcode (In-App PIN). Features rate-limiting lockout protection.',
@@ -384,7 +384,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['lock', 'pin', 'biometric', 'security', 'passcode'],
   ),
   HelpGuideItem(
-    icon: Icons.auto_awesome_motion_rounded,
+    icon: CupertinoIcons.square_stack_3d_up,
     title: 'Minimal Moment Options',
     content:
         'Enable in Settings > Logging > Moments to use a fast, icon-only row for editing and deleting.',
@@ -392,7 +392,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['minimal', 'options', 'actions', 'fast'],
   ),
   HelpGuideItem(
-    icon: Icons.auto_awesome_rounded,
+    icon: CupertinoIcons.sparkles,
     title: 'Adaptive Engine',
     content:
         'Notekar automatically tunes visual effects to your CPU, RAM, and SDK. Check stats in Advanced > Device Health.',
@@ -400,7 +400,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['adaptive', 'engine', 'performance', 'cpu', 'ram', 'hardware'],
   ),
   HelpGuideItem(
-    icon: Icons.delete_outline_rounded,
+    icon: CupertinoIcons.trash,
     title: 'Restore Deleted Moments',
     content:
         'Open Trash Bin in History or Settings > Moments to view, restore, or permanently remove deleted moments.',
@@ -408,7 +408,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['restore', 'trash', 'delete', 'bin', 'recover'],
   ),
   HelpGuideItem(
-    icon: Icons.backup_rounded,
+    icon: CupertinoIcons.cloud_upload,
     title: 'Back Up Data',
     content:
         'Export a JSON backup before resetting, changing phones, or testing a new build.',
@@ -416,7 +416,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['backup', 'export', 'json', 'data', 'restore'],
   ),
   HelpGuideItem(
-    icon: Icons.notifications_active_outlined,
+    icon: CupertinoIcons.bell,
     title: 'Logging Reminders',
     content:
         'Configure daily, weekly, monthly, or inactivity-based notifications under Settings > Logging > Reminders. Custom messages let you personalize alerts.',
@@ -424,7 +424,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['reminders', 'notifications', 'alarm', 'alerts'],
   ),
   HelpGuideItem(
-    icon: Icons.dashboard_customize_rounded,
+    icon: CupertinoIcons.square_grid_2x2,
     title: 'Executive Intelligence Hub',
     content:
         'Open Settings > Logging > Dashboard to explore your Daily Rhythm bar chart with bottom-aligned bars, 90-day activity intensity grid, circadian time-of-day breakdowns, and instant time-scope filters (Today, Week, Month, All).',
@@ -440,7 +440,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.pinch_rounded,
+    icon: CupertinoIcons.hand_draw,
     title: 'Pinch-to-Density Sensory Zoom',
     content:
         'Pinch with two fingers anywhere on the History timeline or toggle under Settings > Personalization > History to fluidly scale between Compact (information dense) and Comfortable (spacious cards).',
@@ -448,7 +448,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['pinch', 'density', 'zoom', 'compact', 'comfortable', 'gesture'],
   ),
   HelpGuideItem(
-    icon: Icons.volume_up_rounded,
+    icon: CupertinoIcons.speaker_2,
     title: 'Acoustic Glass Mechanics & Haptics',
     content:
         'Every interaction carries physical weight: single taps evoke crisp mechanical tocks, switching clock faces produces a precision sliding resistance, and saves chime like polished acoustic crystal.',
@@ -464,7 +464,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.swipe_rounded,
+    icon: CupertinoIcons.hand_draw,
     title: 'Swipe-to-Undo Dynamic Island',
     content:
         'Accidentally delete a moment? Swiping to dismiss reveals a solid red bed beneath the card with exact corner geometry, followed by a floating Dynamic Island pill with a tactile Undo button and countdown ring.',
@@ -472,7 +472,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['swipe', 'undo', 'dynamic island', 'delete', 'restore'],
   ),
   HelpGuideItem(
-    icon: Icons.campaign_rounded,
+    icon: CupertinoIcons.speaker_2,
     title: 'Official Bulletins (Zero Telemetry)',
     content:
         'Critical security alerts, version bulletins, and release insights delivered directly from static GitHub feeds without sending a single byte of user telemetry or tracking.',
@@ -486,7 +486,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.widgets_rounded,
+    icon: CupertinoIcons.square_grid_2x2,
     title: 'Home Screen Widget',
     content:
         'Add the NoteKar widget to your launcher. Tap IN, OUT, or TAP to log instantly in the background with real-time widget updates, or tap NOTE to open a native quick-log overlay.',
@@ -494,7 +494,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['widget', 'launcher', 'quick log', 'home screen'],
   ),
   HelpGuideItem(
-    icon: Icons.screenshot_rounded,
+    icon: CupertinoIcons.camera_viewfinder,
     title: 'Hide Content in Recents',
     content:
         'Turn on Hide App Content in Recents under Settings > Privacy & Security to cover app screens and block screenshots when minimizing the app.',
@@ -502,7 +502,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['screenshot', 'recents', 'privacy', 'hide', 'app switcher'],
   ),
   HelpGuideItem(
-    icon: Icons.notification_important_rounded,
+    icon: CupertinoIcons.bell,
     title: 'Persistent Control',
     content:
         'Enable in Settings > Logging to show a low-priority, sticky control notification in the system drawer for instant checking IN/OUT from the lock screen.',
@@ -510,7 +510,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['persistent', 'notification', 'drawer', 'lock screen'],
   ),
   HelpGuideItem(
-    icon: Icons.pin_outlined,
+    icon: CupertinoIcons.pin,
     title: 'Sequential Single Numbering (00–99)',
     content:
         'Enable "Use Numbers in Single" under Settings > Logging > Moments to show clean 2-digit sequential counters (00 to 99) on standalone moments. Enable "Reset Daily" to automatically restart from 00 every midnight.',
@@ -518,7 +518,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['sequential', 'numbering', 'counter', '00-99', 'single'],
   ),
   HelpGuideItem(
-    icon: Icons.touch_app_outlined,
+    icon: CupertinoIcons.hand_point_left,
     title: 'Count on Save Pulse',
     content:
         'Turn on "Enable Count on Save" in Settings > Logging > Moments to display your updated 2-digit sequential count directly inside the glowing ripple pulse on the home screen when tapping.',
@@ -526,7 +526,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['count on save', 'pulse', 'ripple', 'animation'],
   ),
   HelpGuideItem(
-    icon: Icons.apps_rounded,
+    icon: CupertinoIcons.square_grid_2x2,
     title: '8 Luxury App Icon Editions',
     content:
         'Personalize your home screen with 8 handcrafted launcher styles under Settings > Personalization > App Icons: Aurora (Default), Midnight (Onyx), Sapphire (Ocean), Imperial (Gold), Emerald (Forest), Sunset (Coral), Crimson (Velvet), and Amethyst (Nebula).',
@@ -534,7 +534,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['app icon', 'launcher icon', 'editions', 'personalization'],
   ),
   HelpGuideItem(
-    icon: Icons.spa_rounded,
+    icon: CupertinoIcons.sparkles,
     title: 'Sobriety Tracker & Milestone Cards',
     content:
         'Track your recovery journey with live streak counters, unlock 10 milestone badges with celebrations, and generate high-res shareable PNG cards under Settings > Personalization > Sobriety Tracker.',
@@ -549,7 +549,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.calendar_month_rounded,
+    icon: CupertinoIcons.calendar,
     title: 'Visual Calendar & Centered Date Baseline',
     content:
         'Tap the calendar chip in History to pick any past date. Dates with recorded moments feature subtle event dots anchored beneath numerals with zero vertical baseline shift.',
@@ -557,7 +557,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['calendar', 'date picker', 'history', 'event dots'],
   ),
   HelpGuideItem(
-    icon: Icons.developer_mode_rounded,
+    icon: CupertinoIcons.wrench,
     title: 'Developer Options & Telemetry',
     content:
         'Inspect internal diagnostics, device hardware health metrics, real-time network request audits, and GitHub commits cache under Settings > Advanced > Developer Options.',
@@ -565,7 +565,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['developer', 'diagnostics', 'telemetry', 'hardware', 'health'],
   ),
   HelpGuideItem(
-    icon: Icons.self_improvement_rounded,
+    icon: CupertinoIcons.sparkles,
     title: 'Hourly Time Reflection & Mindfulness',
     content:
         'Enable hourly mindful breathing overlays with soothing chimes in Settings > Time Reflection. Set active daytime schedules to automatically mute alerts during sleep.',
@@ -579,7 +579,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.language_rounded,
+    icon: CupertinoIcons.globe,
     title: '100% Offline Multilingual Localization',
     content:
         'Switch between English, French, Spanish, Hindi, German, Japanese, and Russian instantly in Settings > Advanced > Language with zero data usage or downloads.',
@@ -598,7 +598,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.battery_charging_full_rounded,
+    icon: CupertinoIcons.battery_100,
     title: 'Battery & Doze Optimization',
     content:
         'NoteKar uses non-waking alarms for routine reminders, staying 100% compliant with Android Doze mode while eliminating unnecessary battery drain.',
@@ -606,7 +606,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['battery', 'doze', 'optimization', 'power', 'efficiency'],
   ),
   HelpGuideItem(
-    icon: Icons.vpn_key_rounded,
+    icon: CupertinoIcons.lock,
     title: 'The Architect\'s Cipher (Enigma)',
     content:
         'Encrypted hex stream detected: "23 67 6f 64 6d 6f 64 65". Decipher the hex ASCII sequence into plain text, then inscribe and save it inside any moment\'s note to awaken dormant powers.',
@@ -614,7 +614,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['cipher', 'easter egg', 'god mode', 'enigma', 'secret'],
   ),
   HelpGuideItem(
-    icon: Icons.link_rounded,
+    icon: CupertinoIcons.link,
     title: 'Deep Linking & URL Schemes',
     content:
         'Trigger instant logs, Two-Way intervals, prefill notes, or jump to specific screens using custom URL schemes (e.g. notekar://log?type=single&note=Coffee, notekar://in, notekar://out, notekar://open?page=history). Perfect for NFC tags, browser bookmarks, and launchers.',
@@ -622,7 +622,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['deep link', 'url scheme', 'automation', 'nfc', 'notekar://'],
   ),
   HelpGuideItem(
-    icon: Icons.adjust_rounded,
+    icon: CupertinoIcons.circle_fill,
     title: 'Global Text Selection ("Log in NoteKar")',
     content:
         'Highlight text anywhere across Android in Chrome, WhatsApp, Kindle, Books, or Twitter and choose "Log in NoteKar" from the context menu to capture notes offline with an instant toast.',
@@ -636,7 +636,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.article_rounded,
+    icon: CupertinoIcons.doc_text,
     title: 'Obsidian & Logseq Markdown Journal',
     content:
         'Export pristine, date-grouped Markdown tables formatted with timestamps, session durations, and telemetry statistics under Settings > Integrations & Automation > Export Markdown Journal.',
@@ -644,7 +644,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['obsidian', 'logseq', 'markdown', 'journal', 'export'],
   ),
   HelpGuideItem(
-    icon: Icons.calendar_today_rounded,
+    icon: CupertinoIcons.calendar_today,
     title: 'Calendar Sessions (.ics) Export',
     content:
         'Export your tracked Two-Way IN/OUT intervals as RFC 5545 calendar events into an .ics file for 1-tap import into Google Calendar, Samsung Calendar, Outlook, or Proton.',
@@ -658,7 +658,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.rss_feed_rounded,
+    icon: CupertinoIcons.dot_radiowaves_left_right,
     title: 'Tasker & Automation Broadcasts',
     content:
         'Trigger offline background moment logging via the system broadcast intent app.notekar.notekar.ACTION_LOG_MOMENT with extras type (single, in, out, note) and note.',
@@ -666,7 +666,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['tasker', 'macrodroid', 'broadcast intent', 'automation'],
   ),
   HelpGuideItem(
-    icon: Icons.auto_delete_outlined,
+    icon: CupertinoIcons.trash,
     title: 'Rm -rf Cache (Update Clean)',
     content:
         'Enable "Rm -rf Cache" in Updates & Notices to automatically purge update APK installer files and cache upon installation, keeping app storage lightweight.',
@@ -674,7 +674,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['cache', 'rm -rf', 'clean', 'storage', 'apk purge'],
   ),
   HelpGuideItem(
-    icon: Icons.add_box_rounded,
+    icon: CupertinoIcons.plus_square,
     title: 'Plus Notes (Unrestricted Journaling)',
     content:
         'When a quick micro-note isn\'t enough, tap "Plus" in the note editor to write expansive journals, reflections, or meeting logs with an unrestricted character limit.',
@@ -688,7 +688,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.schedule_rounded,
+    icon: CupertinoIcons.clock,
     title: '12-Hour vs 24-Hour Time Format',
     content:
         'Choose 12-Hour (AM/PM) or 24-Hour (Standard) in Settings > Personalization > Display. In 12-hour mode, the home screen shows clean hours and minutes, while History and Search Notes display explicit AM/PM tags.',
@@ -696,7 +696,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['12-hour', '24-hour', 'time format', 'am pm', 'display'],
   ),
   HelpGuideItem(
-    icon: Icons.tag_rounded,
+    icon: CupertinoIcons.tag,
     title: 'Customizable Hashtags',
     content:
         'Long press any quick tag pill in the note editor to customize or replace it with your own personal tags, allowing tailored one-tap categorization for moments.',
@@ -704,7 +704,7 @@ const List<HelpGuideItem> allGuideItems = [
     keywords: ['hashtags', 'tags', 'chips', 'custom tags', 'categories'],
   ),
   HelpGuideItem(
-    icon: Icons.photo_library_rounded,
+    icon: CupertinoIcons.photo_on_rectangle,
     title: 'Multi-Photo Import (Up to 5 Photos)',
     content:
         'Attach up to 5 photos simultaneously to any note or moment. Supports camera captures and multi-file gallery selection with swipeable photo lightbox view, fast thumbnail grid, and delete controls.',
@@ -722,7 +722,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.graphic_eq_rounded,
+    icon: CupertinoIcons.waveform,
     title: 'Voice Audio Scrubber & Waveforms',
     content:
         'Voice memos feature an interactive Apple HIG audio scrubber with live waveform bars, elapsed and remaining time displays, and drag-to-seek audio playback.',
@@ -739,7 +739,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.local_fire_department_rounded,
+    icon: CupertinoIcons.flame,
     title: 'Minimal Sobriety Home Widget',
     content:
         'Add an Apple HIG-inspired live-ticking sobriety counter to your home screen. Displays days clean alongside live hours, minutes, and seconds. Tap anywhere to open Sobriety settings.',
@@ -755,7 +755,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.camera_alt_rounded,
+    icon: CupertinoIcons.camera,
     title: 'Instant Camera Logging Widget',
     content:
         'Log photos straight from your Android home screen in a single tap. Shows a preview of your most recent logged photo and launches the camera immediately for instant logging.',
@@ -770,7 +770,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.science_rounded,
+    icon: CupertinoIcons.lab_flask,
     title: 'Experimental Release Channel (ER)',
     content:
         'Join the bleeding-edge Experiment channel under Settings > App Update Center. Experiment users receive ALL updates across the entire app—including Stable (SR), Priority (PR), Beta (BR), and Experimental (ER) builds—with a full-screen Apple HIG risk disclosure and one-tap backup export.',
@@ -789,7 +789,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.share_rounded,
+    icon: CupertinoIcons.share,
     title: 'Share Photos, Links & Text to NoteKar',
     content:
         'Share up to 5 photos, links, or text snippets from any Android app directly into NoteKar via the Android Share Sheet. Photos and text are automatically logged in Single mode with current timestamp and caption.',
@@ -805,7 +805,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.link_rounded,
+    icon: CupertinoIcons.link,
     title: 'Interactive Note Preview Links & Safe Departure',
     content:
         'Web URLs and Markdown links in note preview popups are highlighted and clickable. Tapping any link opens NoteKar\'s Cupertino external link departure alert, displaying the destination domain and confirming your intent before opening your browser.',
@@ -822,7 +822,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.arrow_upward_rounded,
+    icon: CupertinoIcons.arrow_up,
     title: 'Universal Title Tap-to-Scroll',
     content:
         'Tap any sheet title, page header, or dialog navigation bar to smoothly and instantly scroll back to the top. Accompanied by a subtle haptic feedback click, this gesture works universally across History, Life Audit, Settings, and details views.',
@@ -838,7 +838,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.lock_outline_rounded,
+    icon: CupertinoIcons.lock,
     title: 'External Link HTTPS Verification & Security Check',
     content:
         'NoteKar actively checks external URLs before launching them in your browser. Encrypted HTTPS links display an emerald verified badge confirming transport security, while plain HTTP links trigger an amber caution advising that unencrypted links expose browsing activity.',
@@ -854,7 +854,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.monitor_heart_rounded,
+    icon: CupertinoIcons.waveform_path_ecg,
     title: 'Real-Time ECG Network Oscilloscope',
     content:
         'The Network Monitor includes a hospital-grade oscilloscope sweep beam displaying procedurally varied cardiac cycles with organic Heart Rate Variability (HRV), P-Q-R-S-T waves, and trailing phosphorescence. If internet connectivity drops, the sweep transitions smoothly into a crimson flatline.',
@@ -871,7 +871,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.speed_rounded,
+    icon: CupertinoIcons.speedometer,
     title: 'Adaptive Performance & Low-End Acceleration',
     content:
         'NoteKar\'s AdaptiveEngine inspects your device hardware (RAM capacity and processor cores) to set the optimal performance tier. On low-end devices, continuous canvas animation loops and GPU-heavy blur shaders are automatically bypassed, and transition durations collapse to zero for instant responsiveness.',
@@ -887,7 +887,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.psychology_rounded,
+    icon: CupertinoIcons.lightbulb,
     title: 'Circadian Relapse Trigger & Behavioral Pattern Analysis',
     content:
         'Sobriety Companion incorporates deep circadian trigger and emotional precursor analysis. It categorizes vulnerability hours across Morning, Afternoon, Evening, and Late Night windows, clustering triggers (Stress, Fatigue, Boredom, Social) to predict and prevent relapse.',
@@ -902,7 +902,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.toggle_on_rounded,
+    icon: CupertinoIcons.switch_camera,
     title: 'Classic iOS Switch Toggles & Mechanical Physics',
     content:
         'NoteKar features custom-crafted classic iOS switch toggles (restored from commit 9a166b26). Engineered with a 62x32 track, 34x28 white pill thumb, and a dynamic +10px mechanical elongation along the travel vector during tap-down or drag. Features built-in Apple HIG Accessibility indicators ("|" for active and "O" for inactive), tactile haptic resonance, and 400px/s velocity fling snapping.',
@@ -921,7 +921,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.account_tree_rounded,
+    icon: CupertinoIcons.rectangle_3_offgrid,
     title: 'Hierarchical Settings Navigation & Tier Ascension',
     content:
         'Settings is architected with a full 3-tier hierarchical navigation stack. When exploring in-depth screens (such as Display, Search Notes, Configure Lock, Local Backups, Time Reflection, or Network Monitor), edge-swipe gestures and the back button return you to the immediate parent category rather than popping all the way back to root settings. Android system back gestures ascend strictly one tier at a time.',
@@ -939,7 +939,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.playlist_add_check_rounded,
+    icon: CupertinoIcons.checkmark_alt_circle,
     title: 'Habit Checkpoints & Category Customization',
     content:
         'Track daily micro-routines with habit checkpoints directly on your home canvas. Long-press any habit to edit its cadence, title, or icon, or delete any routine (including defaults) with confirmation safeguards. Create and customize categories with dedicated Apple HIG color palettes and custom emojis—all matching moments and checkpoints automatically migrate.',
@@ -957,7 +957,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.notes_rounded,
+    icon: CupertinoIcons.doc_text,
     title: 'Timeline Rich Markdown & Expandable Notes',
     content:
         'Timeline cards render clean, styled Markdown formatting without raw syntax clutter. Supports bold (**text**), italic (*text*), inline code (`code`), strikethrough (~~text~~), blockquotes (> quote), hashtags (#tag), and bullet lists (- item). Long notes gracefully truncate with an inline "Show more / Show less" expansion toggle, preventing layout shifts.',
@@ -975,7 +975,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.lock_outline_rounded,
+    icon: CupertinoIcons.lock,
     title: 'Authenticated Local Encryption (PBKDF2-SHA256 + AES-256-GCM)',
     content:
         'The private vault and encrypted database backups employ military-grade AES-GCM-256 encryption hardened with 100,000 PBKDF2 key derivation iterations, meeting modern OWASP security standards. Backups include header iteration metadata for seamless backward compatibility across legacy vaults.',
@@ -994,7 +994,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.android_rounded,
+    icon: CupertinoIcons.device_phone_portrait,
     title: 'Android 14/15 Parity: Predictive Back & Themed Icons',
     content:
         'NoteKar integrates modern Android 14 and 15 capabilities, including Predictive Back gesture integration across sheets (AppSheet, GoalsSheet, HistoryDialog) and Material You adaptive monochrome launcher icons for dynamic system theming on Pixel and One UI devices.',
@@ -1010,7 +1010,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.speed_rounded,
+    icon: CupertinoIcons.speedometer,
     title: '120Hz Hardware Vsync Parallax & Overlay Recovery',
     content:
         'Parallax tilt physics are driven by a hardware-synced Vsync Ticker interpolating motion at your display\'s maximum refresh rate (up to 120Hz LTPO), pausing automatically when backgrounded to conserve battery. When enabling the floating bubble, NoteKar automatically detects permission grants upon returning from Android system settings.',
@@ -1028,7 +1028,7 @@ const List<HelpGuideItem> allGuideItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.analytics_rounded,
+    icon: CupertinoIcons.chart_bar,
     title: 'Universal Duration-Weighted Analytics & Annual Heatmap',
     content:
         'The Universal Interval Ledger accurately calculates time-slot bias (Morning, Afternoon, Evening, Night) with cross-midnight interval slicing, ensuring sessions spanning 00:00 midnight preserve 100% of their hours. The Annual Activity Heatmap is powered by a GPU-accelerated CustomPainter replacing hundreds of widgets for butter-smooth scrolling.',
@@ -1625,7 +1625,7 @@ const List<HelpGuideItem> allHelpFaqItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.share_rounded,
+    icon: CupertinoIcons.share,
     title: 'Silent Share Intake & Instant Storage',
     content:
         'Share photos, web links, or text snippets from any Android app into NoteKar. Content is logged silently in the background with the exact timestamp and attached to a standalone moment without interrupting your current workflow or opening the app.',
@@ -1643,7 +1643,7 @@ const List<HelpGuideItem> allHelpFaqItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.summarize_rounded,
+    icon: CupertinoIcons.doc_plaintext,
     title: 'Dedicated Daily Wrap-up & Day Sealing',
     content:
         'Access the dedicated Daily Wrap-up page from history timeline sheets. Review total focus time, session distribution, and day pacing, then seal your day with tactile haptic confirmation and celebratory visual feedback.',
@@ -1660,7 +1660,7 @@ const List<HelpGuideItem> allHelpFaqItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.campaign_rounded,
+    icon: CupertinoIcons.speaker_2,
     title: 'Official Bulletins & Critical Notices',
     content:
         'Stay informed with direct, zero-telemetry announcements fetched from NoteKar\'s public GitHub repository. Features high-contrast monochrome Apple cards, security alerts, release bulletins, and 1-tap in-app shortcuts.',
@@ -1677,7 +1677,7 @@ const List<HelpGuideItem> allHelpFaqItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.local_fire_department_rounded,
+    icon: CupertinoIcons.flame,
     title: 'Sobriety Companion & Fast Relapse Reset',
     content:
         'Tap and hold the home screen sobriety capsule to open configuration settings. Log #relapse tags directly inside notes or tap the Android widget\'s Reset button to instantly synchronize your streak across the app, widget, and persistent notifications.',
@@ -1694,7 +1694,7 @@ const List<HelpGuideItem> allHelpFaqItems = [
     ],
   ),
   HelpGuideItem(
-    icon: Icons.verified_user_rounded,
+    icon: CupertinoIcons.checkmark_shield,
     title: 'End of Support Card & Diagnostics Quest',
     content:
         'NoteKar features an Apple HIG full-screen card displayed if an installation hasn\'t received updates for 365+ days, thanking you for using the sovereign tool with direct links to the GitHub repository. To preview this screen, unlock the hidden developer quest by tapping the build number 7 times in the Diagnostics page.',

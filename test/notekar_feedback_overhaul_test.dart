@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -585,7 +586,8 @@ void main() {
 
         final titleText = tester.widget<Text>(find.text('Habit Logged'));
         // Light mode text color must be dark graphite Color(0xFF1C1C1E)
-        expect(titleText.style?.color, const Color(0xFF1C1C1E));
+        expect(titleText.style?.color, lightPalette.text);
+        await tester.pump(const Duration(seconds: 3));
       },
     );
   });
@@ -773,10 +775,10 @@ void main() {
           // Verify prominent button
           expect(find.text('Log as single timestamp'), findsOneWidget);
           expect(
-            find.byIcon(Icons.radio_button_checked_rounded),
+            find.byIcon(CupertinoIcons.smallcircle_fill_circle),
             findsOneWidget,
           );
-          expect(find.byType(OutlinedButton), findsWidgets);
+          expect(find.byType(NkButton), findsWidgets);
 
           // Tap Log as single timestamp
           await tester.tap(find.text('Log as single timestamp'));

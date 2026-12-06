@@ -327,6 +327,7 @@ class SegmentedSetting extends StatelessWidget {
     required this.onChanged,
     this.status,
     this.blur = false,
+    this.embedded = false,
   });
 
   final Palette p;
@@ -337,15 +338,70 @@ class SegmentedSetting extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final String? status;
   final bool blur;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
     final hasSubtitle = subtitle != null && subtitle!.isNotEmpty;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title.localized(context),
+                    style: NkTokens.typography
+                        .subheadline(p.text)
+                        .copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: hasSubtitle ? 14 : 15,
+                          letterSpacing: -0.2,
+                        ),
+                  ),
+                  if (hasSubtitle) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle!.localized(context),
+                      style: NkTokens.typography.caption(p.text2),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (status != null)
+              Text(
+                status!.localized(context),
+                style: NkTokens.typography
+                    .subheadline(p.text2)
+                    .copyWith(fontWeight: FontWeight.w400),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        NkPillSegmentedControl<String>(
+          options: values.keys.toList(),
+          selected: value,
+          onChanged: onChanged,
+          labelBuilder: (k) => values[k]?.localized(context) ?? k,
+        ),
+      ],
+    );
+
+    if (embedded) {
+      return Padding(padding: const EdgeInsets.all(16), child: content);
+    }
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: p.surface2,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: NkTokens.radii.cardGrouped,
         border: Border.all(
           color: p.border.withValues(
             alpha: p.name == 'amoled' ? 0.45 : (!p.isDark ? 0.35 : 0.40),
@@ -353,62 +409,7 @@ class SegmentedSetting extends StatelessWidget {
           width: 0.5,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title.localized(context),
-                      style: TextStyle(
-                        color: p.text,
-                        fontWeight: FontWeight.w700,
-                        fontSize: hasSubtitle ? 14 : 15,
-                        letterSpacing: -0.2,
-                        fontFamily: 'Inter',
-                      ),
-                    ),
-                    if (hasSubtitle) ...[
-                      const SizedBox(height: 3),
-                      Text(
-                        subtitle!.localized(context),
-                        style: TextStyle(
-                          color: p.text2,
-                          fontSize: 12,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (status != null)
-                Text(
-                  status!.localized(context),
-                  style: TextStyle(
-                    color: p.text2,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          NkPillSegmentedControl<String>(
-            options: values.keys.toList(),
-            selected: value,
-            onChanged: onChanged,
-            labelBuilder: (k) => values[k]?.localized(context) ?? k,
-          ),
-        ],
-      ),
+      child: content,
     );
   }
 }
@@ -731,31 +732,68 @@ class ColorChoiceSetting extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final bool blur;
 
-  static const _choices = [
-    'blue',
-    'green',
-    'purple',
-    'pink',
-    'orange',
-    'graphite',
-    'teal',
-    'mint',
-    'cyan',
-    'indigo',
-    'violet',
-    'lavender',
-    'rose',
-    'coral',
-    'amber',
-    'sand',
-    'sage',
-    'olive',
-    'slate',
-    'brown',
-  ];
+  static const _choices = curatedAccentKeys;
 
   @override
   Widget build(BuildContext context) {
+    if (!p.supportsCustomAccent) {
+      final isMatrix = p.name == 'matrix';
+      return Glass(
+        p: p,
+        radius: 24,
+        blur: blur,
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: p.accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: p.accent.withValues(alpha: 0.35),
+                  width: 0.75,
+                ),
+              ),
+              child: Icon(
+                isMatrix
+                    ? CupertinoIcons.chevron_left_slash_chevron_right
+                    : CupertinoIcons.book,
+                color: p.accent,
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (isMatrix
+                            ? 'Fixed Terminal Accent'
+                            : 'Fixed Monochrome Accent')
+                        .localized(context),
+                    style: NkTokens.typography
+                        .subheadline(p.text)
+                        .copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    (isMatrix
+                            ? 'Matrix theme locks the accent to phosphor green for terminal fidelity.'
+                            : 'E-Ink theme uses high-contrast monochrome ink across all controls.')
+                        .localized(context),
+                    style: NkTokens.typography.footnote(p.text2),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Glass(
       p: p,
       radius: 24,
@@ -786,7 +824,7 @@ class ColorChoiceSetting extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final key = _choices[index];
                   final color = accentColorFor(key, theme: p.name);
-                  final active = value == key;
+                  final active = migrateAccentKey(value) == key;
                   final label = '${key.localized(context)} accent';
                   return Center(
                     child: Semantics(
@@ -1071,31 +1109,6 @@ class SliderScale extends StatelessWidget {
                   : p.text3.withValues(alpha: 0.5),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class SettingsPageSubtitle extends StatelessWidget {
-  const SettingsPageSubtitle({super.key, required this.p, required this.text});
-
-  final Palette p;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      child: Text(
-        text.localized(context),
-        style: TextStyle(
-          color: p.text2,
-          fontSize: 15,
-          height: 1.35,
-          fontWeight: FontWeight.w400,
-          fontVariations: const [FontVariation('wght', 400)],
-          letterSpacing: -0.1,
-        ),
       ),
     );
   }

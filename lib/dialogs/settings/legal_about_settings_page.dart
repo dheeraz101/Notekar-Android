@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/theme/app_tokens.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 class LegalAboutSettingsPage extends StatelessWidget {
   const LegalAboutSettingsPage({
@@ -82,21 +81,12 @@ class LegalAboutSettingsPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 32),
-        FilledButton.icon(
+        NkButton.primary(
+          p: p,
+          label: 'Full Online Policy'.localized(context),
+          icon: CupertinoIcons.arrow_up_right_square,
+          isPill: true,
           onPressed: () => onOpenLink(privacyPolicyUrl),
-          icon: const Icon(CupertinoIcons.arrow_up_right_square, size: 18),
-          label: Text(
-            'Full Online Policy'.localized(context),
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: p.accent,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
         ),
         const SizedBox(height: spacing32),
       ],
@@ -141,21 +131,12 @@ class LegalAboutSettingsPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 32),
-        FilledButton.icon(
+        NkButton.primary(
+          p: p,
+          label: 'Full Online Terms'.localized(context),
+          icon: CupertinoIcons.arrow_up_right_square,
+          isPill: true,
           onPressed: () => onOpenLink(termsUrl),
-          icon: const Icon(CupertinoIcons.arrow_up_right_square, size: 18),
-          label: Text(
-            'Full Online Terms'.localized(context),
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: p.orange,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
         ),
         const SizedBox(height: spacing32),
       ],
@@ -240,7 +221,10 @@ class LegalAboutSettingsPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        FilledButton(
+        NkButton.primary(
+          p: p,
+          label: 'View Full Licenses'.localized(context),
+          isPill: true,
           onPressed: () => showLicensePage(
             context: context,
             applicationName: 'NoteKar',
@@ -256,18 +240,6 @@ class LegalAboutSettingsPage extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          style: FilledButton.styleFrom(
-            backgroundColor: p.accent,
-            foregroundColor: Colors.white,
-            minimumSize: const Size.fromHeight(56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(999),
-            ),
-          ),
-          child: Text(
-            'View Full Licenses'.localized(context),
-            style: const TextStyle(fontWeight: FontWeight.w800),
           ),
         ),
         const SizedBox(height: spacing32),

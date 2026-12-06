@@ -933,7 +933,7 @@ class _NoticeImagePostDialogState extends State<NoticeImagePostDialog>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(
-                      Icons.refresh_rounded,
+                      CupertinoIcons.refresh,
                       size: 15,
                       color: Colors.black,
                     ),

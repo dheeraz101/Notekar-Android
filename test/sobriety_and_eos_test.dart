@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/settings/diagnostics_settings_page.dart';
@@ -55,7 +56,7 @@ void main() {
         expect(settingsOpened, isTrue);
 
         // Tap Urge Surfing
-        await tester.tap(find.byIcon(Icons.air_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.wind));
         await tester.pumpAndSettle();
         expect(urgeSurfingOpened, isTrue);
       },

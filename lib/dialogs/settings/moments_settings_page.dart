@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:notekar/dialogs/feature_conflict_dialog.dart';
-import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -10,8 +9,6 @@ class MomentsSettingsPage extends StatelessWidget {
   const MomentsSettingsPage({
     super.key,
     required this.p,
-    required this.showTrashBin,
-    required this.trash,
     this.historyDensity = 'comfortable',
     required this.confirmDelete,
     this.extendedDuration = true,
@@ -34,8 +31,6 @@ class MomentsSettingsPage extends StatelessWidget {
   });
 
   final Palette p;
-  final bool showTrashBin;
-  final List<Moment> trash;
   final String historyDensity;
   final bool confirmDelete;
   final bool showImagesAlways;
@@ -60,7 +55,14 @@ class MomentsSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const SizedBox(height: spacing8),
+        SettingsHeroHeader(
+          p: p,
+          icon: CupertinoIcons.clock_fill,
+          title: 'Moments & Timeline',
+          subtitle:
+              'Timeline density, single-mode numbering, media previews, and deletion safety.',
+          accentColor: p.orange,
+        ),
 
         SettingsGroup(
           p: p,

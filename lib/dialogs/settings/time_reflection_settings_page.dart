@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 
 class TimeReflectionSettingsPage extends StatelessWidget {
   const TimeReflectionSettingsPage({
@@ -70,10 +70,8 @@ class TimeReflectionSettingsPage extends StatelessWidget {
     HapticFeedback.selectionClick();
     final intervals = [15, 30, 45, 60, 120];
 
-    final selected = await showModalBottomSheet<int>(
+    final selected = await AppSheet.show<int>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
       isScrollControlled: true,
       builder: (ctx) {
         return Container(
@@ -351,27 +349,26 @@ class TimeReflectionSettingsPage extends StatelessWidget {
                               if (controller.text.isNotEmpty)
                                 Expanded(
                                   flex: 1,
-                                  child: TextButton(
+                                  child: NkButton.secondary(
+                                    p: p,
+                                    label: 'Reset'.localized(context),
+                                    isPill: true,
                                     onPressed: () {
                                       HapticFeedback.selectionClick();
                                       controller.clear();
                                       onUpdateReflectionMessage?.call('');
                                       Navigator.pop(ctx);
                                     },
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: p.text3,
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 14,
-                                      ),
-                                    ),
-                                    child: Text('Reset'.localized(context)),
                                   ),
                                 ),
                               if (controller.text.isNotEmpty)
                                 const SizedBox(width: 10),
                               Expanded(
                                 flex: 2,
-                                child: ElevatedButton(
+                                child: NkButton.primary(
+                                  p: p,
+                                  label: 'Save Message'.localized(context),
+                                  isPill: true,
                                   onPressed: () {
                                     HapticFeedback.mediumImpact();
                                     onUpdateReflectionMessage?.call(
@@ -379,24 +376,6 @@ class TimeReflectionSettingsPage extends StatelessWidget {
                                     );
                                     Navigator.pop(ctx);
                                   },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: p.accent,
-                                    foregroundColor: Colors.white,
-                                    elevation: 0,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 14,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'Save Message'.localized(context),
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
                                 ),
                               ),
                             ],

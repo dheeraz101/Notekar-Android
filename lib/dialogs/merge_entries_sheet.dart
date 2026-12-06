@@ -1,12 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
-import 'package:notekar/widgets/apple_hig_action_sheet.dart';
-import 'package:notekar/widgets/design_system/nk_ios_switch.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 /// Modal sheet to confirm and customize merging 2 independent single logs
@@ -47,13 +46,8 @@ class MergeEntriesSheet extends StatefulWidget {
     onConfirmMerge,
   }) {
     HapticFeedback.selectionClick();
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.45),
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: MergeEntriesSheet(
@@ -316,11 +310,7 @@ class _MergeEntriesSheetState extends State<MergeEntriesSheet> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.timer_outlined,
-                              size: 13,
-                              color: p.accent,
-                            ),
+                            Icon(NkIcons.timer, size: 13, color: p.accent),
                             const SizedBox(width: 5),
                             Text(
                               '${_formatDurationPrecise(_duration)} Elapsed',
@@ -523,46 +513,25 @@ class _MergeEntriesSheetState extends State<MergeEntriesSheet> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: p.text2,
-                    side: BorderSide(color: p.border),
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+                child: NkButton.secondary(
+                  p: p,
+                  label: 'Cancel',
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 flex: 2,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.accent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
+                child: NkButton.primary(
+                  p: p,
+                  label: _isSaving ? 'Merging...' : 'Merge into Session',
+                  icon: CupertinoIcons.arrow_merge,
+                  isLoading: _isSaving,
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: _isSaving ? null : _handleMerge,
-                  icon: _isSaving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Icon(Icons.merge_type_rounded, size: 18),
-                  label: Text(
-                    _isSaving ? 'Merging...' : 'Merge into Session',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
                 ),
               ),
             ],

@@ -43,9 +43,9 @@ void main() {
           ),
         );
 
-        // Verify Google Play breakdown
-        expect(find.text('DATA SAFETY SOVEREIGNTY'), findsOneWidget);
-        expect(find.text('Google Play & Store Disclosures'), findsOneWidget);
+        // Verify Apple App Privacy Label breakdown
+        expect(find.text('APP PRIVACY LABEL'), findsOneWidget);
+        expect(find.text('Data Safety Disclosures'), findsOneWidget);
         expect(find.text('100% On-Device'), findsOneWidget);
         expect(find.text('0 KB (None)'), findsOneWidget);
         expect(find.text('Local Isar Encrypted'), findsOneWidget);
@@ -288,10 +288,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // The hero container containing 'DATA SAFETY SOVEREIGNTY'
+        // The hero container containing 'APP PRIVACY LABEL'
         final heroFinder = find
             .ancestor(
-              of: find.text('DATA SAFETY SOVEREIGNTY'),
+              of: find.text('APP PRIVACY LABEL'),
               matching: find.byType(Container),
             )
             .first;

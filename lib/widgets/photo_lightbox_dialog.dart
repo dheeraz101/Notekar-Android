@@ -7,6 +7,7 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/media_storage_service.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
+import 'package:video_player/video_player.dart';
 
 /// Apple HIG full-screen Photo Lightbox with interactive pan/zoom
 /// and dark translucent backdrop.
@@ -19,6 +20,9 @@ class PhotoLightboxDialog extends StatefulWidget {
     this.initialIndex = 0,
     this.imageBytes,
     this.assetPath,
+    this.videoPath,
+    this.videoDurationMs,
+    this.videoThumbnailPath,
     this.title = 'Photo',
   });
 
@@ -28,6 +32,9 @@ class PhotoLightboxDialog extends StatefulWidget {
   final int initialIndex;
   final Uint8List? imageBytes;
   final String? assetPath;
+  final String? videoPath;
+  final int? videoDurationMs;
+  final String? videoThumbnailPath;
   final String title;
 
   static Future<void> show(
@@ -38,6 +45,9 @@ class PhotoLightboxDialog extends StatefulWidget {
     int initialIndex = 0,
     Uint8List? imageBytes,
     String? assetPath,
+    String? videoPath,
+    int? videoDurationMs,
+    String? videoThumbnailPath,
     String title = 'Photo',
   }) {
     HapticFeedback.lightImpact();
@@ -67,6 +77,9 @@ class PhotoLightboxDialog extends StatefulWidget {
         initialIndex: initialIndex,
         imageBytes: imageBytes,
         assetPath: assetPath,
+        videoPath: videoPath,
+        videoDurationMs: videoDurationMs,
+        videoThumbnailPath: videoThumbnailPath,
         title: title,
       ),
     );
@@ -84,6 +97,10 @@ class _PhotoLightboxDialogState extends State<PhotoLightboxDialog>
   Animation<Matrix4>? _zoomAnimation;
   late int _currentIndex;
   final Map<int, File> _resolvedFiles = {};
+  VideoPlayerController? _videoController;
+  bool _isVideoMode = false;
+  bool _isMuted = false;
+  bool _videoError = false;
   bool _isLoading = true;
   bool _isZoomed = false;
   double _dragOffsetY = 0.0;
@@ -115,7 +132,48 @@ class _PhotoLightboxDialogState extends State<PhotoLightboxDialog>
             _transformationController.value = _zoomAnimation!.value;
           }
         });
-    _resolveImages();
+    if (widget.videoPath != null && widget.videoPath!.trim().isNotEmpty) {
+      _isVideoMode = true;
+      _initVideo();
+    } else {
+      _resolveImages();
+    }
+  }
+
+  Future<void> _initVideo() async {
+    try {
+      final file = await MediaStorageService.instance.resolveFile(
+        widget.videoPath,
+      );
+      if (!file.existsSync()) {
+        if (mounted) {
+          setState(() {
+            _videoError = true;
+            _isLoading = false;
+          });
+        }
+        return;
+      }
+      final controller = VideoPlayerController.file(file);
+      await controller.initialize();
+      await controller.setLooping(true);
+      await controller.setVolume(1.0);
+      await controller.play();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      _videoController = controller;
+      setState(() => _isLoading = false);
+    } catch (e) {
+      debugPrint('Error initializing video player: $e');
+      if (mounted) {
+        setState(() {
+          _videoError = true;
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   void _onTransformationChanged() {
@@ -127,6 +185,7 @@ class _PhotoLightboxDialogState extends State<PhotoLightboxDialog>
 
   @override
   void dispose() {
+    _videoController?.dispose();
     _transformationController.removeListener(_onTransformationChanged);
     _zoomAnimationController.dispose();
     _pageController.dispose();
@@ -261,6 +320,8 @@ class _PhotoLightboxDialogState extends State<PhotoLightboxDialog>
                             radius: 14,
                             color: p.accent,
                           )
+                        : _isVideoMode
+                        ? _buildVideoPlayer(p)
                         : isMulti
                         ? PageView.builder(
                             controller: _pageController,
@@ -315,7 +376,9 @@ class _PhotoLightboxDialogState extends State<PhotoLightboxDialog>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          isMulti
+                          _isVideoMode
+                              ? CupertinoIcons.video_camera_solid
+                              : isMulti
                               ? CupertinoIcons.photo_on_rectangle
                               : CupertinoIcons.photo,
                           size: 14,
@@ -407,6 +470,142 @@ class _PhotoLightboxDialogState extends State<PhotoLightboxDialog>
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildVideoPlayer(Palette p) {
+    final controller = _videoController;
+    if (_videoError || controller == null || !controller.value.isInitialized) {
+      return _buildError(p, widget.videoPath);
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 72),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: AspectRatio(
+                aspectRatio: controller.value.aspectRatio > 0
+                    ? controller.value.aspectRatio
+                    : 9 / 16,
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      if (controller.value.isPlaying) {
+                        controller.pause();
+                      } else {
+                        controller.play();
+                      }
+                    });
+                  },
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      VideoPlayer(controller),
+                      if (!controller.value.isPlaying)
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            CupertinoIcons.play_fill,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Glass(
+            p: p,
+            radius: 999,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            child: ValueListenableBuilder<VideoPlayerValue>(
+              valueListenable: controller,
+              builder: (context, val, _) {
+                final pos = val.position;
+                final dur = val.duration;
+                final posStr =
+                    '${pos.inMinutes}:${(pos.inSeconds % 60).toString().padLeft(2, '0')}';
+                final durStr =
+                    '${dur.inMinutes}:${(dur.inSeconds % 60).toString().padLeft(2, '0')}';
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        if (val.isPlaying) {
+                          controller.pause();
+                        } else {
+                          controller.play();
+                        }
+                      },
+                      child: Icon(
+                        val.isPlaying
+                            ? CupertinoIcons.pause_fill
+                            : CupertinoIcons.play_fill,
+                        color: p.text,
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 150,
+                      child: VideoProgressIndicator(
+                        controller,
+                        allowScrubbing: true,
+                        padding: EdgeInsets.zero,
+                        colors: VideoProgressColors(
+                          playedColor: p.accent,
+                          bufferedColor: p.text3.withValues(alpha: 0.35),
+                          backgroundColor: p.surface3,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '$posStr / $durStr',
+                      style: TextStyle(
+                        color: p.text2,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() {
+                          _isMuted = !_isMuted;
+                          controller.setVolume(_isMuted ? 0.0 : 1.0);
+                        });
+                      },
+                      child: Icon(
+                        _isMuted
+                            ? CupertinoIcons.speaker_slash_fill
+                            : CupertinoIcons.speaker_2_fill,
+                        color: p.text,
+                        size: 18,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

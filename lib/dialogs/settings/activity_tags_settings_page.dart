@@ -9,7 +9,7 @@ import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 /// Standalone Settings Page for managing the 15 Researched Activity Quick Tags.
 class ActivityTagsSettingsPage extends StatefulWidget {
@@ -33,41 +33,41 @@ class _ActivityTagsSettingsPageState extends State<ActivityTagsSettingsPage> {
   bool _loading = true;
 
   static final List<int> _availableGlyphs = [
-    Icons.label_rounded.codePoint,
-    Icons.explore_rounded.codePoint,
-    Icons.local_fire_department_rounded.codePoint,
-    Icons.menu_book_rounded.codePoint,
-    Icons.laptop_mac_rounded.codePoint,
-    Icons.water_drop_rounded.codePoint,
-    Icons.auto_awesome_rounded.codePoint,
-    Icons.description_rounded.codePoint,
-    Icons.favorite_rounded.codePoint,
-    Icons.directions_car_rounded.codePoint,
-    Icons.delete_rounded.codePoint,
-    Icons.sports_esports_rounded.codePoint,
-    Icons.people_rounded.codePoint,
-    Icons.park_rounded.codePoint,
-    Icons.dark_mode_rounded.codePoint,
-    Icons.self_improvement_rounded.codePoint,
+    CupertinoIcons.tag.codePoint,
+    CupertinoIcons.compass.codePoint,
+    CupertinoIcons.flame.codePoint,
+    CupertinoIcons.book.codePoint,
+    CupertinoIcons.desktopcomputer.codePoint,
+    CupertinoIcons.drop.codePoint,
+    CupertinoIcons.sparkles.codePoint,
+    CupertinoIcons.doc_text.codePoint,
+    CupertinoIcons.heart.codePoint,
+    CupertinoIcons.car.codePoint,
+    CupertinoIcons.trash.codePoint,
+    CupertinoIcons.gamecontroller.codePoint,
+    CupertinoIcons.person_2.codePoint,
+    CupertinoIcons.tree.codePoint,
+    CupertinoIcons.moon.codePoint,
+    CupertinoIcons.sparkles.codePoint,
   ];
 
   static final Map<int, String> _glyphLabels = {
-    Icons.label_rounded.codePoint: 'Tag',
-    Icons.explore_rounded.codePoint: 'Explore',
-    Icons.local_fire_department_rounded.codePoint: 'Energy',
-    Icons.menu_book_rounded.codePoint: 'Reading',
-    Icons.laptop_mac_rounded.codePoint: 'Work',
-    Icons.water_drop_rounded.codePoint: 'Water',
-    Icons.auto_awesome_rounded.codePoint: 'Creative',
-    Icons.description_rounded.codePoint: 'Writing',
-    Icons.favorite_rounded.codePoint: 'Health',
-    Icons.directions_car_rounded.codePoint: 'Travel',
-    Icons.delete_rounded.codePoint: 'Chores',
-    Icons.sports_esports_rounded.codePoint: 'Games',
-    Icons.people_rounded.codePoint: 'Social',
-    Icons.park_rounded.codePoint: 'Outdoors',
-    Icons.dark_mode_rounded.codePoint: 'Rest',
-    Icons.self_improvement_rounded.codePoint: 'Mindfulness',
+    CupertinoIcons.tag.codePoint: 'Tag',
+    CupertinoIcons.compass.codePoint: 'Explore',
+    CupertinoIcons.flame.codePoint: 'Energy',
+    CupertinoIcons.book.codePoint: 'Reading',
+    CupertinoIcons.desktopcomputer.codePoint: 'Work',
+    CupertinoIcons.drop.codePoint: 'Water',
+    CupertinoIcons.sparkles.codePoint: 'Creative',
+    CupertinoIcons.doc_text.codePoint: 'Writing',
+    CupertinoIcons.heart.codePoint: 'Health',
+    CupertinoIcons.car.codePoint: 'Travel',
+    CupertinoIcons.trash.codePoint: 'Chores',
+    CupertinoIcons.gamecontroller.codePoint: 'Games',
+    CupertinoIcons.person_2.codePoint: 'Social',
+    CupertinoIcons.tree.codePoint: 'Outdoors',
+    CupertinoIcons.moon.codePoint: 'Rest',
+    CupertinoIcons.sparkles.codePoint: 'Mindfulness',
   };
 
   @override
@@ -96,134 +96,123 @@ class _ActivityTagsSettingsPageState extends State<ActivityTagsSettingsPage> {
       selectedGlyph = _availableGlyphs[0];
     }
 
-    final saved = await showDialog<bool>(
+    final saved = await showNkDialog<bool>(
       context: context,
-      builder: (dialogCtx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: widget.p.name == 'light'
-              ? Brightness.light
-              : Brightness.dark,
-          primaryColor: widget.p.accent,
-        ),
-        child: StatefulBuilder(
-          builder: (ctx, setDialogState) => CupertinoAlertDialog(
-            title: Text(
-              existing == null
-                  ? 'New Activity Tag'.localized(context)
-                  : 'Edit Activity Tag'.localized(context),
-            ),
-            content: Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CupertinoTextField(
-                    controller: labelCtrl,
-                    autofocus: true,
-                    placeholder: 'e.g. Journaling, Cycling'.localized(context),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: widget.p.surface3,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: widget.p.border.withValues(alpha: 0.6),
-                      ),
-                    ),
-                    style: TextStyle(color: widget.p.text, fontSize: 14),
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => NkAlertDialog(
+          p: widget.p,
+          title: existing == null
+              ? 'New Activity Tag'.localized(context)
+              : 'Edit Activity Tag'.localized(context),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CupertinoTextField(
+                controller: labelCtrl,
+                autofocus: true,
+                placeholder: 'e.g. Journaling, Cycling'.localized(context),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: widget.p.surface3,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: widget.p.border.withValues(alpha: 0.6),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Select Glyph'.localized(context).toUpperCase(),
-                    style: TextStyle(
-                      color: widget.p.text3,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: _availableGlyphs.map((glyph) {
-                      final isSelected = selectedGlyph == glyph;
-                      final icon = ActivityTag.iconForCodePoint(glyph);
-                      void selectGlyph() {
-                        setDialogState(() => selectedGlyph = glyph);
-                      }
+                ),
+                style: TextStyle(color: widget.p.text, fontSize: 14),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Select Glyph'.localized(context).toUpperCase(),
+                style: TextStyle(
+                  color: widget.p.text3,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: _availableGlyphs.map((glyph) {
+                  final isSelected = selectedGlyph == glyph;
+                  final icon = ActivityTag.iconForCodePoint(glyph);
+                  void selectGlyph() {
+                    setDialogState(() => selectedGlyph = glyph);
+                  }
 
-                      return Semantics(
-                        button: true,
-                        selected: isSelected,
+                  return Semantics(
+                    button: true,
+                    selected: isSelected,
+                    onTap: selectGlyph,
+                    label: isSelected
+                        ? 'Selected: ${_glyphLabels[glyph]!.localized(context)}'
+                              .localized(context)
+                        : _glyphLabels[glyph]!.localized(context),
+                    child: ExcludeSemantics(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
                         onTap: selectGlyph,
-                        label: isSelected
-                            ? 'Selected: ${_glyphLabels[glyph]!.localized(context)}'
-                                  .localized(context)
-                            : _glyphLabels[glyph]!.localized(context),
-                        child: ExcludeSemantics(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: selectGlyph,
-                            child: SizedBox(
-                              width: 48,
-                              height: 48,
-                              child: Center(
-                                child: Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? widget.p.accent.withValues(alpha: 0.2)
-                                        : widget.p.surface3,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? widget.p.accent
-                                          : widget.p.border.withValues(
-                                              alpha: 0.4,
-                                            ),
-                                      width: isSelected ? 1.8 : 0.8,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    icon,
-                                    size: 18,
-                                    color: isSelected
-                                        ? widget.p.accent
-                                        : widget.p.text2,
-                                  ),
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Center(
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? widget.p.accent.withValues(alpha: 0.2)
+                                    : widget.p.surface3,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected
+                                      ? widget.p.accent
+                                      : widget.p.border.withValues(alpha: 0.4),
+                                  width: isSelected ? 1.8 : 0.8,
                                 ),
+                              ),
+                              child: Icon(
+                                icon,
+                                size: 18,
+                                color: isSelected
+                                    ? widget.p.accent
+                                    : widget.p.text2,
                               ),
                             ),
                           ),
                         ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              CupertinoDialogAction(
-                onPressed: () => Navigator.pop(dialogCtx, false),
-                child: Text('Cancel'.localized(context)),
-              ),
-              CupertinoDialogAction(
-                isDefaultAction: true,
-                onPressed: () {
-                  final text = labelCtrl.text.trim();
-                  if (text.isNotEmpty) {
-                    Navigator.pop(dialogCtx, true);
-                  }
-                },
-                child: Text('Save'.localized(context)),
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
             ],
           ),
+          actions: [
+            NkButton.secondary(
+              p: widget.p,
+              label: 'Cancel'.localized(context),
+              isPill: true,
+              onPressed: () => Navigator.pop(dialogCtx, false),
+            ),
+            NkButton.primary(
+              p: widget.p,
+              label: 'Save'.localized(context),
+              isPill: true,
+              onPressed: () {
+                final text = labelCtrl.text.trim();
+                if (text.isNotEmpty) {
+                  Navigator.pop(dialogCtx, true);
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -270,30 +259,24 @@ class _ActivityTagsSettingsPageState extends State<ActivityTagsSettingsPage> {
 
   Future<void> _confirmDeleteTag(ActivityTag tag) async {
     HapticFeedback.lightImpact();
-    final action = await showCupertinoModalPopup<String>(
+    final action = await showNkActionSheet<String>(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: Text('Delete "${tag.label}"?'.localized(context)),
-        message: Text(
+      p: widget.p,
+      title: 'Delete "${tag.label}"?'.localized(context),
+      message:
           'Choose whether to remove this tag from your quick list or remove it from all historical notes.'
               .localized(context),
+      items: [
+        NkActionSheetItem(
+          label: 'Remove from Quick List Only'.localized(context),
+          onTap: () => Navigator.pop(context, 'quick_only'),
         ),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(ctx, 'quick_only'),
-            child: Text('Remove from Quick List Only'.localized(context)),
-          ),
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(ctx, 'all_notes'),
-            child: Text('Remove from All Existing Notes'.localized(context)),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text('Cancel'.localized(context)),
+        NkActionSheetItem(
+          label: 'Remove from All Existing Notes'.localized(context),
+          isDestructive: true,
+          onTap: () => Navigator.pop(context, 'all_notes'),
         ),
-      ),
+      ],
     );
 
     if (action != null && mounted) {
@@ -316,24 +299,25 @@ class _ActivityTagsSettingsPageState extends State<ActivityTagsSettingsPage> {
 
   Future<void> _confirmResetDefaults() async {
     HapticFeedback.lightImpact();
-    final ok = await showCupertinoDialog<bool>(
+    final ok = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Reset Quick Tags?'.localized(context)),
-        content: Text(
-          'Restore the 15 standard research-backed activity tags?'.localized(
-            context,
-          ),
-        ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Reset Quick Tags?'.localized(context),
+        message: 'Restore the 15 standard research-backed activity tags?'
+            .localized(context),
         actions: [
-          CupertinoDialogAction(
+          NkButton.secondary(
+            p: widget.p,
+            label: 'Cancel'.localized(context),
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel'.localized(context)),
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Reset'.localized(context),
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Reset'.localized(context)),
           ),
         ],
       ),
@@ -344,6 +328,25 @@ class _ActivityTagsSettingsPageState extends State<ActivityTagsSettingsPage> {
       await _loadTags();
       widget.onTagsChanged?.call();
     }
+  }
+
+  Future<void> _cleanUnusedTags() async {
+    HapticFeedback.lightImpact();
+    final removed = await _tagService.pruneUnusedTagsFromRepo();
+    if (!mounted) return;
+    await _loadTags();
+    widget.onTagsChanged?.call();
+    if (!mounted) return;
+    showIosPillToast(
+      context: context,
+      p: widget.p,
+      message: removed > 0
+          ? 'Cleaned $removed unused tags'.localized(context)
+          : 'All tags are currently in use'.localized(context),
+      icon: removed > 0
+          ? CupertinoIcons.checkmark_circle_fill
+          : CupertinoIcons.tag,
+    );
   }
 
   @override
@@ -594,6 +597,26 @@ class _ActivityTagsSettingsPageState extends State<ActivityTagsSettingsPage> {
               );
             },
           ),
+        ),
+        const SizedBox(height: 20),
+        SettingsGroup(
+          p: widget.p,
+          title: 'MAINTENANCE'.localized(context),
+          footer:
+              'Removes custom and recent tags that no longer appear in any saved moment. Built-in quick tags are always preserved.'
+                  .localized(context),
+          children: [
+            SettingsRow(
+              p: widget.p,
+              icon: CupertinoIcons.sparkles,
+              color: widget.p.accent,
+              title: 'Clean Unused Tags'.localized(context),
+              subtitle: 'Prune orphaned custom & recent tags'.localized(
+                context,
+              ),
+              onTap: _cleanUnusedTags,
+            ),
+          ],
         ),
         const SizedBox(height: spacing48),
       ],

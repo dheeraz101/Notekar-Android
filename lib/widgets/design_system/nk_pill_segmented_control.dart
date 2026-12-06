@@ -40,13 +40,9 @@ class NkPillSegmentedControl<T> extends StatelessWidget {
     final p = context.palette;
     final isLight = !p.isDark;
 
-    // Apple tertiary fill
-    final trackColor = isLight
-        ? const Color(0xFF767680).withValues(alpha: 0.12)
-        : const Color(0xFF767680).withValues(alpha: 0.24);
-
-    final pillColor = isLight ? Colors.white : const Color(0xFF636366);
-    final selectedTextColor = isLight ? Colors.black : Colors.white;
+    final trackColor = p.surface3.withValues(alpha: isLight ? 0.65 : 0.72);
+    final pillColor = isLight ? p.surface2 : p.surface3;
+    final selectedTextColor = p.text;
     final unselectedTextColor = p.text3;
 
     final rawIndex = options.indexOf(selected);

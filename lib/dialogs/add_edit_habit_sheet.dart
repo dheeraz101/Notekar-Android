@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/checkpoint.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -29,13 +30,8 @@ class AddEditHabitSheet extends StatefulWidget {
     VoidCallback? onSaved,
   }) {
     HapticFeedback.selectionClick();
-    return showModalBottomSheet<bool>(
+    return AppSheet.show<bool>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) =>
           AddEditHabitSheet(p: p, preset: preset, onSaved: onSaved),
     );
@@ -113,112 +109,108 @@ class _AddEditHabitSheetState extends State<AddEditHabitSheet> {
     final textController = TextEditingController();
     Color selectedColor = CategoryService.appleHigColors[0];
 
-    final created = await showDialog<bool>(
+    final created = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: widget.p.isDark ? Brightness.dark : Brightness.light,
-          primaryColor: widget.p.accent,
-        ),
-        child: StatefulBuilder(
-          builder: (dialogCtx, setDialogState) {
-            return CupertinoAlertDialog(
-              title: Text('New Category'.localized(ctx)),
-              content: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CupertinoTextField(
-                      controller: textController,
-                      autofocus: true,
-                      placeholder: 'Category Name (e.g. Study, Fitness)'
-                          .localized(ctx),
-                      placeholderStyle: TextStyle(color: widget.p.text3),
-                      textCapitalization: TextCapitalization.words,
-                      maxLength: 15,
-                      inputFormatters: [LengthLimitingTextInputFormatter(15)],
-                      style: TextStyle(color: widget.p.text),
-                      decoration: BoxDecoration(
-                        color: widget.p.isDark
-                            ? widget.p.surface3
-                            : const Color(0xFFE5E5EA),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: widget.p.border.withValues(alpha: 0.5),
-                        ),
-                      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) {
+          return NkAlertDialog(
+            p: widget.p,
+            title: 'New Category'.localized(ctx),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CupertinoTextField(
+                  controller: textController,
+                  autofocus: true,
+                  placeholder: 'Category Name (e.g. Study, Fitness)'.localized(
+                    ctx,
+                  ),
+                  placeholderStyle: TextStyle(color: widget.p.text3),
+                  textCapitalization: TextCapitalization.words,
+                  maxLength: 15,
+                  inputFormatters: [LengthLimitingTextInputFormatter(15)],
+                  style: TextStyle(color: widget.p.text),
+                  decoration: BoxDecoration(
+                    color: widget.p.isDark
+                        ? widget.p.surface3
+                        : const Color(0xFFE5E5EA),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: widget.p.border.withValues(alpha: 0.5),
                     ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final col in CategoryService.appleHigColors) ...[
-                            GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                setDialogState(() => selectedColor = col);
-                              },
-                              child: Container(
-                                width: 36,
-                                height: 36,
-                                alignment: Alignment.center,
-                                child: Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    color: col,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: selectedColor == col
-                                          ? Colors.white
-                                          : Colors.transparent,
-                                      width: 2,
-                                    ),
-                                    boxShadow: selectedColor == col
-                                        ? [
-                                            BoxShadow(
-                                              color: col.withValues(alpha: 0.5),
-                                              blurRadius: 6,
-                                              spreadRadius: 1,
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: selectedColor == col
-                                      ? const Icon(
-                                          Icons.check_rounded,
-                                          size: 13,
-                                          color: Colors.white,
-                                        )
-                                      : null,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final col in CategoryService.appleHigColors) ...[
+                        GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setDialogState(() => selectedColor = col);
+                          },
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: col,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selectedColor == col
+                                      ? Colors.white
+                                      : Colors.transparent,
+                                  width: 2,
                                 ),
+                                boxShadow: selectedColor == col
+                                    ? [
+                                        BoxShadow(
+                                          color: col.withValues(alpha: 0.5),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
+                                        ),
+                                      ]
+                                    : null,
                               ),
+                              child: selectedColor == col
+                                  ? Icon(
+                                      NkIcons.check,
+                                      size: 13,
+                                      color: Colors.white,
+                                    )
+                                  : null,
                             ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                CupertinoDialogAction(
-                  child: Text('Cancel'.localized(ctx)),
-                  onPressed: () => Navigator.pop(ctx, false),
-                ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
-                  child: Text('Add'.localized(ctx)),
-                  onPressed: () => Navigator.pop(ctx, true),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
-            );
-          },
-        ),
+            ),
+            actions: [
+              NkButton.ghost(
+                p: widget.p,
+                label: 'Cancel'.localized(ctx),
+                isPill: true,
+                onPressed: () => Navigator.pop(ctx, false),
+              ),
+              NkButton.primary(
+                p: widget.p,
+                label: 'Add'.localized(ctx),
+                isPill: true,
+                onPressed: () => Navigator.pop(ctx, true),
+              ),
+            ],
+          );
+        },
       ),
     );
 
@@ -766,8 +758,8 @@ class _AddEditHabitSheetState extends State<AddEditHabitSheet> {
                                 : null,
                           ),
                           child: _selectedColorValue == col.toARGB32()
-                              ? const Icon(
-                                  Icons.check_rounded,
+                              ? Icon(
+                                  NkIcons.check,
                                   size: 14,
                                   color: Colors.white,
                                 )

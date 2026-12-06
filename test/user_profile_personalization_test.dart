@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
@@ -308,14 +309,20 @@ void main() {
 
     test('Persists and retrieves custom category glyph icons', () async {
       final catService = CategoryService();
-      await catService.setCategoryIcon('Deep Focus', Icons.code_rounded);
+      await catService.setCategoryIcon(
+        'Deep Focus',
+        CupertinoIcons.chevron_left_slash_chevron_right,
+      );
 
       final icon = catService.getCategoryIcon('Deep Focus');
-      expect(icon, equals(Icons.code_rounded));
+      expect(icon, equals(CupertinoIcons.chevron_left_slash_chevron_right));
 
       // Check CategoryMeta integration
       final meta = getCategoryMeta('Deep Focus', paletteFor('dark'));
-      expect(meta.icon, equals(Icons.code_rounded));
+      expect(
+        meta.icon,
+        equals(CupertinoIcons.chevron_left_slash_chevron_right),
+      );
     });
   });
 

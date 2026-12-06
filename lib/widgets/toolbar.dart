@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -174,7 +175,7 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
                     child: TextToolButton(
                       p: p,
                       label: historyLabel,
-                      icon: showGoalPill ? null : Icons.access_time_rounded,
+                      icon: showGoalPill ? null : CupertinoIcons.clock,
                       blur: widget.blur,
                       onTap: widget.onHistory,
                     ),
@@ -286,12 +287,12 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
                                 ),
                                 child: isGoalActive
                                     ? Icon(
-                                        Icons.flag_rounded,
+                                        CupertinoIcons.flag,
                                         color: p.accent,
                                         size: widget.largeControls ? 18 : 16,
                                       )
                                     : AnimatedHomeIcon(
-                                        icon: Icons.access_time_rounded,
+                                        icon: CupertinoIcons.clock,
                                         color: toolbarTextColor,
                                         size: widget.largeControls ? 20 : 18,
                                         motionNotifier: widget.animateIcons
@@ -339,7 +340,7 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
                                 shape: BoxShape.circle,
                               ),
                               child: AnimatedHomeIcon(
-                                icon: Icons.access_time_rounded,
+                                icon: CupertinoIcons.clock,
                                 color: toolbarTextColor,
                                 size: widget.largeControls ? 20 : 18,
                                 motionNotifier: widget.animateIcons
@@ -365,7 +366,7 @@ class _ToolbarState extends State<Toolbar> with SingleTickerProviderStateMixin {
             label: 'Settings',
             child: CircleToolButton(
               p: p,
-              icon: Icons.settings_rounded,
+              icon: CupertinoIcons.settings,
               color: toolbarTextColor,
               label: widget.showLabels ? 'Settings' : null,
               size: widget.largeControls ? 56 : 48,
@@ -811,8 +812,8 @@ class ModeToolButton extends StatelessWidget {
                     key: ValueKey<bool>(single),
                     child: AnimatedHomeIcon(
                       icon: single
-                          ? Icons.arrow_upward_rounded
-                          : Icons.swap_vert_rounded,
+                          ? CupertinoIcons.arrow_up
+                          : CupertinoIcons.arrow_up_arrow_down,
                       color: color,
                       size: large ? 20 : 18,
                       motionNotifier: motionNotifier,

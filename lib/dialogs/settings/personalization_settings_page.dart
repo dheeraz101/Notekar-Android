@@ -4,12 +4,13 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/device_health_manager.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 class PersonalizationSettingsPage extends StatelessWidget {
@@ -170,42 +171,21 @@ class FluidDynamicsParams {
 }
 
 const List<AccentColorItem> kAccentColorPalette = [
-  AccentColorItem(key: 'blue', name: 'Sapphire', color: Color(0xFF007AFF)),
-  AccentColorItem(key: 'green', name: 'Emerald', color: Color(0xFF34C759)),
-  AccentColorItem(key: 'purple', name: 'Amethyst', color: Color(0xFFAF52DE)),
-  AccentColorItem(key: 'pink', name: 'Rose', color: Color(0xFFFF2D55)),
-  AccentColorItem(key: 'orange', name: 'Amber', color: Color(0xFFFF9500)),
-  AccentColorItem(key: 'teal', name: 'Aquamarine', color: Color(0xFF30B0C7)),
-  AccentColorItem(key: 'cyan', name: 'Cyan', color: Color(0xFF32ADE6)),
+  AccentColorItem(key: 'blue', name: 'System Blue', color: Color(0xFF007AFF)),
   AccentColorItem(key: 'indigo', name: 'Indigo', color: Color(0xFF5856D6)),
+  AccentColorItem(key: 'violet', name: 'Violet', color: Color(0xFFAF52DE)),
+  AccentColorItem(key: 'rose', name: 'Rose', color: Color(0xFFFF2D55)),
+  AccentColorItem(key: 'coral', name: 'Coral Red', color: Color(0xFFFF453A)),
   AccentColorItem(
-    key: 'violet',
-    name: 'Royal Violet',
-    color: Color(0xFF7D52DE),
+    key: 'orange',
+    name: 'Sunset Orange',
+    color: Color(0xFFFF9500),
   ),
-  AccentColorItem(key: 'coral', name: 'Coral Sunset', color: Color(0xFFFF6482)),
-  AccentColorItem(key: 'amber', name: 'Solar Amber', color: Color(0xFFFFB340)),
-  AccentColorItem(key: 'sand', name: 'Golden Sand', color: Color(0xFFD4A373)),
-  AccentColorItem(key: 'mint', name: 'Spring Mint', color: Color(0xFF63E6BE)),
-  AccentColorItem(
-    key: 'graphite',
-    name: 'Onyx Slate',
-    color: Color(0xFF8E8E93),
-  ),
-  AccentColorItem(
-    key: 'lavender',
-    name: 'Lavender Mist',
-    color: Color(0xFFBF9AF7),
-  ),
-  AccentColorItem(key: 'rose', name: 'Velvet Rose', color: Color(0xFFFF375F)),
-  AccentColorItem(key: 'sage', name: 'Sage Meadow', color: Color(0xFF8BC69B)),
-  AccentColorItem(key: 'olive', name: 'Olive Grove', color: Color(0xFFA6C750)),
-  AccentColorItem(
-    key: 'slate',
-    name: 'Glacier Slate',
-    color: Color(0xFFA5B7CA),
-  ),
-  AccentColorItem(key: 'brown', name: 'Cedar Wood', color: Color(0xFFC69C89)),
+  AccentColorItem(key: 'amber', name: 'Amber Gold', color: Color(0xFFFFB300)),
+  AccentColorItem(key: 'green', name: 'Emerald', color: Color(0xFF34C759)),
+  AccentColorItem(key: 'teal', name: 'Teal', color: Color(0xFF00BFA5)),
+  AccentColorItem(key: 'cyan', name: 'Cyan', color: Color(0xFF32ADE6)),
+  AccentColorItem(key: 'graphite', name: 'Graphite', color: Color(0xFF636366)),
 ];
 
 class _AccentColorExperience extends StatefulWidget {
@@ -227,9 +207,24 @@ class _AccentColorExperience extends StatefulWidget {
   State<_AccentColorExperience> createState() => _AccentColorExperienceState();
 }
 
+const List<String> _kFishSpeciesAssets = [
+  'assets/fish/fish_01_angelfish.svg',
+  'assets/fish/fish_02_clownfish.svg',
+  'assets/fish/fish_03_tang.svg',
+  'assets/fish/fish_04_betta.svg',
+  'assets/fish/fish_05_koi.svg',
+  'assets/fish/fish_06_tuna.svg',
+  'assets/fish/fish_07_moorish_idol.svg',
+  'assets/fish/fish_08_butterflyfish.svg',
+  'assets/fish/fish_09_guppy.svg',
+  'assets/fish/fish_10_discus.svg',
+  'assets/fish/fish_11_lanternfish.svg',
+];
+
 class _FishState {
   _FishState({
     required this.item,
+    required this.svgAsset,
     required this.y,
     required this.targetY,
     required this.speed,
@@ -242,6 +237,7 @@ class _FishState {
   });
 
   final AccentColorItem item;
+  final String svgAsset;
   double x; // 0.0 to 1.0 (horizontal relative coordinate in pond)
   double y; // vertical depth in pixels
   double targetY; // dynamic depth target (Queen swims at bottom floor)
@@ -287,7 +283,9 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
   @override
   void initState() {
     super.initState();
-    _currentColorKey = widget.accentColor.isEmpty ? 'blue' : widget.accentColor;
+    _currentColorKey = widget.accentColor.isEmpty
+        ? 'blue'
+        : migrateAccentKey(widget.accentColor);
     _currentColor = _findColor(_currentColorKey);
     _previousColor = _currentColor;
 
@@ -378,10 +376,10 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
       final double initialY;
       final double initialScale;
       if (isQueen) {
-        initialY = 660.0;
+        initialY = 300.0;
         initialScale = 1.38;
       } else {
-        initialY = 65.0 + (unselectedCount * 28.0);
+        initialY = 60.0 + (unselectedCount * 22.0);
         initialScale = 0.72 + (unselectedCount % 5) * 0.05;
         unselectedCount++;
       }
@@ -389,6 +387,7 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
       list.add(
         _FishState(
           item: item,
+          svgAsset: _kFishSpeciesAssets[i % _kFishSpeciesAssets.length],
           x: startX,
           y: initialY,
           targetY: initialY,
@@ -408,12 +407,12 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
     int unselectedCount = 0;
     for (final fish in _fishList) {
       if (fish.item.key == _currentColorKey) {
-        // Selected Queen Fish swims majestically at the bottom depth
-        fish.targetY = 660.0;
+        // Selected Queen Fish swims majestically near the ocean floor
+        fish.targetY = 300.0;
         fish.targetScale = 1.38;
       } else {
         // Other fish float in the shallows above Queen fish with varied smaller sizes
-        fish.targetY = 65.0 + (unselectedCount * 28.0);
+        fish.targetY = 60.0 + (unselectedCount * 22.0);
         fish.targetScale = 0.72 + (unselectedCount % 5) * 0.05;
         unselectedCount++;
       }
@@ -593,6 +592,8 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
     );
 
     return SingleChildScrollView(
+      primary: false,
+      physics: const NeverScrollableScrollPhysics(),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -666,41 +667,41 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
 
           const SizedBox(height: 16),
 
-          // 3. Section Title & Instruction (Full width, collision-proof)
+          // 3. Living Species Pill Row + Full-Width Centered Instruction
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+            child: Column(
               children: [
-                Expanded(
-                  child: Text(
-                    'TAP ANY FISH TO HARMONIZE ACCENT'.localized(context),
-                    style: TextStyle(
-                      color: p.text3,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 3.5,
+                    horizontal: 12,
+                    vertical: 4.5,
                   ),
                   decoration: BoxDecoration(
                     color: p.surface2.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: p.border.withValues(alpha: 0.4)),
                   ),
                   child: Text(
                     '${kAccentColorPalette.length} Living Species',
                     style: TextStyle(
                       color: p.text3,
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    'TAP ANY FISH TO HARMONIZE ACCENT'.localized(context),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: p.text3,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.9,
                     ),
                   ),
                 ),
@@ -723,49 +724,122 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
                   behavior: HitTestBehavior.opaque,
                   onTapUp: (details) =>
                       _handlePondTap(details.localPosition, pondSize),
-                  child: CustomPaint(
-                    size: pondSize,
-                    painter: _PondAquariumPainter(
-                      repaint: Listenable.merge([
-                        _pondMotion,
-                        _colorTransitionController,
-                      ]),
-                      waveAnimation: _waveController,
-                      fluidColor: _currentColor,
-                      previousColor: _previousColor,
-                      colorAnimation: _colorTransitionController,
-                      pondMotion: _pondMotion,
-                      selectedKey: _currentColorKey,
-                      fishList: _fishList,
-                      ripples: _ripples,
-                      palette: p,
-                    ),
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      if (!AdaptiveEngine().isLowEnd)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: NkShaderSurface(
+                              assetPath: 'shaders/ocean_caustics.frag',
+                              animate: !widget.reduceMotion,
+                              uniformsSetter: (shader, size, elapsedSeconds) {
+                                shader
+                                  ..setFloat(0, size.width)
+                                  ..setFloat(1, size.height)
+                                  ..setFloat(2, elapsedSeconds)
+                                  ..setFloat(3, _currentColor.r)
+                                  ..setFloat(4, _currentColor.g)
+                                  ..setFloat(5, _currentColor.b)
+                                  ..setFloat(6, 0.35)
+                                  ..setFloat(7, 0.25);
+                              },
+                              fallback: const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                      CustomPaint(
+                        size: pondSize,
+                        painter: _PondAquariumPainter(
+                          repaint: Listenable.merge([
+                            _pondMotion,
+                            _colorTransitionController,
+                          ]),
+                          waveAnimation: _waveController,
+                          fluidColor: _currentColor,
+                          previousColor: _previousColor,
+                          colorAnimation: _colorTransitionController,
+                          pondMotion: _pondMotion,
+                          selectedKey: _currentColorKey,
+                          fishList: _fishList,
+                          ripples: _ripples,
+                          palette: p,
+                        ),
+                      ),
+                      ListenableBuilder(
+                        listenable: _pondMotion,
+                        builder: (context, _) {
+                          final phase = _waveController.value;
+                          return Stack(
+                            children: [
+                              for (final fish in _fishList)
+                                if (!fish.isDying)
+                                  Builder(
+                                    builder: (context) {
+                                      final isFacingRight = fish.speed >= 0;
+                                      final bob =
+                                          math.sin(
+                                            (phase * 2 * math.pi) +
+                                                fish.bobPhase,
+                                          ) *
+                                          4.5;
+                                      final flex =
+                                          math.sin(
+                                            (phase *
+                                                    2 *
+                                                    math.pi *
+                                                    fish.waggleSpeed) +
+                                                fish.wagglePhase,
+                                          ) *
+                                          0.09;
+                                      final fx = fish.x * pondSize.width;
+                                      final fy = (fish.y + bob).clamp(
+                                        40.0,
+                                        pondSize.height - 46.0,
+                                      );
+                                      const baseW = 52.0;
+                                      const baseH = 32.0;
+                                      return Positioned(
+                                        left: fx - (baseW / 2),
+                                        top: fy - (baseH / 2),
+                                        child: Transform(
+                                          alignment: Alignment.center,
+                                          transform: Matrix4.identity()
+                                            ..scaleByDouble(
+                                              isFacingRight
+                                                  ? fish.scale
+                                                  : -fish.scale,
+                                              fish.scale,
+                                              1.0,
+                                              1.0,
+                                            )
+                                            ..rotateZ(flex),
+                                          child: SvgPicture.asset(
+                                            fish.svgAsset,
+                                            width: baseW,
+                                            height: baseH,
+                                            colorFilter: ColorFilter.mode(
+                                              fish.item.color,
+                                              BlendMode.srcIn,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 );
               },
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
-          // 5. Accessible Swatch Grid (>= 48dp touch targets, color names, non-color selection marker)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final item in kAccentColorPalette)
-                  _AccessibleAccentSwatch(
-                    item: item,
-                    isSelected: item.key == _currentColorKey,
-                    palette: p,
-                    onTap: () => _triggerColorTransition(item.key),
-                  ),
-              ],
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Text(
@@ -797,90 +871,6 @@ class _PondMotionNotifier extends ChangeNotifier {
 
   void notifyFrame() {
     notifyListeners();
-  }
-}
-
-class _AccessibleAccentSwatch extends StatelessWidget {
-  const _AccessibleAccentSwatch({
-    required this.item,
-    required this.isSelected,
-    required this.palette,
-    required this.onTap,
-  });
-
-  final AccentColorItem item;
-  final bool isSelected;
-  final Palette palette;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = item.name.localized(context);
-    final checkColor =
-        ThemeData.estimateBrightnessForColor(item.color) == Brightness.dark
-        ? Colors.white
-        : Colors.black;
-
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 72, minHeight: 56),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? item.color.withValues(alpha: 0.14)
-                  : palette.surface2.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: isSelected
-                    ? item.color
-                    : palette.border.withValues(alpha: 0.45),
-                width: isSelected ? 2.0 : 1.0,
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: item.color,
-                    border: Border.all(
-                      color: palette.surface.withValues(alpha: 0.8),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: isSelected
-                      ? Icon(
-                          CupertinoIcons.checkmark_alt,
-                          size: 16,
-                          color: checkColor,
-                        )
-                      : null,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: isSelected ? palette.text : palette.text2,
-                    fontSize: 11,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

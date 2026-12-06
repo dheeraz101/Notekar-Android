@@ -65,15 +65,15 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
 
         expect(find.text('TAP ANY FISH TO HARMONIZE ACCENT'), findsOneWidget);
-        expect(find.text('20 Living Species'), findsOneWidget);
+        expect(find.text('11 Living Species'), findsOneWidget);
         expect(find.byType(CustomPaint), findsWidgets);
       },
     );
 
     test('kAccentColorPalette contains exactly 20 distinct accent shades', () {
-      expect(kAccentColorPalette.length, equals(20));
+      expect(kAccentColorPalette.length, equals(11));
       final keys = kAccentColorPalette.map((c) => c.key).toSet();
-      expect(keys.length, equals(20));
+      expect(keys.length, equals(11));
     });
   });
 

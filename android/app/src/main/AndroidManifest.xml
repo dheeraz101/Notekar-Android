@@ -8,6 +8,9 @@
     <uses-permission android:name="app.notekar.notekar.permission.LOG_BROADCAST" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -266,30 +269,6 @@
                 android:resource="@xml/notekar_sobriety_widget_info" />
         </receiver>
         <receiver
-            android:name=".LifeAuditWidgetProvider"
-            android:label="@string/widget_life_audit_title"
-            android:icon="@mipmap/ic_launcher"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/notekar_life_audit_widget_info" />
-        </receiver>
-        <receiver
-            android:name=".MinimalSobrietyWidgetProvider"
-            android:label="@string/widget_sobriety_minimal_title"
-            android:icon="@mipmap/ic_launcher"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/notekar_sobriety_minimal_widget_info" />
-        </receiver>
-        <receiver
             android:name=".InstantCameraWidgetProvider"
             android:label="@string/widget_instant_camera_title"
             android:icon="@mipmap/ic_launcher"
@@ -314,9 +293,10 @@
                 android:resource="@xml/notekar_session_widget_info" />
         </receiver>
         <activity
-            android:name=".InstantCameraCaptureActivity"
+            android:name=".CaptureAliveActivity"
             android:exported="false"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <receiver
             android:name=".RemoteNoticeReceiver"
             android:exported="true">
@@ -386,7 +366,7 @@
 
         <service
             android:name=".QuickNoteTileService"
-            android:icon="@drawable/ic_stat_notekar"
+            android:icon="@drawable/ic_tile_quick_note"
             android:label="Quick Note"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
@@ -397,8 +377,19 @@
 
         <service
             android:name=".FloatingBubbleTileService"
-            android:icon="@drawable/ic_stat_notekar"
+            android:icon="@drawable/ic_tile_bubble"
             android:label="NoteKar Bubble"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".CaptureAliveTileService"
+            android:icon="@drawable/ic_tile_capture_alive"
+            android:label="Capture Alive"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>

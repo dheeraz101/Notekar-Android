@@ -36,7 +36,19 @@ object NkBubblePhysics {
         targetX: Float,
         onUpdate: (Float) -> Unit
     ): ValueAnimator {
-        return ValueAnimator.ofFloat(view.x, targetX).apply {
+        return animateSnapToEdge(view.x, targetX, onUpdate)
+    }
+
+    /**
+     * Animates horizontally from [startX] toward [targetX] with an overshoot spring feel,
+     * invoking [onUpdate] on each animation frame with the interpolated X value.
+     */
+    fun animateSnapToEdge(
+        startX: Float,
+        targetX: Float,
+        onUpdate: (Float) -> Unit
+    ): ValueAnimator {
+        return ValueAnimator.ofFloat(startX, targetX).apply {
             duration = SNAP_DURATION_MS
             interpolator = OvershootInterpolator(OVERSHOOT_TENSION)
             addUpdateListener { animator ->

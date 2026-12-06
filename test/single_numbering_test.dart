@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notekar/dialogs/calendar_dialog.dart';
 import 'package:notekar/l10n/app_localizations.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/feedback_widgets.dart';
-import 'package:notekar/widgets/moment_tile.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -91,70 +89,6 @@ void main() {
     );
   });
 
-  group('MomentTile Widget with singleNumber', () {
-    testWidgets('Displays 2-digit number badge in standard layout', (
-      tester,
-    ) async {
-      final entry = Moment(
-        id: 1,
-        timestamp: DateTime.now().millisecondsSinceEpoch,
-        type: 'single',
-        date: '2026-08-15',
-        note: 'Test note',
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MomentTile(
-              p: p,
-              entry: entry,
-              selected: false,
-              compact: false,
-              singleNumber: '00',
-              onTap: () {},
-              onLongPress: () {},
-              onDelete: () {},
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('00'), findsOneWidget);
-    });
-
-    testWidgets('Displays 2-digit number pill badge in compact layout', (
-      tester,
-    ) async {
-      final entry = Moment(
-        id: 1,
-        timestamp: DateTime.now().millisecondsSinceEpoch,
-        type: 'single',
-        date: '2026-08-15',
-        note: 'Compact note',
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: MomentTile(
-              p: p,
-              entry: entry,
-              selected: false,
-              compact: true,
-              singleNumber: '42',
-              onTap: () {},
-              onLongPress: () {},
-              onDelete: () {},
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('42'), findsOneWidget);
-    });
-  });
-
   group('SavedPulse with pulseCount', () {
     testWidgets('Renders 2-digit pulse count when supplied', (tester) async {
       await tester.pumpWidget(
@@ -177,43 +111,6 @@ void main() {
       await tester.pump();
       expect(find.text('07 saved'), findsOneWidget);
     });
-  });
-
-  group('MomentCalendarDialog iOS Styling', () {
-    testWidgets(
-      'Selected date renders with iOS red circle and unselected date with moments shows dot',
-      (tester) async {
-        final today = DateTime.now();
-        final yesterday = today.subtract(const Duration(days: 1));
-        final todayStr = dateKey(today);
-        final yesterdayStr = dateKey(yesterday);
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: MomentCalendarDialog(
-                p: p,
-                availableDateKeys: {todayStr, yesterdayStr},
-                initialDate: yesterday,
-              ),
-            ),
-          ),
-        );
-
-        await tester.pumpAndSettle();
-
-        // Verify dates are rendered
-        expect(find.text('${yesterday.day}'), findsWidgets);
-        expect(find.text('${today.day}'), findsWidgets);
-
-        // Verify iOS single-letter weekday header format
-        expect(find.text('S'), findsWidgets);
-        expect(find.text('M'), findsWidgets);
-        expect(find.text('T'), findsWidgets);
-        expect(find.text('W'), findsWidgets);
-        expect(find.text('F'), findsWidgets);
-      },
-    );
   });
 
   group('Build Number & Settings Logging Page', () {

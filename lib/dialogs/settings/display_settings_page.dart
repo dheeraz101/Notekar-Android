@@ -889,19 +889,19 @@ class _DisplayLivePreviewState extends State<_DisplayLivePreview> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.signal_cellular_4_bar_rounded,
+                                  CupertinoIcons.antenna_radiowaves_left_right,
                                   size: 10,
                                   color: p.text2,
                                 ),
                                 const SizedBox(width: 3),
                                 Icon(
-                                  Icons.wifi_rounded,
+                                  CupertinoIcons.wifi,
                                   size: 10,
                                   color: p.text2,
                                 ),
                                 const SizedBox(width: 3),
                                 Icon(
-                                  Icons.battery_full_rounded,
+                                  CupertinoIcons.battery_full,
                                   size: 11,
                                   color: p.text2,
                                 ),

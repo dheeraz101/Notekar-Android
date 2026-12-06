@@ -5,9 +5,11 @@ import 'package:notekar/dialogs/note_preview_sheet.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/timeline_card_shell.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:notekar/widgets/timeline_media_attachment_card.dart';
@@ -56,14 +58,6 @@ class _TimelineConsolidatedCardState extends State<TimelineConsolidatedCard> {
     final meta = getCategoryMeta(cat, p);
     final count = item.count;
     final tracked = item.totalTrackedDuration;
-
-    final cardBg = widget.rainbowCards
-        ? Color.alphaBlend(meta.color.withValues(alpha: 0.12), p.surface2)
-        : p.surface2;
-
-    final borderColor = widget.rainbowCards
-        ? meta.color.withValues(alpha: 0.45)
-        : p.border.withValues(alpha: 0.6);
 
     // Collect all preview items for this consolidated card for seamless note browsing
     final noteItems = item.items.where((it) {
@@ -126,13 +120,11 @@ class _TimelineConsolidatedCardState extends State<TimelineConsolidatedCard> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: borderColor, width: 1.0),
-        ),
-        clipBehavior: Clip.antiAlias,
+      child: TimelineCardShell(
+        p: p,
+        accentColor: meta.color,
+        rainbowCards: widget.rainbowCards,
+        radius: NkTokens.radii.cardGroupedVal,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

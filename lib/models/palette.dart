@@ -95,9 +95,12 @@ class Palette extends ThemeExtension<Palette> {
   final Color blue;
 
   bool get isDark => name != 'light' && name != 'eink';
-  Color get onAccent => accent.computeLuminance() > 0.45
+  bool get supportsCustomAccent => name != 'matrix' && name != 'eink';
+  Color get onAccent => accent.computeLuminance() > 0.179
       ? const Color(0xFF000000)
       : const Color(0xFFFFFFFF);
+  Color get accentSoft => accent.withValues(alpha: isDark ? 0.18 : 0.12);
+  Color get accentGlassTint => accent.withValues(alpha: isDark ? 0.24 : 0.16);
   Color get subtext => text2;
   Color get surface1 => surface;
   Color get glassRim => isDark
@@ -216,89 +219,103 @@ Palette paletteFor(
   );
 }
 
+/// The 11 curated iOS 27 tonal accent keys.
+const List<String> curatedAccentKeys = [
+  'blue',
+  'indigo',
+  'violet',
+  'rose',
+  'coral',
+  'orange',
+  'amber',
+  'green',
+  'teal',
+  'cyan',
+  'graphite',
+];
+
+/// Display labels for the 11 curated iOS 27 tonal accents.
+const Map<String, String> curatedAccentLabels = {
+  'blue': 'System Blue',
+  'indigo': 'Indigo',
+  'violet': 'Violet',
+  'rose': 'Rose',
+  'coral': 'Coral Red',
+  'orange': 'Sunset Orange',
+  'amber': 'Amber Gold',
+  'green': 'Emerald',
+  'teal': 'Teal',
+  'cyan': 'Cyan',
+  'graphite': 'Graphite',
+};
+
+/// Migrates legacy 20-color accent keys to the 11 curated iOS 27 tonal accents.
+String migrateAccentKey(String name) {
+  return switch (name.toLowerCase().trim()) {
+    'blue' => 'blue',
+    'indigo' => 'indigo',
+    'violet' || 'purple' || 'lavender' => 'violet',
+    'rose' || 'pink' => 'rose',
+    'coral' => 'coral',
+    'orange' || 'peach' => 'orange',
+    'amber' || 'sand' || 'brown' => 'amber',
+    'green' || 'emerald' || 'sage' || 'olive' => 'green',
+    'teal' || 'mint' => 'teal',
+    'cyan' || 'sky' => 'cyan',
+    'graphite' || 'slate' => 'graphite',
+    _ => 'blue',
+  };
+}
+
 Color accentColorFor(String name, {String theme = 'dark', bool light = false}) {
+  if (theme == 'matrix') return const Color(0xFF00FF41);
+  if (theme == 'eink') return const Color(0xFF000000);
+
   final isLight = theme == 'light' || light;
   final isAmoled = theme == 'amoled';
+  final canonical = migrateAccentKey(name);
 
-  return switch (name) {
-    'green' =>
-      isLight
-          ? const Color(0xFF248A3D)
-          : (isAmoled ? const Color(0xFF30D158) : const Color(0xFF34C759)),
-    'purple' =>
-      isLight
-          ? const Color(0xFF7E57C2)
-          : (isAmoled ? const Color(0xFFBF5AF2) : const Color(0xFFAF52DE)),
-    'pink' =>
-      isLight
-          ? const Color(0xFFC1466E)
-          : (isAmoled ? const Color(0xFFFF6B8A) : const Color(0xFFFF2D55)),
-    'orange' =>
-      isLight
-          ? const Color(0xFFC46A00)
-          : (isAmoled ? const Color(0xFFFF9F0A) : const Color(0xFFFF9500)),
-    'graphite' =>
-      isLight
-          ? const Color(0xFF5F6368)
-          : (isAmoled ? const Color(0xFF98989D) : const Color(0xFF8E8E93)),
-
-    'teal' =>
-      isLight
-          ? const Color(0xFF0A7C75)
-          : (isAmoled ? const Color(0xFF40C8C0) : const Color(0xFF30B0C7)),
-    'mint' =>
-      isLight
-          ? const Color(0xFF2E7D5B)
-          : (isAmoled ? const Color(0xFF63D7A5) : const Color(0xFF00C7BE)),
-    'cyan' =>
-      isLight
-          ? const Color(0xFF087EA4)
-          : (isAmoled ? const Color(0xFF64D2FF) : const Color(0xFF32ADE6)),
+  return switch (canonical) {
     'indigo' =>
       isLight
-          ? const Color(0xFF4F5BD5)
-          : (isAmoled ? const Color(0xFF7D89FF) : const Color(0xFF5856D6)),
+          ? const Color(0xFF4B49D0)
+          : (isAmoled ? const Color(0xFF7D89FF) : const Color(0xFF5E5CE6)),
     'violet' =>
       isLight
-          ? const Color(0xFF6D5BD0)
-          : (isAmoled ? const Color(0xFFA78BFA) : const Color(0xFF8E44AD)),
-    'lavender' =>
-      isLight
-          ? const Color(0xFF6B5AA6)
-          : (isAmoled ? const Color(0xFFD0B0FF) : const Color(0xFFBF9AF7)),
+          ? const Color(0xFF7E3AF2)
+          : (isAmoled ? const Color(0xFFC76BFF) : const Color(0xFFBF5AF2)),
     'rose' =>
       isLight
-          ? const Color(0xFFB43B5E)
-          : (isAmoled ? const Color(0xFFFF8FAB) : const Color(0xFFFF375F)),
+          ? const Color(0xFFC92A56)
+          : (isAmoled ? const Color(0xFFFF4F73) : const Color(0xFFFF375F)),
     'coral' =>
       isLight
-          ? const Color(0xFFC14F3B)
-          : (isAmoled ? const Color(0xFFFF8A70) : const Color(0xFFFF7A59)),
+          ? const Color(0xFFC83E2B)
+          : (isAmoled ? const Color(0xFFFF6E59) : const Color(0xFFFF5E47)),
+    'orange' =>
+      isLight
+          ? const Color(0xFFB85400)
+          : (isAmoled ? const Color(0xFFFFA928) : const Color(0xFFFF9F0A)),
     'amber' =>
       isLight
-          ? const Color(0xFFB7791F)
-          : (isAmoled ? const Color(0xFFFFC857) : const Color(0xFFFFCC00)),
-    'sand' =>
+          ? const Color(0xFF9E6700)
+          : (isAmoled ? const Color(0xFFFFDD33) : const Color(0xFFFFD60A)),
+    'green' =>
       isLight
-          ? const Color(0xFF8C6D3F)
-          : (isAmoled ? const Color(0xFFE6CE91) : const Color(0xFFD6B779)),
-    'sage' =>
+          ? const Color(0xFF1F7A36)
+          : (isAmoled ? const Color(0xFF34D960) : const Color(0xFF30D158)),
+    'teal' =>
       isLight
-          ? const Color(0xFF497457)
-          : (isAmoled ? const Color(0xFFA0D7AD) : const Color(0xFF8BC69B)),
-    'olive' =>
+          ? const Color(0xFF0B726D)
+          : (isAmoled ? const Color(0xFF4ED4EC) : const Color(0xFF40C8C0)),
+    'cyan' =>
       isLight
-          ? const Color(0xFF63742B)
-          : (isAmoled ? const Color(0xFFB9D971) : const Color(0xFFA6C750)),
-    'slate' =>
+          ? const Color(0xFF00719C)
+          : (isAmoled ? const Color(0xFF73D8FF) : const Color(0xFF64D2FF)),
+    'graphite' =>
       isLight
-          ? const Color(0xFF526273)
-          : (isAmoled ? const Color(0xFFB8C8D8) : const Color(0xFFA5B7CA)),
-    'brown' =>
-      isLight
-          ? const Color(0xFF795548)
-          : (isAmoled ? const Color(0xFFD7B1A1) : const Color(0xFFC69C89)),
-
+          ? const Color(0xFF5A5E66)
+          : (isAmoled ? const Color(0xFF98989D) : const Color(0xFF8E8E93)),
     _ =>
       isLight
           ? const Color(0xFF007AFF)

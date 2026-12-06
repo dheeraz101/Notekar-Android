@@ -114,12 +114,14 @@ class NkRadii {
   final double xsVal = 6.0;
   final double smVal = 8.0;
   final double mdVal = 12.0;
+  final double nestedVal = 14.0;
   final double buttonVal = 14.0;
   final double cardCompactVal = 16.0;
-  final double cardVal = 28.0;
-  final double cardGroupedVal = 24.0;
+  final double cardGroupedVal = 20.0;
+  final double cardVal = 26.0;
   final double cardLargeVal = 28.0;
-  final double squircleCardVal = 24.0;
+  final double squircleCardVal = 26.0;
+  final double sheetOuterVal = 28.0;
   final double squircleSheetVal = 28.0;
   final double sheetVal = 28.0;
   final double dialogVal = 28.0;
@@ -128,12 +130,14 @@ class NkRadii {
   BorderRadius get xs => BorderRadius.circular(6.0);
   BorderRadius get sm => BorderRadius.circular(8.0);
   BorderRadius get md => BorderRadius.circular(12.0);
+  BorderRadius get nested => BorderRadius.circular(14.0);
   BorderRadius get button => BorderRadius.circular(14.0);
-  BorderRadius get card => BorderRadius.circular(28.0);
+  BorderRadius get card => BorderRadius.circular(26.0);
   BorderRadius get cardCompact => BorderRadius.circular(16.0);
-  BorderRadius get cardGrouped => BorderRadius.circular(24.0);
+  BorderRadius get cardGrouped => BorderRadius.circular(20.0);
   BorderRadius get cardLarge => BorderRadius.circular(28.0);
-  BorderRadius get squircleCard => BorderRadius.circular(24.0);
+  BorderRadius get squircleCard => BorderRadius.circular(26.0);
+  BorderRadius get sheetOuter => BorderRadius.circular(28.0);
   BorderRadius get squircleSheet => BorderRadius.circular(28.0);
   BorderRadius get sheet => BorderRadius.circular(28.0);
   BorderRadius get dialog => BorderRadius.circular(28.0);
@@ -144,7 +148,7 @@ class NkRadii {
     BorderSide side = BorderSide.none,
     double? radius,
   }) => ContinuousSquircleBorder(
-    borderRadius: BorderRadius.circular(radius ?? 24.0),
+    borderRadius: BorderRadius.circular(radius ?? cardVal),
     side: side,
   );
 
@@ -153,7 +157,9 @@ class NkRadii {
     BorderSide side = BorderSide.none,
     double? radius,
   }) => ContinuousSquircleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(radius ?? 28.0)),
+    borderRadius: BorderRadius.vertical(
+      top: Radius.circular(radius ?? sheetOuterVal),
+    ),
     side: side,
   );
 }

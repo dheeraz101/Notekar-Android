@@ -29,5 +29,17 @@ void main() {
         const Color(0xFF007AFF),
       );
     });
+
+    test('legacy accent keys migrate cleanly to curated iOS 27 accents', () {
+      expect(migrateAccentKey('sand'), 'amber');
+      expect(migrateAccentKey('sky'), 'cyan');
+      expect(migrateAccentKey('peach'), 'orange');
+      expect(migrateAccentKey('purple'), 'violet');
+      expect(migrateAccentKey('pink'), 'rose');
+      expect(migrateAccentKey('mint'), 'teal');
+      expect(paletteFor('matrix').supportsCustomAccent, isFalse);
+      expect(paletteFor('eink').supportsCustomAccent, isFalse);
+      expect(paletteFor('dark').supportsCustomAccent, isTrue);
+    });
   });
 }

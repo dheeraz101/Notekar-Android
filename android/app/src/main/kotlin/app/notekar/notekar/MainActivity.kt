@@ -613,6 +613,25 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
+                "launchCaptureAlive" -> {
+                    try {
+                        val goalId = call.argument<String>("goalId")
+                        val category = call.argument<String>("category")
+                        val intent = Intent(this, CaptureAliveActivity::class.java).apply {
+                            if (!goalId.isNullOrBlank()) {
+                                putExtra(CaptureAliveActivity.EXTRA_GOAL_ID, goalId)
+                            }
+                            if (!category.isNullOrBlank()) {
+                                putExtra(CaptureAliveActivity.EXTRA_CATEGORY, category)
+                            }
+                        }
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("CAPTURE_ALIVE_FAILED", e.message, null)
+                    }
+                }
+
                 "setAppIconStyle" -> {
                     val style = call.argument<String>("style") ?: "default"
                     try {
@@ -997,11 +1016,19 @@ class MainActivity : FlutterActivity() {
                                 endMs
                             )
                             runOnUiThread {
-                                result.success(stats)
+                                if (!isDestroyed && !isFinishing) {
+                                    try {
+                                        result.success(stats)
+                                    } catch (_: IllegalStateException) {}
+                                }
                             }
                         } catch (e: Exception) {
                             runOnUiThread {
-                                result.error("USAGE_STATS_ERROR", e.message, null)
+                                if (!isDestroyed && !isFinishing) {
+                                    try {
+                                        result.error("USAGE_STATS_ERROR", e.message, null)
+                                    } catch (_: IllegalStateException) {}
+                                }
                             }
                         }
                     }.start()
@@ -1176,7 +1203,10 @@ class MainActivity : FlutterActivity() {
             "sessionStart", "warning" -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_CLICK)
             else -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_TICK)
         }
-        if (!vibrator.areAllPrimitivesSupported(*requiredPrimitives)) {
+        @Suppress("SpreadOperator")
+        @android.annotation.SuppressLint("WrongConstant")
+        val supported = vibrator.areAllPrimitivesSupported(*requiredPrimitives)
+        if (!supported) {
             return null
         }
 
@@ -1634,6 +1664,10 @@ class MainActivity : FlutterActivity() {
             ACTION_IN -> "in"
             ACTION_OUT -> "out"
             ACTION_HISTORY -> "history"
+            ACTION_TOGGLE_SESSION -> "session"
+            ACTION_MANUAL_ENTRY -> "log_with_note"
+            ACTION_SEARCH -> "search"
+            ACTION_CAPTURE_ALIVE -> "capture_alive"
             else -> actionFromUri(intent.data)
         }
     }
@@ -1660,7 +1694,10 @@ class MainActivity : FlutterActivity() {
             "sobriety" -> "sobriety"
             "life-audit", "lifeaudit", "audit" -> "life-audit"
             "checkpoint", "checkpoints" -> "checkpoint"
-            "session", "session_start" -> "session"
+            "session", "session_start", "toggle_session" -> "session"
+            "search" -> "search"
+            "manual_entry", "manual-entry" -> "log_with_note"
+            "capture-alive", "capture_alive" -> "capture_alive"
             else -> null
         }
     }
@@ -1992,8 +2029,24 @@ class MainActivity : FlutterActivity() {
         const val ACTION_IN = "app.notekar.notekar.ACTION_IN"
         const val ACTION_OUT = "app.notekar.notekar.ACTION_OUT"
         const val ACTION_HISTORY = "app.notekar.notekar.ACTION_HISTORY"
+        const val ACTION_TOGGLE_SESSION = "app.notekar.notekar.ACTION_TOGGLE_SESSION"
+        const val ACTION_MANUAL_ENTRY = "app.notekar.notekar.ACTION_MANUAL_ENTRY"
+        const val ACTION_SEARCH = "app.notekar.notekar.ACTION_SEARCH"
+        const val ACTION_CAPTURE_ALIVE = "app.notekar.notekar.ACTION_CAPTURE_ALIVE"
 
         fun showPersistentControlPanel(context: Context) {
+            if (!androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    context,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
+
             val manager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
@@ -2020,17 +2073,6 @@ class MainActivity : FlutterActivity() {
             val focusRatio =
                 widgetPrefs.getInt(NoteKarWidgetProvider.KEY_FOCUS_RATIO, 0)
 
-            val inIntent = Intent(context, NoteKarWidgetProvider::class.java).apply {
-                action = NoteKarWidgetProvider.ACTION_LOG_BG
-                putExtra(NoteKarWidgetProvider.EXTRA_LOG_TYPE, "in")
-            }
-            val inPending = PendingIntent.getBroadcast(
-                context,
-                1001,
-                inIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
             val outIntent = Intent(context, NoteKarWidgetProvider::class.java).apply {
                 action = NoteKarWidgetProvider.ACTION_LOG_BG
                 putExtra(NoteKarWidgetProvider.EXTRA_LOG_TYPE, "out")
@@ -2039,27 +2081,6 @@ class MainActivity : FlutterActivity() {
                 context,
                 1002,
                 outIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-            val logNoteIntent = Intent(context, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                putExtra(EXTRA_LAUNCH_ACTION, "log_with_note")
-            }
-            val logNotePending = PendingIntent.getActivity(
-                context,
-                1004,
-                logNoteIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-            val noteIntent = Intent(context, QuickNoteActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            }
-            val notePending = PendingIntent.getActivity(
-                context,
-                1003,
-                noteIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
@@ -2143,11 +2164,36 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+            val pillText = when {
+                isCurrentlyIn && isPaused -> "PAUSED"
+                isCurrentlyIn -> "LIVE"
+                isTwoWay -> "READY"
+                else -> "SINGLE"
+            }
+            val customView = android.widget.RemoteViews(
+                context.packageName,
+                R.layout.notekar_ios27_notification
+            ).apply {
+                setTextViewText(R.id.nk_notif_pill, pillText)
+                setTextViewText(R.id.nk_notif_title, title)
+                setTextViewText(R.id.nk_notif_body, contentText)
+                if (isCurrentlyIn && !isPaused && lastTimestamp > 0L) {
+                    val elapsedBase = android.os.SystemClock.elapsedRealtime() -
+                        (System.currentTimeMillis() - lastTimestamp).coerceAtLeast(0L)
+                    setViewVisibility(R.id.nk_notif_chronometer, android.view.View.VISIBLE)
+                    setChronometer(R.id.nk_notif_chronometer, elapsedBase, null, true)
+                } else {
+                    setViewVisibility(R.id.nk_notif_chronometer, android.view.View.GONE)
+                }
+            }
+
             val builder = NotificationCompat.Builder(context, PERSISTENT_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_notekar)
                 .setContentTitle(title)
                 .setContentText(contentText)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(expandedText))
+                .setCustomContentView(customView)
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setColorized(false)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setContentIntent(mainPending)
                 .setOngoing(true)
@@ -2179,16 +2225,6 @@ class MainActivity : FlutterActivity() {
             builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             builder.setPublicVersion(publicBuilder.build())
 
-            val toggleIntent = Intent(context, NotificationActionReceiver::class.java).apply {
-                action = NotificationActionReceiver.ACTION_TOGGLE_MODE
-            }
-            val togglePending = PendingIntent.getBroadcast(
-                context,
-                1006,
-                toggleIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
             val pauseIntent = Intent(context, NoteKarWidgetProvider::class.java).apply {
                 action = NoteKarWidgetProvider.ACTION_PAUSE_RESUME_BG
             }
@@ -2199,14 +2235,13 @@ class MainActivity : FlutterActivity() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val modesIntent = Intent(context, QuickNoteActivity::class.java).apply {
+            val captureIntent = Intent(context, CaptureAliveActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                putExtra(QuickNoteActivity.EXTRA_SHOW_MODES, true)
             }
-            val modesPending = PendingIntent.getActivity(
+            val capturePending = PendingIntent.getActivity(
                 context,
-                1008,
-                modesIntent,
+                1009,
+                captureIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
@@ -2240,19 +2275,6 @@ class MainActivity : FlutterActivity() {
                 singleLogPending
             }
 
-            val sessionInIntent = Intent(context, QuickNoteActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                putExtra(QuickNoteActivity.EXTRA_IS_SESSION, true)
-                putExtra(QuickNoteActivity.EXTRA_LOG_TYPE, "in")
-            }
-            val sessionInPending = PendingIntent.getActivity(
-                context,
-                1001,
-                sessionInIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-            val isBubbleEnabled = flutterPrefs.getBoolean("flutter.floating_timer_enabled", false)
             val bubbleIntent = Intent(context, FloatingBubbleReceiver::class.java).apply {
                 action = FloatingBubbleReceiver.ACTION_TOGGLE_BUBBLE
             }
@@ -2263,32 +2285,52 @@ class MainActivity : FlutterActivity() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            if (isTwoWay) {
-                if (isCurrentlyIn) {
-                    builder.addAction(R.drawable.ic_stat_notekar, "Log OUT", outPending)
-                    builder.addAction(
-                        R.drawable.ic_stat_notekar,
-                        if (isPaused) "▶ Resume" else "⏸ Pause",
-                        pausePending
+            if (isCurrentlyIn) {
+                if (Build.VERSION.SDK_INT >= 36 && !isPaused && lastTimestamp > 0L) {
+                    val actions = listOf(
+                        android.app.Notification.Action.Builder(
+                            android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_notif_stop),
+                            "Log OUT",
+                            outPending
+                        ).build(),
+                        android.app.Notification.Action.Builder(
+                            android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_notif_pause),
+                            "Pause",
+                            pausePending
+                        ).build(),
+                        android.app.Notification.Action.Builder(
+                            android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_tile_capture_alive),
+                            "Capture",
+                            capturePending
+                        ).build()
                     )
-                    builder.addAction(R.drawable.ic_stat_notekar, "🏷️ Modes", modesPending)
-                } else {
-                    builder.addAction(R.drawable.ic_stat_notekar, "📝 Log", singleLogActionPending)
-                    builder.addAction(
-                        R.drawable.ic_stat_notekar,
-                        if (isBubbleEnabled) "🫧 Bubble ON" else "🫧 Bubble OFF",
-                        bubblePending
+                    val liveNotif = NkLiveNotificationHelper.buildSessionNotification(
+                        context = context,
+                        channelId = PERSISTENT_CHANNEL_ID,
+                        title = title,
+                        contentText = contentText,
+                        progress = focusRatio.coerceIn(0, 100),
+                        contentIntent = mainPending,
+                        ongoing = true,
+                        whenMillis = lastTimestamp,
+                        shortCriticalText = activeCategory.take(8),
+                        actions = actions,
+                        usesChronometer = true
                     )
-                    builder.addAction(R.drawable.ic_stat_notekar, "⇄ Single", togglePending)
+                    manager.notify(PERSISTENT_NOTIFICATION_ID, liveNotif)
+                    return
                 }
-            } else {
-                builder.addAction(R.drawable.ic_stat_notekar, "⚡ Log", singleLogActionPending)
+                builder.addAction(R.drawable.ic_notif_stop, "Log OUT", outPending)
                 builder.addAction(
-                    R.drawable.ic_stat_notekar,
-                    if (isBubbleEnabled) "🫧 Bubble ON" else "🫧 Bubble OFF",
-                    bubblePending
+                    if (isPaused) R.drawable.ic_notif_play else R.drawable.ic_notif_pause,
+                    if (isPaused) "Resume" else "Pause",
+                    pausePending
                 )
-                builder.addAction(R.drawable.ic_stat_notekar, "⇄ 2-Way", togglePending)
+                builder.addAction(R.drawable.ic_tile_capture_alive, "Capture", capturePending)
+            } else {
+                builder.addAction(R.drawable.ic_notif_log, "Log", singleLogActionPending)
+                builder.addAction(R.drawable.ic_tile_capture_alive, "Capture", capturePending)
+                builder.addAction(R.drawable.ic_tile_bubble, "Bubble", bubblePending)
             }
 
             manager.notify(PERSISTENT_NOTIFICATION_ID, builder.build())

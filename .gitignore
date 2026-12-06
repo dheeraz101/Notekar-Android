@@ -184,6 +184,9 @@ BUG_AND_UX_AUDIT_REPORT.md
 **/*AUDIT*.md
 *UX_AUDIT*.md
 **/*UX_AUDIT*.md
+!docs/NOTEKAR_COMPLETE_PRODUCT_AUDIT.md
+!docs/NOTEKAR_IMPROVEMENT_ROADMAP.md
+!docs/NOTEKAR_DESIGN_SYSTEM.md
 !.agents/
 !.agents/workflows/
 !.agents/workflows/*.md

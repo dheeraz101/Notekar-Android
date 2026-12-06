@@ -1,16 +1,16 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 
-import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/models/peer_profile.dart';
 import 'package:notekar/services/user_profile_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/pressable_scale.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Reusable Apple-aesthetic shareable profile identity card with NoteKar branding.
 class ShareableProfileCardSheet extends StatefulWidget {
@@ -19,10 +19,8 @@ class ShareableProfileCardSheet extends StatefulWidget {
   final Palette p;
 
   static Future<void> show(BuildContext context, {required Palette p}) {
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (context) => ShareableProfileCardSheet(p: p),
     );
   }
@@ -35,6 +33,28 @@ class ShareableProfileCardSheet extends StatefulWidget {
 class _ShareableProfileCardSheetState extends State<ShareableProfileCardSheet> {
   final GlobalKey _repaintKey = GlobalKey();
   bool _isExporting = false;
+  String _mantra = '';
+  String _focusDomain = 'Craft';
+  bool _shareMantra = true;
+  bool _shareHorizon = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCardPrefs();
+  }
+
+  Future<void> _loadCardPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _mantra = (prefs.getString('profile_intent_mantra') ?? '').trim();
+      _focusDomain = (prefs.getString('profile_focus_domain') ?? 'Craft')
+          .trim();
+      _shareMantra = prefs.getBool('profile_share_mantra') ?? true;
+      _shareHorizon = prefs.getBool('profile_share_horizon') ?? true;
+    });
+  }
 
   Future<void> _exportCard() async {
     if (_isExporting) return;
@@ -46,10 +66,19 @@ class _ShareableProfileCardSheetState extends State<ShareableProfileCardSheet> {
       final userName = hasName ? profile.name.trim() : 'Explorer';
       final horizon = profile.calculateLifeHorizon();
 
+      final horizonLine = _shareHorizon
+          ? 'Age: ${horizon.hasDob ? '${horizon.ageYears}y' : 'Undisclosed'} • Target: ${horizon.targetYears}y Horizon\n'
+                '${horizon.hasDob ? 'Life Clock: ${horizon.lifeClockFormatted} (${horizon.lifeClockTimeOfDay}) • ${horizon.remainingWeeks} weeks ahead\n' : ''}'
+          : '';
+      final focusLine = _focusDomain.isNotEmpty ? 'Focus: $_focusDomain\n' : '';
+      final mantraLine = (_shareMantra && _mantra.isNotEmpty)
+          ? '"$_mantra"\n'
+          : '';
       final shareContent =
-          '🧭 $userName\'s Life Horizon on NoteKar\n'
-          'Age: ${horizon.hasDob ? '${horizon.ageYears}y' : 'Undisclosed'} • Target: ${horizon.targetYears}y Horizon\n'
-          '${horizon.hasDob ? 'Life Clock: ${horizon.lifeClockFormatted} (${horizon.lifeClockTimeOfDay}) • ${horizon.remainingWeeks} weeks ahead\n' : ''}'
+          '🧭 $userName\'s Identity Card on NoteKar\n'
+          '$focusLine'
+          '$horizonLine'
+          '$mantraLine'
           'Logged with NoteKar — Deliberate Time & Life Horizon • 100% Private, Zero Cloud.';
 
       await Future<void>.delayed(const Duration(milliseconds: 120));
@@ -105,20 +134,18 @@ class _ShareableProfileCardSheetState extends State<ShareableProfileCardSheet> {
         ? profile.name.trim()
         : 'NoteKar Explorer';
 
-    final myPeer = PeerProfile(
-      name: displayName,
-      dob: profile.dob?.toIso8601String() ?? '',
-      targetYears: horizon.targetYears,
-      ageYears: horizon.exactAgeYears > 0
-          ? horizon.exactAgeYears
-          : horizon.ageYears.toDouble(),
-      lifeClockFormatted: horizon.lifeClockFormatted,
-      lifeClockTimeOfDay: horizon.lifeClockTimeOfDay,
-      remainingWeeks: horizon.remainingWeeks,
-      livedPercentage: horizon.livedPercentage,
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-    );
-    final qrPayload = myPeer.toQrPayload();
+    final qrPayload = jsonEncode({
+      'app': 'notekar',
+      'v': 2,
+      'name': displayName,
+      if (_focusDomain.isNotEmpty) 'focus': _focusDomain,
+      if (_shareMantra && _mantra.isNotEmpty) 'mantra': _mantra,
+      if (_shareHorizon) ...{
+        'targetYears': horizon.targetYears,
+        if (horizon.hasDob) 'ageYears': horizon.ageYears,
+        if (horizon.hasDob) 'remainingWeeks': horizon.remainingWeeks,
+      },
+    });
 
     return AppSheet(
       p: p,
@@ -184,7 +211,8 @@ class _ShareableProfileCardSheetState extends State<ShareableProfileCardSheet> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(
-                                          Icons.hourglass_bottom_rounded,
+                                          CupertinoIcons
+                                              .hourglass_bottomhalf_fill,
                                           color: p.accent,
                                           size: 12,
                                         ),
@@ -235,7 +263,7 @@ class _ShareableProfileCardSheetState extends State<ShareableProfileCardSheet> {
                                         ),
                                         const SizedBox(width: 6),
                                         Icon(
-                                          Icons.verified_rounded,
+                                          CupertinoIcons.checkmark_seal_fill,
                                           color: p.accent,
                                           size: 16,
                                         ),
@@ -243,18 +271,70 @@ class _ShareableProfileCardSheetState extends State<ShareableProfileCardSheet> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      horizon.hasDob
-                                          ? 'Age ${horizon.ageYears} • ${horizon.targetYears}y Life Horizon'
-                                          : '${horizon.targetYears}y Life Horizon',
+                                      _shareHorizon
+                                          ? (horizon.hasDob
+                                                ? 'Age ${horizon.ageYears} • ${horizon.targetYears}y Life Horizon'
+                                                : '${horizon.targetYears}y Life Horizon')
+                                          : 'Focus: $_focusDomain',
                                       style: TextStyle(
                                         color: Colors.white.withValues(
-                                          alpha: 0.7,
+                                          alpha: 0.72,
                                         ),
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                         decoration: TextDecoration.none,
                                       ),
                                     ),
+                                    if (_shareHorizon &&
+                                        _focusDomain.isNotEmpty) ...[
+                                      const SizedBox(height: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: p.accent.withValues(
+                                            alpha: 0.2,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          border: Border.all(
+                                            color: p.accent.withValues(
+                                              alpha: 0.45,
+                                            ),
+                                            width: 0.6,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _focusDomain.toUpperCase(),
+                                          style: TextStyle(
+                                            color: p.accent,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 0.6,
+                                            decoration: TextDecoration.none,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    if (_shareMantra && _mantra.isNotEmpty) ...[
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        '"$_mantra"',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.62,
+                                          ),
+                                          fontSize: 11.5,
+                                          fontStyle: FontStyle.italic,
+                                          decoration: TextDecoration.none,
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ),
@@ -440,45 +520,13 @@ class _ShareableProfileCardSheetState extends State<ShareableProfileCardSheet> {
             const SizedBox(height: 20),
 
             // Share Button
-            PressableScale(
-              onTap: _exportCard,
-              child: Container(
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: p.accent,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: p.accent.withValues(alpha: 0.3),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: _isExporting
-                    ? const CupertinoActivityIndicator(color: Colors.white)
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.share_rounded,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Share Identity Card'.localized(context),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
+            NkButton.primary(
+              p: p,
+              label: 'Share Identity Card'.localized(context),
+              icon: CupertinoIcons.share,
+              isPill: true,
+              isLoading: _isExporting,
+              onPressed: _exportCard,
             ),
             const SizedBox(height: 12),
           ],

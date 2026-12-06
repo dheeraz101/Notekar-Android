@@ -260,7 +260,7 @@ class HomeSobrietyStreakCard extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          Icons.air_rounded,
+                          CupertinoIcons.wind,
                           color: palette.accent,
                           size: 18,
                         ),

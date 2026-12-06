@@ -22,7 +22,7 @@ class NkButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.fullWidth = false,
-    this.isPill = false,
+    this.isPill = true,
     this.borderRadius,
   });
 
@@ -35,7 +35,7 @@ class NkButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.fullWidth = false,
-    this.isPill = false,
+    this.isPill = true,
     this.borderRadius,
   }) : variant = NkButtonVariant.primary;
 
@@ -48,7 +48,7 @@ class NkButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.fullWidth = false,
-    this.isPill = false,
+    this.isPill = true,
     this.borderRadius,
   }) : variant = NkButtonVariant.secondary;
 
@@ -61,7 +61,7 @@ class NkButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.fullWidth = false,
-    this.isPill = false,
+    this.isPill = true,
     this.borderRadius,
   }) : variant = NkButtonVariant.ghost;
 
@@ -74,7 +74,7 @@ class NkButton extends StatelessWidget {
     this.onPressed,
     this.isLoading = false,
     this.fullWidth = false,
-    this.isPill = false,
+    this.isPill = true,
     this.borderRadius,
   }) : variant = NkButtonVariant.destructive;
 
@@ -176,28 +176,35 @@ class NkButton extends StatelessWidget {
         child: Center(
           child: Container(
             width: fullWidth ? double.infinity : null,
-            constraints: BoxConstraints(minHeight: isSmall ? 36.0 : 52.0),
+            constraints: BoxConstraints(
+              minHeight: isSmall ? NkTokens.touchTarget.minInteractive : 52.0,
+            ),
             padding: EdgeInsets.symmetric(
               horizontal: horizontalPadding,
               vertical: verticalPadding,
             ),
             decoration: ShapeDecoration(
               color: backgroundColor,
-              shape: ContinuousSquircleBorder(
-                borderRadius:
-                    borderRadius ??
-                    (isPill
-                        ? NkTokens.radii.pill
-                        : (isSmall
-                              ? NkTokens.radii.md
-                              : NkTokens.radii.button)),
-                side: border != null
-                    ? BorderSide(
-                        color: border.top.color,
-                        width: border.top.width,
-                      )
-                    : BorderSide.none,
-              ),
+              shape: isPill && borderRadius == null
+                  ? StadiumBorder(
+                      side: border != null
+                          ? BorderSide(
+                              color: border.top.color,
+                              width: border.top.width,
+                            )
+                          : BorderSide.none,
+                    )
+                  : ContinuousSquircleBorder(
+                      borderRadius:
+                          borderRadius ??
+                          (isSmall ? NkTokens.radii.md : NkTokens.radii.button),
+                      side: border != null
+                          ? BorderSide(
+                              color: border.top.color,
+                              width: border.top.width,
+                            )
+                          : BorderSide.none,
+                    ),
             ),
             alignment: Alignment.center,
             child: buttonContent,

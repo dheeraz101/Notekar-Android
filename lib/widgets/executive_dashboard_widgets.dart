@@ -1,14 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/user_profile_service.dart';
-import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/dashboard_metrics_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
-import 'package:notekar/widgets/design_system/nk_pill_segmented_control.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
 /// Segmented tab control for switching dashboard timeframes (Today, Week, Month, All).
@@ -112,7 +112,7 @@ class HeroActivityRingCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.timer_outlined, size: 14, color: p.accent),
+                    Icon(NkIcons.timer, size: 14, color: p.accent),
                     const SizedBox(width: 6),
                     Text(
                       'Total Tracked: '.localized(context),
@@ -145,11 +145,7 @@ class HeroActivityRingCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.history_toggle_off_rounded,
-                        size: 13,
-                        color: p.text3,
-                      ),
+                      Icon(NkIcons.history, size: 13, color: p.text3),
                       const SizedBox(width: 4),
                       Text(
                         '${data.totalMoments} logs',
@@ -181,8 +177,8 @@ class HeroActivityRingCard extends StatelessWidget {
                     children: [
                       Icon(
                         data.paceIsPositive
-                            ? Icons.trending_up_rounded
-                            : Icons.trending_down_rounded,
+                            ? CupertinoIcons.arrow_up_right
+                            : CupertinoIcons.arrow_down_right,
                         size: 13,
                         color: data.paceIsPositive ? p.green : p.orange,
                       ),
@@ -245,11 +241,7 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
                   color: p.accent.withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 15,
-                  color: p.accent,
-                ),
+                child: Icon(NkIcons.insights, size: 15, color: p.accent),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -361,7 +353,7 @@ class IntelligentTimeSlotBiasCard extends StatelessWidget {
                 ),
                 if (slot.isPeak) ...[
                   const SizedBox(width: 4),
-                  Icon(Icons.star_rounded, size: 12, color: p.accent),
+                  Icon(NkIcons.starFill, size: 12, color: p.accent),
                 ],
               ],
             ),
@@ -420,7 +412,7 @@ class DailyRhythmBarChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.bar_chart_rounded, size: 18, color: p.accent),
+              Icon(NkIcons.chartBar, size: 18, color: p.accent),
               const SizedBox(width: 8),
               Text(
                 'Daily Rhythm (Mon – Sun)'.localized(context),
@@ -516,7 +508,7 @@ class DailyRhythmBarChart extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.info_outline_rounded, size: 14, color: p.text3),
+                Icon(NkIcons.info, size: 14, color: p.text3),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -561,7 +553,7 @@ class FocusTagBreakdownCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.label_outline_rounded, size: 18, color: p.accent),
+              Icon(NkIcons.tag, size: 18, color: p.accent),
               const SizedBox(width: 8),
               Text(
                 'Focus Breakdown'.localized(context),
@@ -679,7 +671,11 @@ class YearlyActivityGridCard extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    Icon(Icons.grid_view_rounded, size: 18, color: p.green),
+                    Icon(
+                      CupertinoIcons.square_grid_2x2,
+                      size: 18,
+                      color: p.green,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -761,7 +757,7 @@ class YearlyActivityGridCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildStreakCard(
-                  icon: Icons.local_fire_department_rounded,
+                  icon: CupertinoIcons.flame_fill,
                   color: p.orange,
                   label: 'Current Streak'.localized(context),
                   value: '${stats.currentStreak} days',
@@ -770,7 +766,7 @@ class YearlyActivityGridCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: _buildStreakCard(
-                  icon: Icons.bolt_rounded,
+                  icon: CupertinoIcons.bolt_fill,
                   color: p.green,
                   label: 'Habit Strength'.localized(context),
                   value: '${stats.habitStrength}%',
@@ -779,7 +775,7 @@ class YearlyActivityGridCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: _buildStreakCard(
-                  icon: Icons.emoji_events_rounded,
+                  icon: CupertinoIcons.rosette,
                   color: p.accent,
                   label: 'Longest Streak'.localized(context),
                   value: '${stats.longestStreak} days',
@@ -921,7 +917,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                       borderRadius: NkTokens.radii.md,
                     ),
                     child: Icon(
-                      Icons.hourglass_bottom_rounded,
+                      CupertinoIcons.hourglass,
                       size: 16,
                       color: p.accent,
                     ),
@@ -983,7 +979,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                                 .copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(width: 4),
-                          Icon(Icons.edit_rounded, size: 11, color: p.text3),
+                          Icon(NkIcons.edit, size: 11, color: p.text3),
                         ],
                       ),
                     ),
@@ -1006,11 +1002,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.access_time_rounded,
-                        size: 13,
-                        color: p.accent,
-                      ),
+                      Icon(NkIcons.history, size: 13, color: p.accent),
                       const SizedBox(width: 6),
                       Text(
                         'Life Clock: '.localized(context),
@@ -1039,7 +1031,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _buildMetricTile(
-                        icon: Icons.auto_awesome_rounded,
+                        icon: NkIcons.insights,
                         label: 'Lived So Far'.localized(context),
                         value: '${horizon.livedWeeks} wks',
                         subvalue:
@@ -1050,7 +1042,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: _buildMetricTile(
-                        icon: Icons.wb_twilight_rounded,
+                        icon: CupertinoIcons.sunrise_fill,
                         label: 'Horizon Left'.localized(context),
                         value: '${horizon.remainingWeeks} wks',
                         subvalue:
@@ -1075,11 +1067,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.electric_bolt_rounded,
-                        size: 14,
-                        color: p.green,
-                      ),
+                      Icon(CupertinoIcons.bolt_fill, size: 14, color: p.green),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -1246,7 +1234,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.local_fire_department_rounded,
+                        CupertinoIcons.flame_fill,
                         size: 14,
                         color: p.accent,
                       ),
@@ -1290,7 +1278,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                           Row(
                             children: [
                               Icon(
-                                Icons.timelapse_rounded,
+                                CupertinoIcons.timelapse,
                                 size: 14,
                                 color: p.accent,
                               ),
@@ -1305,11 +1293,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Icon(
-                            Icons.chevron_right_rounded,
-                            size: 13,
-                            color: p.text3,
-                          ),
+                          Icon(NkIcons.chevronRight, size: 13, color: p.text3),
                         ],
                       ),
                     ),
@@ -1322,7 +1306,7 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
-                      Icons.format_quote_rounded,
+                      CupertinoIcons.quote_bubble,
                       size: 13,
                       color: p.text3.withValues(alpha: 0.7),
                     ),
@@ -1362,33 +1346,20 @@ class MementoMoriLifeHorizonCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 38,
-                        child: FilledButton.tonal(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: p.accent.withValues(alpha: 0.15),
-                            foregroundColor: p.accent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          onPressed: () {
-                            NotekarHaptics.selection('standard');
-                            if (onConfigure != null) {
-                              onConfigure!();
-                            } else if (onOpenLifeAudit != null) {
-                              onOpenLifeAudit!();
-                            }
-                          },
-                          child: Text(
-                            'Set Up Birth Date & Horizon'.localized(context),
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
+                      NkButton.secondary(
+                        p: p,
+                        label: 'Set Up Birth Date & Horizon'.localized(context),
+                        size: NkButtonSize.small,
+                        fullWidth: true,
+                        isPill: true,
+                        onPressed: () {
+                          NotekarHaptics.selection('standard');
+                          if (onConfigure != null) {
+                            onConfigure!();
+                          } else if (onOpenLifeAudit != null) {
+                            onOpenLifeAudit!();
+                          }
+                        },
                       ),
                     ],
                   ),
@@ -1549,11 +1520,7 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.self_improvement_rounded,
-                    size: 14,
-                    color: p.accent,
-                  ),
+                  Icon(CupertinoIcons.person_fill, size: 14, color: p.accent),
                   const SizedBox(width: 6),
                   Text(
                     'COGNITIVE BALANCE & RECOVERY'.localized(context),
@@ -1686,7 +1653,7 @@ class CognitiveBalanceRecoveryCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.bedtime_rounded, size: 14, color: p.green),
+                  Icon(NkIcons.moon, size: 14, color: p.green),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1743,7 +1710,7 @@ class FlowStateQualityCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.waves_rounded, size: 14, color: p.accent),
+                  Icon(CupertinoIcons.waveform_path, size: 14, color: p.accent),
                   const SizedBox(width: 6),
                   Text(
                     'FLOW STATE QUALITY INDEX'.localized(context),
@@ -1915,7 +1882,7 @@ class DynamicPacingCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.speed_rounded, size: 14, color: p.accent),
+                  Icon(CupertinoIcons.speedometer, size: 14, color: p.accent),
                   const SizedBox(width: 6),
                   Text(
                     'PACING & BURN-DOWN VELOCITY'.localized(context),

@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/dialogs/feature_conflict_dialog.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/models/sobriety_milestones.dart';
@@ -7,7 +9,6 @@ import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/glass.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -191,11 +192,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(
-                Icons.self_improvement_rounded,
-                color: p.orange,
-                size: 38,
-              ),
+              child: Icon(CupertinoIcons.heart_fill, color: p.orange, size: 38),
             ),
           ),
           const SizedBox(height: 24),
@@ -226,7 +223,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               SettingsSwitchRow(
                 p: p,
-                icon: Icons.self_improvement_rounded,
+                icon: CupertinoIcons.heart_fill,
                 title: 'Enable Sobriety Mode'.localized(context),
                 subtitle:
                     'Adds a clean streak card to your home screen and adapts home screen widgets.'
@@ -244,7 +241,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               if (_enableSobrietyMode) ...[
                 SettingsRow(
                   p: p,
-                  icon: Icons.palette_rounded,
+                  icon: CupertinoIcons.paintbrush_fill,
                   title: 'Milestone Theme'.localized(context),
                   subtitle: () {
                     final t = kMilestoneThemes.firstWhere(
@@ -272,10 +269,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   void _showOnboardingThemePicker(BuildContext context, Palette p) {
-    showModalBottomSheet<void>(
+    AppSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return Container(
           decoration: BoxDecoration(
@@ -330,12 +325,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                               color: p.orange,
                               trailing: _sobrietyMilestoneTheme == theme.id
                                   ? Icon(
-                                      Icons.check_circle_rounded,
+                                      CupertinoIcons.check_mark_circled_solid,
                                       color: p.orange,
                                       size: 20,
                                     )
                                   : Icon(
-                                      Icons.circle_outlined,
+                                      CupertinoIcons.circle,
                                       color: p.text3,
                                       size: 20,
                                     ),
@@ -387,11 +382,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(
-                Icons.self_improvement_rounded,
-                color: p.accent,
-                size: 40,
-              ),
+              child: Icon(CupertinoIcons.heart_fill, color: p.accent, size: 40),
             ),
           ),
           const SizedBox(height: 20),
@@ -424,7 +415,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               SettingsSwitchRow(
                 p: p,
-                icon: Icons.notifications_active_rounded,
+                icon: CupertinoIcons.bell_fill,
                 title: 'Hourly Mindfulness'.localized(context),
                 subtitle: 'Hourly chime and mindful pause overlay.'.localized(
                   context,
@@ -440,7 +431,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               SettingsRow(
                 p: p,
-                icon: Icons.bedtime_rounded,
+                icon: CupertinoIcons.moon_fill,
                 title: 'Active Hours'.localized(context),
                 status: '9 AM – 10 PM'.localized(context),
                 subtitle: 'Muted overnight to protect your sleep.'.localized(
@@ -606,7 +597,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.language_rounded, color: p.accent, size: 38),
+              child: Icon(CupertinoIcons.globe, color: p.accent, size: 38),
             ),
           ),
           const SizedBox(height: 24),
@@ -642,7 +633,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   title: lang.native,
                   subtitle: lang.subtitle,
                   trailing: currentLocale == lang.code
-                      ? Icon(Icons.check_rounded, color: p.accent, size: 22)
+                      ? Icon(
+                          CupertinoIcons.check_mark,
+                          color: p.accent,
+                          size: 22,
+                        )
                       : const SizedBox.shrink(),
                   onTap: () {
                     if (currentLocale == lang.code) return;
@@ -698,7 +693,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.lock_person_rounded, color: p.accent, size: 38),
+              child: Icon(
+                CupertinoIcons.lock_shield_fill,
+                color: p.accent,
+                size: 38,
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -729,7 +728,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               _buildFeatureRow(
                 p: p,
-                icon: Icons.security_rounded,
+                icon: CupertinoIcons.shield_fill,
                 title: 'Local-First Storage'.localized(context),
                 text:
                     'All timestamps and notes are stored securely on your local device with zero cloud relays or external servers.'
@@ -737,7 +736,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.blur_on_rounded,
+                icon: CupertinoIcons.sparkles,
                 title: 'App Switcher Obfuscation'.localized(context),
                 text:
                     'Hides your active screen and text previews in the system task switcher, keeping your private thoughts hidden from prying eyes.'
@@ -745,7 +744,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.password_rounded,
+                icon: CupertinoIcons.lock_fill,
                 title: 'Secure Passcode Protection'.localized(context),
                 text:
                     'In-app PIN configuration is derived using secure key-derivation functions with random salts to prevent passcode extraction.'
@@ -780,11 +779,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(
-                Icons.network_check_rounded,
-                color: p.accent,
-                size: 38,
-              ),
+              child: Icon(CupertinoIcons.wifi, color: p.accent, size: 38),
             ),
           ),
           const SizedBox(height: 24),
@@ -815,7 +810,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               _buildFeatureRow(
                 p: p,
-                icon: Icons.wifi_find_rounded,
+                icon: CupertinoIcons.wifi,
                 title: 'Real-time Traffic Audit'.localized(context),
                 text:
                     'Every single outbound network request made by NoteKar is audited and shown in settings. You know exactly when and why the app uses internet.'
@@ -823,7 +818,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.verified_user_rounded,
+                icon: CupertinoIcons.checkmark_shield_fill,
                 title: '100% Offline Integrity'.localized(context),
                 text:
                     'All network logs remain stored locally in private storage. No tracking SDKs or telemetry exist. Your privacy is mathematically secure.'
@@ -831,7 +826,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.system_update_alt_rounded,
+                icon: CupertinoIcons.arrow_down_circle_fill,
                 title: 'Smart Bandwidth Saver'.localized(context),
                 text:
                     'Warns you before downloading in-app software updates via mobile data and estimates download sizes to save your monthly bandwidth data.'
@@ -879,7 +874,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               _buildFeatureRow(
                 p: p,
-                icon: Icons.touch_app_rounded,
+                icon: CupertinoIcons.hand_draw_fill,
                 iconColor: p.accent,
                 title: 'Ergonomic Tap Logging'.localized(context),
                 text:
@@ -888,7 +883,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.add_box_rounded,
+                icon: CupertinoIcons.plus_square_fill,
                 iconColor: p.green,
                 title: 'Life Ledger & Plus Notes'.localized(context),
                 text:
@@ -897,7 +892,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.dashboard_customize_rounded,
+                icon: CupertinoIcons.square_grid_2x2_fill,
                 iconColor: p.orange,
                 title: 'Intelligence Hub & Sobriety'.localized(context),
                 text:
@@ -906,7 +901,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.widgets_rounded,
+                icon: CupertinoIcons.square_grid_2x2_fill,
                 iconColor: p.accent,
                 title: 'Widgets & Integrations'.localized(context),
                 text:
@@ -1013,7 +1008,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               return GestureDetector(
                 onTap: () async {
                   if (_appIconStyle == entry.key) return;
-                  final failureMessenger = ScaffoldMessenger.of(context);
                   final failureMessage = 'App icon could not be changed'
                       .localized(context);
                   var applied = false;
@@ -1031,9 +1025,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     applied = false;
                   }
                   if (!applied) {
-                    if (mounted) {
-                      failureMessenger.showSnackBar(
-                        SnackBar(content: Text(failureMessage)),
+                    if (context.mounted) {
+                      NkToast.show(
+                        context,
+                        p: widget.p,
+                        message: failureMessage,
                       );
                     }
                     return;
@@ -1152,7 +1148,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               SettingsSwitchRow(
                 p: p,
-                icon: Icons.pin_outlined,
+                icon: CupertinoIcons.number,
                 title: 'Use Numbers in Single'.localized(context),
                 subtitle:
                     'Shows 00–99 counters instead of static icons in history.'
@@ -1172,7 +1168,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         message:
                             'Sequential single numbering (00–99) requires standard row spacing to display 2-digit badges. Turn off Compact History to enable numbers in single mode.',
                         confirmLabel: 'Turn Off & Enable',
-                        icon: Icons.pin_outlined,
+                        icon: CupertinoIcons.number,
                         iconColor: p.accent,
                       );
                       if (!confirmed) return;
@@ -1196,7 +1192,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               if (_useNumbersInSingle) ...[
                 SettingsSwitchRow(
                   p: p,
-                  icon: Icons.restart_alt_rounded,
+                  icon: CupertinoIcons.restart,
                   title: 'Reset Daily'.localized(context),
                   subtitle:
                       'Restarts count at 00 every midnight while keeping past history intact.'
@@ -1213,7 +1209,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
                 SettingsSwitchRow(
                   p: p,
-                  icon: Icons.touch_app_outlined,
+                  icon: CupertinoIcons.hand_draw,
                   title: 'Enable Count on Save'.localized(context),
                   subtitle:
                       'Shows sequential numbers (00, 01...) on the tap pulse animation.'
@@ -1363,9 +1359,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 Row(
                   children: [
                     Expanded(
-                      child: FilledButton.icon(
-                        icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                        label: Text('Open Link'.localized(context)),
+                      child: NkButton(
+                        p: p,
+                        icon: CupertinoIcons.arrow_up_right_square,
+                        label: 'Open Link'.localized(context),
+                        isPill: true,
                         onPressed: () async {
                           HapticFeedback.selectionClick();
                           await openExternalLinkSafely(
@@ -1375,21 +1373,16 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                                 'https://github.com/dheeraz101/Notekar-Android',
                           );
                         },
-                        style: FilledButton.styleFrom(
-                          backgroundColor: p.accent,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.copy_rounded, size: 16),
-                        label: Text('Copy'.localized(context)),
+                      child: NkButton(
+                        p: p,
+                        icon: CupertinoIcons.doc_on_doc,
+                        label: 'Copy'.localized(context),
+                        isPill: true,
+                        variant: NkButtonVariant.secondary,
                         onPressed: () {
                           HapticFeedback.selectionClick();
                           Clipboard.setData(
@@ -1403,16 +1396,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             p: p,
                             message: 'Repository link copied to clipboard'
                                 .localized(context),
-                            icon: Icons.copy_rounded,
+                            icon: CupertinoIcons.doc_on_doc,
                           );
                         },
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: p.text2,
-                          side: BorderSide(color: p.border),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
                       ),
                     ),
                   ],
@@ -1425,7 +1411,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Benefits List
           _buildMigrationBenefitRow(
             p: p,
-            icon: Icons.system_update_alt_rounded,
+            icon: CupertinoIcons.arrow_down_circle_fill,
             title: 'Smaller, Optimized APKs'.localized(context),
             text:
                 'Access split-per-ABI optimized binaries and Google Play AppBundles directly from the release page.'
@@ -1434,7 +1420,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           const SizedBox(height: 16),
           _buildMigrationBenefitRow(
             p: p,
-            icon: Icons.bug_report_rounded,
+            icon: CupertinoIcons.ant_fill,
             title: 'Active Issue Tracking'.localized(context),
             text:
                 'Submit bug reports, feature requests, and follow code changes directly in the new repository issue tracker.'
@@ -1443,7 +1429,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           const SizedBox(height: 16),
           _buildMigrationBenefitRow(
             p: p,
-            icon: Icons.security_rounded,
+            icon: CupertinoIcons.shield_fill,
             title: 'Automated Security Scans'.localized(context),
             text:
                 'All builds now undergo automated CodeQL scans and VirusTotal checks to ensure verification and safety.'
@@ -1516,7 +1502,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               border: Border.all(color: p.accent.withValues(alpha: 0.25)),
             ),
             child: Icon(
-              Icons.install_mobile_rounded,
+              CupertinoIcons.device_phone_portrait,
               color: p.accent,
               size: 36,
             ),
@@ -1544,7 +1530,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 1: Notification Permission
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.notifications_active_rounded,
+            icon: CupertinoIcons.bell_fill,
             title: 'Push Alerts & Notices'.localized(context),
             subtitle: 'Notifies you immediately when new releases are compiled.'
                 .localized(context),
@@ -1565,7 +1551,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 2: Install Unknown Apps
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.settings_system_daydream_rounded,
+            icon: CupertinoIcons.moon_stars_fill,
             title: 'Allow App Installation'.localized(context),
             subtitle:
                 'Required by Android to launch the system package archive installer for downloaded APKs.'
@@ -1600,11 +1586,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: p.orange.withValues(alpha: 0.25)),
             ),
-            child: Icon(
-              Icons.notifications_active_rounded,
-              color: p.orange,
-              size: 36,
-            ),
+            child: Icon(CupertinoIcons.bell_fill, color: p.orange, size: 36),
           ),
           const SizedBox(height: 24),
           Text(
@@ -1629,7 +1611,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 1: Notification Permission
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.notifications_rounded,
+            icon: CupertinoIcons.bell,
             title: 'Allow Notifications'.localized(context),
             subtitle: 'Required to show the logging alerts.'.localized(context),
             isConfigured: _notificationGranted,
@@ -1649,7 +1631,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 2: Battery Optimization
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.battery_saver_rounded,
+            icon: CupertinoIcons.battery_25,
             title: 'Disable Battery Optimization'.localized(context),
             subtitle:
                 'Ensures Android doesn\'t freeze or skip scheduled reminders.'
@@ -1669,7 +1651,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 3: Auto-Start (Xiaomi/Oppo/Vivo/etc.)
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.autorenew_rounded,
+            icon: CupertinoIcons.arrow_2_circlepath,
             title: 'Allow Auto-Start Settings'.localized(context),
             subtitle:
                 'On Xiaomi, Oppo, Vivo, Samsung, or Huawei, the OS terminates killed apps unless Auto-Start is granted.'
@@ -1704,7 +1686,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               borderRadius: BorderRadius.circular(20),
               border: Border.all(color: p.accent.withValues(alpha: 0.25)),
             ),
-            child: Icon(Icons.shield_outlined, color: p.accent, size: 36),
+            child: Icon(CupertinoIcons.shield, color: p.accent, size: 36),
           ),
           const SizedBox(height: 24),
           Text(
@@ -1729,7 +1711,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 1: Notification Permission
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.notifications_rounded,
+            icon: CupertinoIcons.bell,
             title: 'Notifications & Alerts'.localized(context),
             subtitle:
                 'Required for scheduled reminders, mindful reflection, and update bulletins.'
@@ -1751,7 +1733,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 2: Battery Optimization
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.battery_saver_rounded,
+            icon: CupertinoIcons.battery_25,
             title: 'Battery Optimization Exemption'.localized(context),
             subtitle:
                 'Prevents Android from freezing background timers and skipping scheduled alarms.'
@@ -1771,7 +1753,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // Setup Card 3: Install Unknown Apps
           _buildPermissionSetupCard(
             p: p,
-            icon: Icons.install_mobile_rounded,
+            icon: CupertinoIcons.device_phone_portrait,
             title: 'Direct In-App Updates'.localized(context),
             subtitle:
                 'Allows seamless offline-first OTA updates directly within NoteKar without app stores.'
@@ -1816,7 +1798,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               shape: BoxShape.circle,
             ),
             child: Icon(
-              isConfigured ? Icons.check_rounded : icon,
+              isConfigured ? CupertinoIcons.check_mark : icon,
               color: isConfigured ? p.green : p.text3,
               size: 20,
             ),
@@ -1845,29 +1827,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
                 if (!isConfigured) ...[
                   const SizedBox(height: 12),
-                  ElevatedButton(
+                  NkButton(
+                    p: p,
+                    label: buttonText,
+                    isPill: true,
                     onPressed: onAction,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: p.accent,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      buttonText,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
                   ),
                 ],
               ],
@@ -1899,11 +1863,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(
-                Icons.auto_stories_rounded,
-                color: p.accent,
-                size: 38,
-              ),
+              child: Icon(CupertinoIcons.book_fill, color: p.accent, size: 38),
             ),
           ),
           const SizedBox(height: 20),
@@ -1956,7 +1916,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.calendar_today_rounded,
+                          CupertinoIcons.calendar_today,
                           size: 12,
                           color: p.text2,
                         ),
@@ -2134,7 +2094,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.stop_circle_rounded,
+                              CupertinoIcons.stop_circle_fill,
                               size: 13,
                               color: Colors.white,
                             ),
@@ -2164,7 +2124,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               _buildFeatureRow(
                 p: p,
-                icon: Icons.linear_scale_rounded,
+                icon: CupertinoIcons.slider_horizontal_below_rectangle,
                 iconColor: p.accent,
                 title: 'Connected Session Pairing'.localized(context),
                 text:
@@ -2173,7 +2133,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.stop_circle_rounded,
+                icon: CupertinoIcons.stop_circle_fill,
                 iconColor: const Color(0xFFFF3B30),
                 title: '1-Tap Live Session End'.localized(context),
                 text:
@@ -2182,7 +2142,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.tune_rounded,
+                icon: CupertinoIcons.tuningfork,
                 iconColor: p.orange,
                 title: 'Frictionless Filter Pills'.localized(context),
                 text:
@@ -2191,7 +2151,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.calendar_month_rounded,
+                icon: CupertinoIcons.calendar,
                 iconColor: p.accent,
                 title: 'iOS Calendar with Event Dots'.localized(context),
                 text:
@@ -2235,7 +2195,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               alignment: Alignment.center,
               child: Icon(
-                Icons.dashboard_customize_outlined,
+                CupertinoIcons.square_grid_2x2,
                 color: p.accent,
                 size: 38,
               ),
@@ -2355,7 +2315,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.local_fire_department_rounded,
+                            CupertinoIcons.flame_fill,
                             size: 12,
                             color: p.orange,
                           ),
@@ -2414,7 +2374,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               _buildFeatureRow(
                 p: p,
-                icon: Icons.filter_alt_rounded,
+                icon: CupertinoIcons.slider_horizontal_3,
                 iconColor: p.accent,
                 title: 'Time-Scope Intelligence'.localized(context),
                 text:
@@ -2423,7 +2383,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.bar_chart_rounded,
+                icon: CupertinoIcons.chart_bar_fill,
                 iconColor: p.accent,
                 title: 'Grounded Daily Rhythm Chart'.localized(context),
                 text:
@@ -2432,7 +2392,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.grid_on_rounded,
+                icon: CupertinoIcons.square_grid_3x2_fill,
                 iconColor: p.green,
                 title: '90-Day Activity Heatmap Grid'.localized(context),
                 text:
@@ -2441,7 +2401,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.wb_twilight_rounded,
+                icon: CupertinoIcons.sun_haze_fill,
                 iconColor: p.orange,
                 title: 'Circadian & Time-of-Day Bias'.localized(context),
                 text:
@@ -2557,7 +2517,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 ),
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.timelapse_rounded, color: p.red, size: 38),
+              child: Icon(CupertinoIcons.timer, color: p.red, size: 38),
             ),
           ),
           const SizedBox(height: 20),
@@ -2691,7 +2651,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             children: [
               _buildFeatureRow(
                 p: p,
-                icon: Icons.pie_chart_rounded,
+                icon: CupertinoIcons.chart_pie_fill,
                 iconColor: p.accent,
                 title: '24-Hour Daily Partition',
                 text:
@@ -2699,7 +2659,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.warning_amber_rounded,
+                icon: CupertinoIcons.exclamationmark_triangle_fill,
                 iconColor: p.red,
                 title: 'Visceral Days Lost',
                 text:
@@ -2707,7 +2667,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.date_range_rounded,
+                icon: CupertinoIcons.calendar,
                 iconColor: p.green,
                 title: '6-Horizon Trajectory',
                 text:
@@ -2715,7 +2675,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
               _buildFeatureRow(
                 p: p,
-                icon: Icons.tune_rounded,
+                icon: CupertinoIcons.tuningfork,
                 iconColor: p.orange,
                 title: 'Interactive Baseline Controls',
                 text:
@@ -2746,12 +2706,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (_currentPage > 0)
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: p.text2,
-                        size: 20,
-                      ),
+                    NkIconButton(
+                      p: p,
+                      icon: CupertinoIcons.chevron_back,
+                      iconColor: p.text2,
+                      size: 20,
                       onPressed: () {
                         _pageController.previousPage(
                           duration: const Duration(milliseconds: 300),
@@ -2764,16 +2723,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
                   // Skip option for first-time setup
                   if (!isLastPage && widget.pages.length > 1)
-                    TextButton(
+                    NkButton(
+                      p: p,
+                      label: 'Skip'.localized(context),
+                      isPill: true,
+                      variant: NkButtonVariant.ghost,
                       onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        'Skip'.localized(context),
-                        style: TextStyle(
-                          color: p.text3,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
                     )
                   else
                     const SizedBox(width: 48, height: 48),
@@ -2877,14 +2832,14 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                   SizedBox(
                     width: double.infinity,
                     height: 56,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.accent,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
+                    child: NkButton(
+                      p: p,
+                      label: isLastPage
+                          ? (widget.pages.length == 1
+                                ? 'Done'.localized(context)
+                                : 'Start Logging'.localized(context))
+                          : 'Continue'.localized(context),
+                      isPill: true,
                       onPressed: () {
                         if (isLastPage) {
                           Navigator.pop(context);
@@ -2895,17 +2850,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                           );
                         }
                       },
-                      child: Text(
-                        isLastPage
-                            ? (widget.pages.length == 1
-                                  ? 'Done'.localized(context)
-                                  : 'Start Logging'.localized(context))
-                            : 'Continue'.localized(context),
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                     ),
                   ),
                 ],

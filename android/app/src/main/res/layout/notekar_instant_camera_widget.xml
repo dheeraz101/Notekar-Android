@@ -21,7 +21,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="INSTANT CAMERA"
+            android:text="CAPTURE ALIVE"
             android:textColor="#FF40C4FF"
             android:textSize="10.5sp"
             android:textStyle="bold"
@@ -59,10 +59,25 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
-            android:text="No recent photo\nTap capture below"
+            android:text="No recent capture\nTap below for photo or 10s video"
             android:textColor="#66FFFFFF"
             android:textSize="11sp"
             android:lineSpacingExtra="2dp" />
+
+        <TextView
+            android:id="@+id/widget_camera_video_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="8dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="▶ 0:08"
+            android:textColor="#FFFFFFFF"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:background="@drawable/notekar_widget_card"
+            android:visibility="gone" />
     </FrameLayout>
 
     <!-- 1-Tap Capture Button -->
@@ -78,7 +93,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="📷  CAPTURE &amp; LOG"
+            android:text="📷  CAPTURE ALIVE"
             android:textColor="#FFFFFFFF"
             android:textSize="12sp"
             android:textStyle="bold"

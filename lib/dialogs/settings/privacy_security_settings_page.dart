@@ -4,7 +4,7 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/common_elements.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 class DataSafetySettingsPage extends StatelessWidget {
   const DataSafetySettingsPage({
@@ -38,20 +38,11 @@ class DataSafetySettingsPage extends StatelessWidget {
       children: [
         const SizedBox(height: spacing8),
 
-        // 1. Google Play Data Safety Breakdown Card (Minimal & Powerful Apple HIG)
-        Container(
-          width: double.infinity,
+        // 1. Apple App Privacy Label-inspired Data Safety Card
+        NkCard.container(
+          p: p,
+          margin: EdgeInsets.zero,
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: p.surface2,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: p.border.withValues(
-                alpha: p.name == 'amoled' ? 0.45 : (!p.isDark ? 0.35 : 0.40),
-              ),
-              width: 0.5,
-            ),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -59,18 +50,21 @@ class DataSafetySettingsPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
-                    width: 38,
-                    height: 38,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
-                      color: p.green.withValues(alpha: 0.14),
+                      color: p.surface3,
                       borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        CupertinoIcons.checkmark_shield_fill,
-                        color: p.green,
-                        size: 20,
+                      border: Border.all(
+                        color: p.border.withValues(alpha: 0.45),
+                        width: 0.75,
                       ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      CupertinoIcons.checkmark_shield_fill,
+                      color: p.text,
+                      size: 20,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -79,25 +73,20 @@ class DataSafetySettingsPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'DATA SAFETY SOVEREIGNTY'.localized(context),
-                          style: TextStyle(
-                            color: p.green,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.1,
-                          ),
+                          'APP PRIVACY LABEL'.localized(context),
+                          style: NkTokens.typography
+                              .caption2(p.text3)
+                              .copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.0,
+                              ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Google Play & Store Disclosures'.localized(context),
+                          'Data Safety Disclosures'.localized(context),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: p.text,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                          ),
+                          style: NkTokens.typography.headline(p.text),
                         ),
                       ],
                     ),
@@ -105,30 +94,27 @@ class DataSafetySettingsPage extends StatelessWidget {
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
+                      horizontal: 10,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: p.green.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
+                      color: p.green.withValues(alpha: 0.14),
+                      borderRadius: NkTokens.radii.pill,
                       border: Border.all(
-                        color: p.green.withValues(alpha: 0.25),
-                        width: 0.5,
+                        color: p.green.withValues(alpha: 0.3),
+                        width: 0.6,
                       ),
                     ),
                     child: Text(
-                      '100% On-Device',
-                      style: TextStyle(
-                        color: p.green,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.1,
-                      ),
+                      '100% On-Device'.localized(context),
+                      style: NkTokens.typography
+                          .caption(p.green)
+                          .copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Divider(
                 height: 0.5,
                 color: p.border.withValues(
@@ -138,30 +124,30 @@ class DataSafetySettingsPage extends StatelessWidget {
               const SizedBox(height: 14),
               _buildSafetyMetricRow(
                 context: context,
+                icon: CupertinoIcons.tray_arrow_down,
                 title: 'Data Collected',
                 value: '0 KB (None)',
                 description: 'No personal, identity, or financial data logged'
                     .localized(context),
-                isSafe: true,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               _buildSafetyMetricRow(
                 context: context,
+                icon: CupertinoIcons.person_2,
                 title: 'Data Shared',
                 value: 'None',
                 description: 'Zero analytics pings, ads, or third-party brokers'
                     .localized(context),
-                isSafe: true,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               _buildSafetyMetricRow(
                 context: context,
+                icon: CupertinoIcons.lock_shield,
                 title: 'Security Practices',
                 value: 'Local Isar Encrypted',
                 description:
                     'Encrypted on-device storage with one-tap instant erase'
                         .localized(context),
-                isSafe: true,
               ),
             ],
           ),
@@ -214,97 +200,39 @@ class DataSafetySettingsPage extends StatelessWidget {
               status: vtStatus,
               onTap: () => openExternalLinkSafely(context, p: p, url: vtUrl),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: NkButton.secondary(
+                      p: p,
+                      label: 'VT Report'.localized(context),
+                      icon: CupertinoIcons.shield,
+                      isPill: true,
+                      onPressed: () =>
+                          openExternalLinkSafely(context, p: p, url: vtUrl),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: NkButton.secondary(
+                      p: p,
+                      label: 'SHA-256'.localized(context),
+                      icon: CupertinoIcons.lock,
+                      isPill: true,
+                      onPressed: () => openExternalLinkSafely(
+                        context,
+                        p: p,
+                        url:
+                            'https://github.com/dheeraz101/Notekar-Android/releases/latest',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
-        ),
-        const SizedBox(height: 12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () =>
-                      openExternalLinkSafely(context, p: p, url: vtUrl),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: p.green.withValues(alpha: 0.15),
-                    foregroundColor: p.green,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(CupertinoIcons.shield, size: 14),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'VT Report'.localized(context),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => openExternalLinkSafely(
-                    context,
-                    p: p,
-                    url:
-                        'https://github.com/dheeraz101/Notekar-Android/releases/latest',
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: p.text2,
-                    side: BorderSide(color: p.border),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(CupertinoIcons.lock, size: 14),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'SHA-256 Hashes'.localized(context),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
 
         const SizedBox(height: 16),
@@ -396,31 +324,26 @@ class DataSafetySettingsPage extends StatelessWidget {
 
   Widget _buildSafetyMetricRow({
     required BuildContext context,
+    required IconData icon,
     required String title,
     required String value,
     required String description,
-    required bool isSafe,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          margin: const EdgeInsets.only(top: 1.5),
-          width: 20,
-          height: 20,
+          margin: const EdgeInsets.only(top: 1),
+          width: 28,
+          height: 28,
           decoration: BoxDecoration(
-            color: isSafe ? p.green.withValues(alpha: 0.15) : p.surface3,
-            shape: BoxShape.circle,
+            color: p.surface3,
+            borderRadius: BorderRadius.circular(8),
           ),
-          child: Center(
-            child: Icon(
-              isSafe ? CupertinoIcons.checkmark_alt : CupertinoIcons.info,
-              color: isSafe ? p.green : p.text3,
-              size: 12,
-            ),
-          ),
+          alignment: Alignment.center,
+          child: Icon(icon, color: p.text, size: 14),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -433,25 +356,20 @@ class DataSafetySettingsPage extends StatelessWidget {
                     flex: 5,
                     child: Text(
                       title.localized(context),
-                      style: TextStyle(
-                        color: p.text,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.2,
-                      ),
+                      style: NkTokens.typography
+                          .subheadline(p.text)
+                          .copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
                     flex: 4,
                     child: Text(
-                      value,
+                      value.localized(context),
                       textAlign: TextAlign.end,
-                      style: TextStyle(
-                        color: isSafe ? p.green : p.text2,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: NkTokens.typography
+                          .caption(p.green)
+                          .copyWith(fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -459,7 +377,7 @@ class DataSafetySettingsPage extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 description.localized(context),
-                style: TextStyle(color: p.text3, fontSize: 12, height: 1.35),
+                style: NkTokens.typography.footnote(p.text3),
               ),
             ],
           ),

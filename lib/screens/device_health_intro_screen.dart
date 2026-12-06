@@ -122,7 +122,7 @@ class _DeviceHealthIntroScreenState extends State<DeviceHealthIntroScreen>
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          Icons.close_rounded,
+                          CupertinoIcons.xmark,
                           size: 18,
                           color: p.text2,
                         ),
@@ -223,7 +223,7 @@ class _DeviceHealthIntroScreenState extends State<DeviceHealthIntroScreen>
                             Row(
                               children: [
                                 Icon(
-                                  Icons.phone_android_rounded,
+                                  CupertinoIcons.device_phone_portrait,
                                   size: 16,
                                   color: p.accent,
                                 ),
@@ -270,7 +270,7 @@ class _DeviceHealthIntroScreenState extends State<DeviceHealthIntroScreen>
                             Expanded(
                               child: _specSubItem(
                                 p: p,
-                                icon: Icons.memory_rounded,
+                                icon: CupertinoIcons.gear_alt_fill,
                                 label: 'Processor Cores',
                                 value: '${engine.processors} Cores',
                               ),
@@ -283,7 +283,7 @@ class _DeviceHealthIntroScreenState extends State<DeviceHealthIntroScreen>
                             Expanded(
                               child: _specSubItem(
                                 p: p,
-                                icon: Icons.storage_rounded,
+                                icon: CupertinoIcons.folder_fill,
                                 label: 'RAM Capacity',
                                 value: engine.ramGb > 0
                                     ? '${engine.ramGb} GB'

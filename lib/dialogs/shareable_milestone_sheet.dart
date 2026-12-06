@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/user_profile_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -129,8 +129,8 @@ class _ShareableMilestoneSheetState extends State<ShareableMilestoneSheet> {
                       color: Colors.white.withValues(alpha: 0.2),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.terrain_rounded,
+                    child: Icon(
+                      CupertinoIcons.rosette,
                       color: Colors.white,
                       size: 40,
                     ),
@@ -222,16 +222,16 @@ class _ShareableMilestoneSheetState extends State<ShareableMilestoneSheet> {
                       color: Colors.black.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.gpp_good_rounded,
+                          NkIcons.shieldCheck,
                           color: Colors.white,
                           size: 14,
                         ),
-                        SizedBox(width: 6),
-                        Text(
+                        const SizedBox(width: 6),
+                        const Text(
                           'NoteKar • 100% Privacy Preserved',
                           style: TextStyle(
                             color: Colors.white,
@@ -247,36 +247,14 @@ class _ShareableMilestoneSheetState extends State<ShareableMilestoneSheet> {
             ),
           ),
           const SizedBox(height: 24),
-          SizedBox(
-            height: 48,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.accent,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-              onPressed: _isExporting ? null : _exportCard,
-              child: _isExporting
-                  ? const Center(
-                      child: CupertinoActivityIndicator(
-                        color: Colors.white,
-                        radius: 10,
-                      ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.share_rounded, size: 18),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Export Milestone Card'.localized(context),
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-            ),
+          NkButton.primary(
+            p: p,
+            label: 'Export Milestone Card'.localized(context),
+            icon: NkIcons.share,
+            isLoading: _isExporting,
+            fullWidth: true,
+            isPill: true,
+            onPressed: _isExporting ? null : _exportCard,
           ),
           const SizedBox(height: 12),
         ],

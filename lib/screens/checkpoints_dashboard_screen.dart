@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/add_edit_habit_sheet.dart';
@@ -10,6 +11,7 @@ import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/apple_hig_action_sheet.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
@@ -120,10 +122,12 @@ class _CheckpointsDashboardScreenState
         foregroundColor: p.text,
         elevation: 0,
         scrolledUnderElevation: 0,
-        leading: IconButton(
+        leading: NkIconButton(
+          p: p,
           tooltip: 'Back'.localized(context),
           onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
+          icon: CupertinoIcons.chevron_back,
+          size: 19,
         ),
         title: Text(
           'Habit Checkpoints'.localized(context),
@@ -134,7 +138,8 @@ class _CheckpointsDashboardScreenState
           ),
         ),
         actions: [
-          IconButton(
+          NkIconButton(
+            p: p,
             tooltip: 'Add Habit'.localized(context),
             onPressed: () async {
               HapticFeedback.selectionClick();
@@ -143,15 +148,17 @@ class _CheckpointsDashboardScreenState
                 setState(() {});
               }
             },
-            icon: Icon(Icons.add_rounded, size: 24, color: p.accent),
+            icon: CupertinoIcons.add,
+            size: 24,
+            iconColor: p.accent,
           ),
-          PopupMenuButton<String>(
+          NkPopupMenu<String>(
+            p: p,
             tooltip: 'More Options'.localized(context),
-            icon: Icon(Icons.more_vert_rounded, size: 20, color: p.text2),
-            color: p.surface2,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: p.border.withValues(alpha: 0.5)),
+            icon: Icon(
+              CupertinoIcons.ellipsis_vertical,
+              size: 20,
+              color: p.text2,
             ),
             onSelected: (val) async {
               if (val == 'restore_defaults') {
@@ -167,7 +174,7 @@ class _CheckpointsDashboardScreenState
                     AppleHigActionItem<bool>(
                       title: 'Reset to Defaults'.localized(context),
                       isDestructive: true,
-                      icon: Icons.refresh_rounded,
+                      icon: CupertinoIcons.refresh,
                       value: true,
                     ),
                   ],
@@ -180,11 +187,11 @@ class _CheckpointsDashboardScreenState
               }
             },
             itemBuilder: (ctx) => [
-              PopupMenuItem(
+              PopupMenuItem<String>(
                 value: 'restore_defaults',
                 child: Row(
                   children: [
-                    Icon(Icons.refresh_rounded, size: 16, color: p.text),
+                    Icon(CupertinoIcons.refresh, size: 16, color: p.text),
                     const SizedBox(width: 8),
                     Text(
                       'Restore Defaults'.localized(ctx),
@@ -517,7 +524,7 @@ class _CheckpointsDashboardScreenState
                         ),
                       ),
                       child: Icon(
-                        Icons.edit_outlined,
+                        CupertinoIcons.pencil,
                         size: 15,
                         color: p.text2,
                       ),
@@ -545,8 +552,8 @@ class _CheckpointsDashboardScreenState
                         children: [
                           Icon(
                             isDoneToday
-                                ? Icons.check_circle_rounded
-                                : Icons.add_rounded,
+                                ? CupertinoIcons.check_mark_circled_solid
+                                : CupertinoIcons.add,
                             size: 14,
                             color: isDoneToday ? p.green : Colors.white,
                           ),
@@ -580,7 +587,7 @@ class _CheckpointsDashboardScreenState
                       sub: preset.formattedTargetTime.isNotEmpty
                           ? 'Target: ${preset.formattedTargetTime}'
                           : 'Routine time',
-                      icon: Icons.access_time_rounded,
+                      icon: CupertinoIcons.time,
                       color: p.accent,
                     ),
                   ),
@@ -591,7 +598,7 @@ class _CheckpointsDashboardScreenState
                       label: 'Timing Variance (±σ)',
                       value: stats.formattedVariance,
                       sub: stats.consistencyLevel,
-                      icon: Icons.show_chart_rounded,
+                      icon: CupertinoIcons.chart_bar,
                       color: stats.consistencyColor,
                     ),
                   ),
@@ -607,7 +614,7 @@ class _CheckpointsDashboardScreenState
                       label: 'Consistency Score',
                       value: '${stats.consistencyScore}%',
                       sub: '${stats.completedLast7Days} of 7 days',
-                      icon: Icons.verified_rounded,
+                      icon: CupertinoIcons.checkmark_seal_fill,
                       color: stats.consistencyColor,
                     ),
                   ),
@@ -620,7 +627,7 @@ class _CheckpointsDashboardScreenState
                       sub: stats.streakDays > 0
                           ? 'Active streak 🔥'
                           : 'Start streak today',
-                      icon: Icons.local_fire_department_rounded,
+                      icon: CupertinoIcons.flame_fill,
                       color: p.orange,
                     ),
                   ),
@@ -888,7 +895,7 @@ class _CheckpointsDashboardScreenState
                               alignment: Alignment.center,
                               child: isDone
                                   ? const Icon(
-                                      Icons.check_rounded,
+                                      CupertinoIcons.check_mark,
                                       size: 13,
                                       color: Colors.white,
                                     )
@@ -1024,7 +1031,11 @@ class _CheckpointsDashboardScreenState
                       ],
                     ),
                     const SizedBox(width: 4),
-                    Icon(Icons.chevron_right_rounded, size: 18, color: p.text3),
+                    Icon(
+                      CupertinoIcons.chevron_right,
+                      size: 18,
+                      color: p.text3,
+                    ),
                   ],
                 ),
               ),

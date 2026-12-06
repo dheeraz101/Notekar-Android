@@ -19,6 +19,7 @@ class QuickNoteTileService : TileService() {
         } catch (_: Exception) {}
     }
 
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
         triggerHaptic()
@@ -44,6 +45,7 @@ class QuickNoteTileService : TileService() {
         val tile = qsTile
         if (tile != null) {
             tile.state = android.service.quicksettings.Tile.STATE_ACTIVE
+            tile.icon = android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_tile_quick_note)
             tile.updateTile()
         }
     }

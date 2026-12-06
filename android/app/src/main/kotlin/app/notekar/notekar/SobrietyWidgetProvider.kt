@@ -6,8 +6,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
+import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -36,12 +38,28 @@ class SobrietyWidgetProvider : AppWidgetProvider() {
                     return
                 }
 
+                // 2-step reset confirmation guard (must tap twice within 5 seconds)
+                val now = System.currentTimeMillis()
+                val pendingResetTs = widgetPrefs.getLong(KEY_RESET_PENDING_TS, 0L)
+                if (now - pendingResetTs > 5_000L) {
+                    widgetPrefs.edit().putLong(KEY_RESET_PENDING_TS, now).apply()
+                    Toast.makeText(
+                        context,
+                        "Tap again within 5s to confirm streak reset",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    updateAllWidgets(context)
+                    return
+                }
+
+                widgetPrefs.edit().remove(KEY_RESET_PENDING_TS).apply()
                 NoteKarWidgetProvider.performBackgroundLog(context, logType, note = note)
                 val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
                 val timeStr = timeFormat.format(Date())
                 widgetPrefs.edit()
                     .putString(NoteKarWidgetProvider.KEY_STREAK_DAYS, "0h Clean")
                     .putString(NoteKarWidgetProvider.KEY_LAST_RELAPSE_TIME, timeStr)
+                    .putLong(NoteKarWidgetProvider.KEY_SOBRIETY_START_TS, now)
                     .apply()
                 updateAllWidgets(context)
             } else {
@@ -71,6 +89,8 @@ class SobrietyWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        private const val KEY_RESET_PENDING_TS = "sobriety_reset_pending_ts"
+
         fun launchIntent(
             context: Context,
             requestCode: Int,
@@ -148,6 +168,10 @@ class SobrietyWidgetProvider : AppWidgetProvider() {
                     prefs.getString(NoteKarWidgetProvider.KEY_STREAK_MILESTONE, "") ?: ""
                 val lastRelapseTime =
                     prefs.getString(NoteKarWidgetProvider.KEY_LAST_RELAPSE_TIME, "") ?: ""
+                val sobrietyStartTs =
+                    prefs.getLong(NoteKarWidgetProvider.KEY_SOBRIETY_START_TS, 0L)
+                val pendingResetTs = prefs.getLong(KEY_RESET_PENDING_TS, 0L)
+                val isConfirmPending = (System.currentTimeMillis() - pendingResetTs) <= 5_000L
 
                 val options = manager.getAppWidgetOptions(appWidgetId)
                 val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
@@ -158,6 +182,7 @@ class SobrietyWidgetProvider : AppWidgetProvider() {
                 if (!sobrietyEnabled) {
                     views.setTextViewText(R.id.widget_streak_days, "--")
                     views.setTextViewText(R.id.widget_streak_label, "SETUP")
+                    views.setViewVisibility(R.id.widget_sobriety_chronometer, View.GONE)
 
                     if (compact) {
                         views.setViewVisibility(R.id.widget_details_container, View.GONE)
@@ -175,6 +200,15 @@ class SobrietyWidgetProvider : AppWidgetProvider() {
                 } else {
                     views.setTextViewText(R.id.widget_streak_days, streakDays)
                     views.setTextViewText(R.id.widget_streak_label, "CLEAN")
+
+                    if (sobrietyStartTs > 0L) {
+                        val elapsed = (System.currentTimeMillis() - sobrietyStartTs).coerceAtLeast(0L)
+                        val base = SystemClock.elapsedRealtime() - elapsed
+                        views.setViewVisibility(R.id.widget_sobriety_chronometer, View.VISIBLE)
+                        views.setChronometer(R.id.widget_sobriety_chronometer, base, null, true)
+                    } else {
+                        views.setViewVisibility(R.id.widget_sobriety_chronometer, View.GONE)
+                    }
 
                     if (compact) {
                         views.setViewVisibility(R.id.widget_details_container, View.GONE)
@@ -216,7 +250,10 @@ class SobrietyWidgetProvider : AppWidgetProvider() {
                         )
                     )
                 } else {
-                    views.setTextViewText(R.id.widget_single, "RESET STREAK")
+                    views.setTextViewText(
+                        R.id.widget_single,
+                        if (isConfirmPending) "TAP TO CONFIRM" else "RESET STREAK"
+                    )
                     views.setOnClickPendingIntent(
                         R.id.widget_single,
                         launchBackgroundLogIntent(

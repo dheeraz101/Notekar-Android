@@ -15,61 +15,16 @@ class UpcomingFeaturesSettingsPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: spacing8),
-
-        // Hero Header Card
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: p.surface2,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: p.border.withValues(alpha: 0.6)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: p.accent.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(CupertinoIcons.sparkles, color: p.accent, size: 20),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Roadmap & Innovations'.localized(context),
-                      style: TextStyle(
-                        color: p.text,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Sovereign chronometer craft, private local intelligence, and zero telemetry.'
-                          .localized(context),
-                      style: TextStyle(
-                        color: p.text2,
-                        fontSize: 12,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        SettingsHeroHeader(
+          p: p,
+          icon: CupertinoIcons.sparkles,
+          title: 'Roadmap & Innovations',
+          subtitle:
+              'Sovereign chronometer craft, private local intelligence, and zero telemetry.',
+          accentColor: p.accent,
         ),
 
-        const SizedBox(height: spacing16),
-
-        // 2. Upcoming Roadmap
+        // Upcoming Roadmap
         SettingsGroup(
           p: p,
           title: 'UPCOMING INNOVATIONS'.localized(context),
@@ -111,22 +66,11 @@ class UpcomingFeaturesSettingsPage extends StatelessWidget {
           ],
         ),
 
-        const SizedBox(height: spacing20),
-
-        // Colophon Note
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'All NoteKar innovations adhere strictly to 100% offline sovereignty. No cloud servers, no trackers.'
-                .localized(context),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: p.text3,
-              fontSize: 11.5,
-              height: 1.4,
-              fontStyle: FontStyle.italic,
-            ),
-          ),
+        SettingsPageDescription(
+          p: p,
+          text:
+              'All NoteKar innovations adhere strictly to 100% offline sovereignty. No cloud servers, no trackers.'
+                  .localized(context),
         ),
 
         const SizedBox(height: spacing48),

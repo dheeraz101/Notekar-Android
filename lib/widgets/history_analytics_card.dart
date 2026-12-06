@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 class ActivitySummaryCard extends StatelessWidget {
   const ActivitySummaryCard({
@@ -82,11 +84,7 @@ class ActivitySummaryCard extends StatelessWidget {
                     color: p.accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    Icons.analytics_rounded,
-                    color: p.accent,
-                    size: 17,
-                  ),
+                  child: Icon(NkIcons.chartBar, color: p.accent, size: 17),
                 ),
               ),
               const SizedBox(width: 10),
@@ -270,11 +268,7 @@ class ActivityTrendsCard extends StatelessWidget {
                     color: p.orange.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    Icons.bar_chart_rounded,
-                    color: p.orange,
-                    size: 17,
-                  ),
+                  child: Icon(NkIcons.chartBar, color: p.orange, size: 17),
                 ),
               ),
               const SizedBox(width: 10),
@@ -518,7 +512,11 @@ class ActivityHeatmapCard extends StatelessWidget {
                   color: p.green.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.grid_on_rounded, color: p.green, size: 16),
+                child: Icon(
+                  CupertinoIcons.square_grid_2x2,
+                  color: p.green,
+                  size: 16,
+                ),
               ),
               const SizedBox(width: 10),
               Column(
@@ -716,7 +714,7 @@ class IntelligentInsightsCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    Icons.tips_and_updates_outlined,
+                    CupertinoIcons.lightbulb,
                     color: p.accent,
                     size: 16,
                   ),
@@ -755,7 +753,7 @@ class IntelligentInsightsCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.auto_graph_rounded,
+                      CupertinoIcons.graph_circle,
                       color: p.text3.withValues(alpha: 0.5),
                       size: 32,
                     ),
@@ -878,7 +876,7 @@ class IntelligentInsightsCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
-                  Icons.tips_and_updates_outlined,
+                  CupertinoIcons.lightbulb,
                   color: p.accent,
                   size: 16,
                 ),
@@ -911,21 +909,21 @@ class IntelligentInsightsCard extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           _buildInsightRow(
-            Icons.access_time_rounded,
+            NkIcons.history,
             'Time Slot Bias',
             'Your peak slot is $peakSlot ($peakPercentage% of logs).',
             p,
           ),
           const Divider(height: 24, thickness: 0.5, color: Colors.transparent),
           _buildInsightRow(
-            Icons.calendar_today_rounded,
+            NkIcons.calendar,
             'Weekly Pattern',
             densityCompare,
             p,
           ),
           const Divider(height: 24, thickness: 0.5, color: Colors.transparent),
           _buildInsightRow(
-            Icons.star_outline_rounded,
+            NkIcons.star,
             'Peak Performance Day',
             'You log most consistently on ${peakDayName}s.',
             p,
@@ -1028,11 +1026,7 @@ class AnomalyAlertCard extends StatelessWidget {
                   color: p.red.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  Icons.warning_amber_rounded,
-                  color: p.red,
-                  size: 18,
-                ),
+                child: Icon(NkIcons.warning, color: p.red, size: 18),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1068,20 +1062,12 @@ class AnomalyAlertCard extends StatelessWidget {
             style: TextStyle(color: p.text2, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 14),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: p.red,
-              foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(40),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
+          NkButton.destructive(
+            p: p,
+            label: 'Log Moment Now',
+            fullWidth: true,
+            isPill: true,
             onPressed: onLogNow,
-            child: const Text(
-              'Log Moment Now',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
           ),
         ],
       ),

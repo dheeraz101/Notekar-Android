@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/changelog_dialog.dart';
 import 'package:notekar/dialogs/experimental_build_unlocked_sheet.dart';
 import 'package:notekar/dialogs/feature_conflict_dialog.dart';
@@ -40,7 +39,6 @@ import 'package:notekar/dialogs/settings/privacy_security_settings_page.dart';
 import 'package:notekar/dialogs/settings/reminders_settings_page.dart';
 import 'package:notekar/dialogs/settings/search_notes_settings_page.dart';
 import 'package:notekar/dialogs/settings/security_privacy_details_sheets.dart';
-import 'package:notekar/dialogs/settings/settings_dashboard_page.dart';
 import 'package:notekar/dialogs/settings/sobriety_companion_settings_page.dart';
 import 'package:notekar/dialogs/settings/targets_projects_settings_page.dart';
 import 'package:notekar/dialogs/settings/time_reflection_settings_page.dart';
@@ -53,6 +51,7 @@ import 'package:notekar/models/app_notice.dart';
 import 'package:notekar/models/help_guide_data.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/screens/executive_intelligence_hub_screen.dart';
 import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/services/circuit_breaker_service.dart';
@@ -75,7 +74,6 @@ import 'package:notekar/widgets/guide_help_rows.dart';
 import 'package:notekar/widgets/photo_lightbox_dialog.dart';
 import 'package:notekar/widgets/predictive_back_peek.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 part 'settings/settings_dialog_search.dart';
@@ -623,7 +621,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 0.8,
-                            fontFamily: 'Inter',
                           ),
                         ),
                         const Spacer(),
@@ -656,7 +653,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.3,
-                        fontFamily: 'Inter',
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -668,7 +664,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
                         color: p.text2,
                         fontSize: 13,
                         height: 1.3,
-                        fontFamily: 'Inter',
                       ),
                     ),
                   ],
@@ -1207,10 +1202,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
     final p = paletteFor(theme);
     DateTime selectedDateTime = initialDateTime;
 
-    return showModalBottomSheet<DateTime>(
+    return AppSheet.show<DateTime>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return Container(
           decoration: BoxDecoration(
@@ -1286,29 +1279,23 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   Row(
                     children: [
                       Expanded(
-                        child: TextButton(
+                        child: NkButton.ghost(
+                          p: p,
+                          label: 'Cancel'.localized(context),
+                          fullWidth: true,
+                          isPill: true,
                           onPressed: () => Navigator.pop(context, null),
-                          style: TextButton.styleFrom(
-                            foregroundColor: p.text2,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                          ),
-                          child: Text('Cancel'.localized(context)),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: FilledButton(
+                        child: NkButton.primary(
+                          p: p,
+                          label: 'Confirm'.localized(context),
+                          fullWidth: true,
+                          isPill: true,
                           onPressed: () =>
                               Navigator.pop(context, selectedDateTime),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: p.accent,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: Text('Confirm'.localized(context)),
                         ),
                       ),
                     ],
@@ -1329,10 +1316,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
     final p = paletteFor(theme);
     TimeOfDay selectedTime = initialTime;
 
-    return showModalBottomSheet<TimeOfDay>(
+    return AppSheet.show<TimeOfDay>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (context) {
         return Container(
           decoration: BoxDecoration(
@@ -1416,35 +1401,22 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   Row(
                     children: [
                       Expanded(
-                        child: TextButton(
+                        child: NkButton.ghost(
+                          p: p,
+                          label: 'cancel'.localized(context),
+                          fullWidth: true,
+                          isPill: true,
                           onPressed: () => Navigator.pop(context, null),
-                          style: TextButton.styleFrom(
-                            foregroundColor: p.text2,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                          ),
-                          child: Text(
-                            'cancel'.localized(context),
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
-                        child: ElevatedButton(
+                        child: NkButton.primary(
+                          p: p,
+                          label: 'okay'.localized(context),
+                          fullWidth: true,
+                          isPill: true,
                           onPressed: () => Navigator.pop(context, selectedTime),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: p.accent,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                          ),
-                          child: Text(
-                            'okay'.localized(context),
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
                         ),
                       ),
                     ],
@@ -1651,90 +1623,83 @@ class _SettingsDialogState extends State<SettingsDialog> {
     Palette p,
   ) async {
     bool dontAskAgain = false;
-    return showCupertinoDialog<({bool backup, bool dontAskAgain})>(
+    return showNkDialog<({bool backup, bool dontAskAgain})>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
-          return CupertinoTheme(
-            data: CupertinoThemeData(
-              brightness: !p.isDark ? Brightness.light : Brightness.dark,
-              primaryColor: p.accent,
-            ),
-            child: CupertinoAlertDialog(
-              title: Text('Switch to Beta Channel?'.localized(ctx)),
-              content: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Beta builds receive early pre-release features and may contain experimental changes. We strongly recommend creating a full backup before switching.'
-                          .localized(ctx),
-                      style: TextStyle(
-                        color: p.text2,
-                        fontSize: 13,
-                        height: 1.35,
+          return NkAlertDialog(
+            p: p,
+            title: 'Switch to Beta Channel?'.localized(ctx),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Beta builds receive early pre-release features and may contain experimental changes. We strongly recommend creating a full backup before switching.'
+                      .localized(ctx),
+                  style: TextStyle(color: p.text2, fontSize: 13, height: 1.35),
+                ),
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: () {
+                    setDialogState(() {
+                      dontAskAgain = !dontAskAgain;
+                    });
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        dontAskAgain
+                            ? CupertinoIcons.checkmark_circle_fill
+                            : CupertinoIcons.circle,
+                        size: 18,
+                        color: dontAskAgain ? p.accent : p.text3,
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    GestureDetector(
-                      onTap: () {
-                        setDialogState(() {
-                          dontAskAgain = !dontAskAgain;
-                        });
-                      },
-                      behavior: HitTestBehavior.opaque,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            dontAskAgain
-                                ? CupertinoIcons.checkmark_circle_fill
-                                : CupertinoIcons.circle,
-                            size: 18,
-                            color: dontAskAgain ? p.accent : p.text3,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            "Don't ask again".localized(ctx),
-                            style: TextStyle(
-                              color: p.text,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
+                      const SizedBox(width: 8),
+                      Text(
+                        "Don't ask again".localized(ctx),
+                        style: TextStyle(
+                          color: p.text,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                CupertinoDialogAction(
-                  onPressed: () {
-                    Navigator.of(ctx).pop(null);
-                  },
-                  child: Text('Cancel'.localized(ctx)),
-                ),
-                CupertinoDialogAction(
-                  onPressed: () {
-                    Navigator.of(
-                      ctx,
-                    ).pop((backup: true, dontAskAgain: dontAskAgain));
-                  },
-                  child: Text('Backup'.localized(ctx)),
-                ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
-                  onPressed: () {
-                    Navigator.of(
-                      ctx,
-                    ).pop((backup: false, dontAskAgain: dontAskAgain));
-                  },
-                  child: Text('Okay'.localized(ctx)),
+                    ],
+                  ),
                 ),
               ],
             ),
+            actions: [
+              NkButton.ghost(
+                p: p,
+                label: 'Cancel'.localized(ctx),
+                isPill: true,
+                onPressed: () {
+                  Navigator.of(ctx).pop(null);
+                },
+              ),
+              NkButton.secondary(
+                p: p,
+                label: 'Backup'.localized(ctx),
+                isPill: true,
+                onPressed: () {
+                  Navigator.of(
+                    ctx,
+                  ).pop((backup: true, dontAskAgain: dontAskAgain));
+                },
+              ),
+              NkButton.primary(
+                p: p,
+                label: 'Okay'.localized(ctx),
+                isPill: true,
+                onPressed: () {
+                  Navigator.of(
+                    ctx,
+                  ).pop((backup: false, dontAskAgain: dontAskAgain));
+                },
+              ),
+            ],
           );
         },
       ),
@@ -1765,7 +1730,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
     if (!mounted) return;
 
     // Show transition dialog with iOS style spinner
-    showDialog(
+    showNkDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -1879,7 +1844,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
       _ => 'Switching to stable build...'.localized(context),
     };
 
-    showDialog(
+    showNkDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
@@ -2143,7 +2108,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
         return null;
 
       // Logging children (Level 2)
-      case 'Dashboard':
       case 'Capture':
       case 'Moments':
       case 'Modes':
@@ -2545,66 +2509,55 @@ class _SettingsDialogState extends State<SettingsDialog> {
     VoidCallback? onConfirm,
     String cancelLabel = 'Close',
   }) {
-    final cupertinoThemeData = CupertinoThemeData(
-      brightness: !p.isDark ? Brightness.light : Brightness.dark,
-      primaryColor: p.accent,
-    );
-
     if (confirmLabel != null && onConfirm != null) {
-      return showCupertinoDialog<void>(
+      return showNkDialog<void>(
         context: context,
-        builder: (ctx) => CupertinoTheme(
-          data: cupertinoThemeData,
-          child: CupertinoAlertDialog(
-            title: Text(title.localized(ctx)),
-            content: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(message.localized(ctx)),
-            ),
-            actions: [
-              CupertinoDialogAction(
-                onPressed: () {
-                  NotekarHaptics.selection('standard');
-                  Navigator.pop(ctx);
-                },
-                child: Text(cancelLabel.localized(ctx)),
-              ),
-              CupertinoDialogAction(
-                isDefaultAction: true,
-                onPressed: () {
-                  NotekarHaptics.selection('standard');
-                  Navigator.pop(ctx);
-                  onConfirm();
-                },
-                child: Text(confirmLabel.localized(ctx)),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return showCupertinoDialog<void>(
-      context: context,
-      builder: (ctx) => CupertinoTheme(
-        data: cupertinoThemeData,
-        child: CupertinoAlertDialog(
-          title: Text(title.localized(ctx)),
-          content: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(message.localized(ctx)),
-          ),
+        builder: (ctx) => NkAlertDialog(
+          p: p,
+          title: title.localized(ctx),
+          message: message.localized(ctx),
           actions: [
-            CupertinoDialogAction(
-              isDefaultAction: true,
+            NkButton.ghost(
+              p: p,
+              label: cancelLabel.localized(ctx),
+              isPill: true,
               onPressed: () {
                 NotekarHaptics.selection('standard');
                 Navigator.pop(ctx);
               },
-              child: Text(cancelLabel.localized(ctx)),
+            ),
+            NkButton.primary(
+              p: p,
+              label: confirmLabel.localized(ctx),
+              isPill: true,
+              onPressed: () {
+                NotekarHaptics.selection('standard');
+                Navigator.pop(ctx);
+                onConfirm();
+              },
             ),
           ],
         ),
+      );
+    }
+
+    return showNkDialog<void>(
+      context: context,
+      builder: (ctx) => NkAlertDialog(
+        p: p,
+        title: title.localized(ctx),
+        message: message.localized(ctx),
+        actions: [
+          NkButton.primary(
+            p: p,
+            label: cancelLabel.localized(ctx),
+            isPill: true,
+            onPressed: () {
+              NotekarHaptics.selection('standard');
+              Navigator.pop(ctx);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -2846,6 +2799,31 @@ $cleanStack
       largeText: largeText,
       controller: _getScrollController(category ?? 'root'),
       showLargeTitle: category == null,
+      pinnedSubHeader: category == null
+          ? SettingsSearchBox(
+              p: p,
+              controller: _settingsSearchController,
+              readOnly: true,
+              onTap: () => _openCategory('Search'),
+              onChanged: (value) {
+                setState(() => _settingsQuery = value);
+                final sc = _getScrollController('root');
+                if (sc.hasClients) {
+                  sc.jumpTo(0.0);
+                }
+              },
+              onClear: () {
+                setState(() {
+                  _settingsQuery = '';
+                  _settingsSearchController.clear();
+                });
+                final sc = _getScrollController('root');
+                if (sc.hasClients) {
+                  sc.jumpTo(0.0);
+                }
+              },
+            )
+          : null,
       removeBottomPadding: true,
       scrollLeadingAction: category == null
           ? ListenableBuilder(
@@ -2977,41 +2955,6 @@ $cleanStack
                                   title: 'Settings',
                                   scrollController: _getScrollController(
                                     'root',
-                                  ),
-                                ),
-                              ),
-                              SliverPersistentHeader(
-                                pinned: true,
-                                delegate: SliverStickyHeaderDelegate(
-                                  height: 64,
-                                  child: Container(
-                                    color: Colors.transparent,
-                                    padding: const EdgeInsets.only(
-                                      bottom: spacing8,
-                                    ),
-                                    child: SettingsSearchBox(
-                                      p: p,
-                                      controller: _settingsSearchController,
-                                      readOnly: true,
-                                      onTap: () => _openCategory('Search'),
-                                      onChanged: (value) {
-                                        setState(() => _settingsQuery = value);
-                                        final sc = _getScrollController('root');
-                                        if (sc.hasClients) {
-                                          sc.jumpTo(0.0);
-                                        }
-                                      },
-                                      onClear: () {
-                                        setState(() {
-                                          _settingsQuery = '';
-                                          _settingsSearchController.clear();
-                                        });
-                                        final sc = _getScrollController('root');
-                                        if (sc.hasClients) {
-                                          sc.jumpTo(0.0);
-                                        }
-                                      },
-                                    ),
                                   ),
                                 ),
                               ),
@@ -3461,26 +3404,6 @@ $cleanStack
                                             category,
                                             parent: parent,
                                           ),
-                                ),
-                              ),
-                            if (show('Dashboard'))
-                              SliverToBoxAdapter(
-                                child: SettingsDashboardPage(
-                                  p: p,
-                                  entries: entries,
-                                  enableSobrietyMode: enableSobrietyMode,
-                                  onLogNow: () =>
-                                      Navigator.of(context).pop('log'),
-                                  onLearnMoreBeta: () => _showBetaInfoPopup(p),
-                                  onOpenLifeAudit: () => _openCategory(
-                                    'Life Audit',
-                                    parent: 'Dashboard',
-                                  ),
-                                  onOpenGoals: () {
-                                    Navigator.of(
-                                      context,
-                                    ).pop('open_history_goals');
-                                  },
                                 ),
                               ),
                             if (show('Life Audit'))
@@ -4130,8 +4053,6 @@ $cleanStack
                               SliverToBoxAdapter(
                                 child: MomentsSettingsPage(
                                   p: p,
-                                  showTrashBin: widget.onOpenTrash != null,
-                                  trash: _trash,
 
                                   confirmDelete: confirmDelete,
                                   showImagesAlways: _showImagesAlways,

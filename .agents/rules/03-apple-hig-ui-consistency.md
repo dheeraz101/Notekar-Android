@@ -5,7 +5,9 @@ globs: lib/widgets/**/*.dart, lib/dialogs/**/*.dart, lib/theme/*.dart, lib/scree
 
 # 03 - Apple HIG UI Consistency Standard
 
-## 1. Design Token System
+## 1. Design Token System & Mandatory Barrel Import
+All new UI code MUST import `package:notekar/widgets/design_system/design_system.dart` (`lib/widgets/design_system/design_system.dart`) and use NoteKar's canonical design system primitives (`NkButton`, `NkIconButton`, `NkAlertDialog`, `showNkDialog`, `showNkActionSheet`, `NkPopupMenu`, `NkToast`, `NkText`, `NkTextField`, `NkSwitch`, `NkTokens`, `NkIcons`, `AppSheet`). Raw Material/Cupertino buttons, dialogs, switches, checkboxes, snackbars, `Icons.*`, and raw `fontFamily:` literals are prohibited outside `lib/widgets/design_system/` and `lib/theme/` (enforced by `test/design_system_enforcement_test.dart`).
+
 All visual surfaces must derive exclusively from NoteKar's canonical design system (`NkTokens` / `app_tokens.dart` / `Palette`):
 
 ### 1.1 Geometry & Curvature

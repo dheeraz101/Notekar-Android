@@ -6,18 +6,11 @@ import 'dart:math' as math;
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/cupertino.dart'
-    show
-        CupertinoAlertDialog,
-        CupertinoDialogAction,
-        CupertinoIcons,
-        CupertinoTextField,
-        CupertinoTheme,
-        CupertinoThemeData,
-        showCupertinoDialog;
+    show CupertinoIcons, CupertinoTextField, CupertinoTheme, CupertinoThemeData;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/dialogs/backup_dialogs.dart';
 import 'package:notekar/dialogs/changelog_dialog.dart';
 import 'package:notekar/dialogs/checkpoint_session_sheet.dart';
@@ -42,7 +35,6 @@ import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/models/project.dart';
 import 'package:notekar/models/sobriety_milestones.dart';
 import 'package:notekar/screens/checkpoints_dashboard_screen.dart';
 import 'package:notekar/screens/device_health_intro_screen.dart';
@@ -56,7 +48,6 @@ import 'package:notekar/services/digital_wellbeing_service.dart';
 import 'package:notekar/services/goals_service.dart';
 import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/services/nk_sound_service.dart';
-import 'package:notekar/services/project_service.dart';
 import 'package:notekar/services/user_profile_service.dart';
 import 'package:notekar/services/vault_encryption_service.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
@@ -72,7 +63,6 @@ import 'package:notekar/utils/streak_guardian_service.dart';
 import 'package:notekar/utils/tag_migration_service.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/utils/update_service.dart';
-import 'package:notekar/widgets/apple_hig_action_sheet.dart';
 import 'package:notekar/widgets/checkpoints_quick_bar.dart';
 import 'package:notekar/widgets/clock_face.dart';
 import 'package:notekar/widgets/common_elements.dart';
@@ -244,7 +234,7 @@ class NoteKarHomeState extends State<NoteKarHome>
   double _factoryResetProgress = 0;
   String _factoryResetText = 'Preparing NoteKar...';
   String _factoryResetSubText = '';
-  IconData _factoryResetIcon = Icons.settings_suggest_rounded;
+  IconData _factoryResetIcon = CupertinoIcons.gear_alt_fill;
   SharedPreferences? _factoryResetWelcomePrefs;
   Moment? _lastDeletedPreview;
   Offset? _lastTapPosition;
@@ -258,15 +248,13 @@ class NoteKarHomeState extends State<NoteKarHome>
   String? _activeGoalId;
 
   Goal? get _activeGoal {
-    final effectiveId = _activeGoalId ?? _activeProjectId;
+    final effectiveId = _activeGoalId;
     if (effectiveId != null) {
       final match = _cachedGoals.where((g) => g.id == effectiveId).firstOrNull;
       if (match != null) return match;
     }
     return null;
   }
-
-  String? _activeProjectId;
 
   Palette get _p =>
       paletteFor(_theme, highContrast: _highContrast, accentName: _accentColor);
@@ -853,7 +841,6 @@ class NoteKarHomeState extends State<NoteKarHome>
       }
       _inout = prefs.getString('m-inout') ?? 'in';
       _activeGoalId = prefs.getString('m-active-goal-id');
-      _activeProjectId = prefs.getString('m-active-project-id');
       _tapDelay = prefs.getInt('m-delay') ?? 0;
       _remoteNotices = prefs.getBool('m-remote-notices') ?? false;
       _reduceMotion = prefs.getBool('m-reduce-motion') ?? false;
@@ -1743,12 +1730,6 @@ class NoteKarHomeState extends State<NoteKarHome>
           effectiveTags.add(goalTag);
         }
       }
-      if (_activeProjectId != null) {
-        final projTag = 'proj:$_activeProjectId';
-        if (!effectiveTags.contains(projTag)) {
-          effectiveTags.add(projTag);
-        }
-      }
     }
 
     final entry = Moment(
@@ -1760,7 +1741,6 @@ class NoteKarHomeState extends State<NoteKarHome>
       category: resolvedCategory,
       tags: effectiveTags,
       goalId: _activeGoalId,
-      projectId: _activeProjectId,
       imagePath: imagePath,
       voicePath: voicePath,
       voiceDurationMs: voiceDurationMs,
@@ -1877,12 +1857,10 @@ class NoteKarHomeState extends State<NoteKarHome>
           _prefs?.getBool('targets_session_reflection') ??
           _prefs?.getBool('projects_session_reflection') ??
           true;
-      final bool hasActiveInitiative =
-          _activeGoalId != null || _activeProjectId != null;
+      final bool hasActiveInitiative = _activeGoalId != null;
 
       if (type == 'out' && hasActiveInitiative) {
         final finishedGoalId = _activeGoalId;
-        final finishedProjId = _activeProjectId;
 
         // Clear active initiative only if goal reached full completion
         final isGoalCompleted =
@@ -1892,9 +1870,7 @@ class NoteKarHomeState extends State<NoteKarHome>
                 .isCompleted;
         if (isGoalCompleted) {
           _activeGoalId = null;
-          _activeProjectId = null;
           unawaited(_prefs?.remove('m-active-goal-id'));
-          unawaited(_prefs?.remove('m-active-project-id'));
         }
         final sessionDur = oldSessionStart != null
             ? Duration(
@@ -1906,24 +1882,17 @@ class NoteKarHomeState extends State<NoteKarHome>
         if (reflectionEnabled) {
           WidgetsBinding.instance.addPostFrameCallback((_) async {
             Goal? finishedGoal;
-            Project? finishedProj;
-            final targetId = finishedGoalId ?? finishedProjId;
-            if (targetId != null) {
+            if (finishedGoalId != null) {
               final goals = await GoalsService.instance.getGoals();
-              finishedGoal = goals.where((g) => g.id == targetId).firstOrNull;
-              if (finishedGoal != null) {
-                final projects = await ProjectService.instance.getProjects();
-                finishedProj = projects
-                    .where((p) => p.id == targetId)
-                    .firstOrNull;
-              }
+              finishedGoal = goals
+                  .where((g) => g.id == finishedGoalId)
+                  .firstOrNull;
             }
-            if ((finishedGoal != null || finishedProj != null) && mounted) {
+            if (finishedGoal != null && mounted) {
               final reflection = await ProjectReflectionDialog.show(
                 context,
                 p: _p,
                 goal: finishedGoal,
-                project: finishedProj,
                 sessionDuration: sessionDur,
               );
               if (reflection != null && reflection.note.isNotEmpty) {
@@ -2044,7 +2013,9 @@ class NoteKarHomeState extends State<NoteKarHome>
       context: context,
       p: _p,
       message: text.localized(context),
-      icon: warning ? Icons.warning_amber_rounded : Icons.check_circle_rounded,
+      icon: warning
+          ? CupertinoIcons.exclamationmark_triangle_fill
+          : CupertinoIcons.check_mark_circled_solid,
     );
   }
 
@@ -2064,7 +2035,7 @@ class NoteKarHomeState extends State<NoteKarHome>
     final textController = TextEditingController();
     Color selectedColor = CategoryService.appleHigColors[0];
 
-    final created = await showDialog<bool>(
+    final created = await showNkDialog<bool>(
       context: context,
       builder: (ctx) => CupertinoTheme(
         data: CupertinoThemeData(
@@ -2073,8 +2044,9 @@ class NoteKarHomeState extends State<NoteKarHome>
         ),
         child: StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
-            return CupertinoAlertDialog(
-              title: Text('New Mode / Category'.localized(ctx)),
+            return NkAlertDialog(
+              p: p,
+              title: 'New Mode / Category'.localized(ctx),
               content: Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Column(
@@ -2142,7 +2114,7 @@ class NoteKarHomeState extends State<NoteKarHome>
                                   ),
                                   child: selectedColor == col
                                       ? const Icon(
-                                          Icons.check_rounded,
+                                          CupertinoIcons.check_mark,
                                           size: 15,
                                           color: Colors.white,
                                         )
@@ -2158,13 +2130,17 @@ class NoteKarHomeState extends State<NoteKarHome>
                 ),
               ),
               actions: [
-                CupertinoDialogAction(
-                  child: Text('Cancel'.localized(ctx)),
+                NkButton(
+                  p: p,
+                  label: 'Cancel'.localized(ctx),
+                  variant: NkButtonVariant.ghost,
+                  isPill: true,
                   onPressed: () => Navigator.pop(ctx, false),
                 ),
-                CupertinoDialogAction(
-                  isDefaultAction: true,
-                  child: Text('Create'.localized(ctx)),
+                NkButton(
+                  p: p,
+                  label: 'Create'.localized(ctx),
+                  isPill: true,
                   onPressed: () => Navigator.pop(ctx, true),
                 ),
               ],
@@ -2330,6 +2306,7 @@ class NoteKarHomeState extends State<NoteKarHome>
             AdaptiveEngine().supportsBlur &&
             !_reduceMotion,
         largeText: _largeText,
+        entries: _entries,
       ),
     );
 
@@ -2393,7 +2370,6 @@ class NoteKarHomeState extends State<NoteKarHome>
       }
     });
     await _deleteStoredEntry(id);
-    unawaited(TagService.instance.pruneUnusedTags(_entries));
     unawaited(_updateAndroidWidget());
   }
 
@@ -2464,7 +2440,6 @@ class NoteKarHomeState extends State<NoteKarHome>
     });
 
     await _saveEntry(updatedMoment);
-    unawaited(TagService.instance.pruneUnusedTags(_entries));
   }
 
   Future<void> _updateAndroidWidget() async {
@@ -2572,6 +2547,10 @@ class NoteKarHomeState extends State<NoteKarHome>
             final imagePath = json['imagePath'] as String?;
             final voicePath = json['voicePath'] as String?;
             final voiceDurationMs = (json['voiceDurationMs'] as num?)?.toInt();
+            final videoPath = json['videoPath'] as String?;
+            final videoDurationMs = (json['videoDurationMs'] as num?)?.toInt();
+            final videoThumbnailPath = json['videoThumbnailPath'] as String?;
+            final goalId = json['goalId'] as String?;
             final entry = Moment(
               id: nextId++,
               timestamp: timestamp,
@@ -2584,9 +2563,13 @@ class NoteKarHomeState extends State<NoteKarHome>
                       category != 'All')
                   ? category.trim()
                   : null,
+              goalId: goalId,
               imagePath: imagePath,
               voicePath: voicePath,
               voiceDurationMs: voiceDurationMs,
+              videoPath: videoPath,
+              videoDurationMs: videoDurationMs,
+              videoThumbnailPath: videoThumbnailPath,
             );
             newEntries.add(entry);
           } catch (e) {
@@ -2748,14 +2731,6 @@ class NoteKarHomeState extends State<NoteKarHome>
     }
     _clearActiveHabitAndCategorySessionState();
     if (mounted) setState(() {});
-  }
-
-  Future<void> _startProjectSession({required Project project}) async {
-    await _startGoalSession(
-      category: project.category,
-      goalId: project.id,
-      mode: 'two-way',
-    );
   }
 
   void _openProjects() {
@@ -2951,12 +2926,8 @@ class NoteKarHomeState extends State<NoteKarHome>
   }
 
   Future<String?> _showModeSelectorSheet() async {
-    return showModalBottomSheet<String>(
+    return AppSheet.show<String>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      isScrollControlled: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => AppSheet(
         p: _p,
         title: 'Select Mode'.localized(ctx),
@@ -3013,7 +2984,7 @@ class NoteKarHomeState extends State<NoteKarHome>
                             ),
                             if (cat == _activeCategory)
                               Icon(
-                                Icons.check_rounded,
+                                CupertinoIcons.check_mark,
                                 size: 16,
                                 color: p.accent,
                               ),
@@ -3074,6 +3045,7 @@ class NoteKarHomeState extends State<NoteKarHome>
             AdaptiveEngine().supportsBlur &&
             !_reduceMotion,
         largeText: _largeText,
+        entries: _entries,
       ),
     );
     if (result != null) {
@@ -3128,10 +3100,11 @@ class NoteKarHomeState extends State<NoteKarHome>
   }
 
   void _showCorruptionNotificationDialog(bool recoveredFromSnapshot) {
-    showCupertinoDialog<void>(
+    showNkDialog<void>(
       context: context,
-      builder: (BuildContext ctx) => CupertinoAlertDialog(
-        title: const Text('Database Safety Notice'),
+      builder: (BuildContext ctx) => NkAlertDialog(
+        p: _p,
+        title: 'Database Safety Notice',
         content: Padding(
           padding: const EdgeInsets.only(top: 8.0),
           child: Text(
@@ -3141,10 +3114,11 @@ class NoteKarHomeState extends State<NoteKarHome>
           ),
         ),
         actions: [
-          CupertinoDialogAction(
-            isDefaultAction: true,
+          NkButton(
+            p: _p,
+            label: 'OK',
+            isPill: true,
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
           ),
         ],
       ),
@@ -3433,14 +3407,8 @@ class NoteKarHomeState extends State<NoteKarHome>
       _showToast('Loading database...', warning: true);
       return;
     }
-    final result = await showModalBottomSheet<dynamic>(
+    final result = await AppSheet.show<dynamic>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      enableDrag: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (sheetContext) => HistoryDialog(
         initialView: initialView,
         initialFilterCriteria:
@@ -3551,11 +3519,6 @@ class NoteKarHomeState extends State<NoteKarHome>
         initialGoal: goal,
         initialCategory: goal?.category,
       );
-    } else if (result is Map &&
-        result['action'] == 'start_project_session' &&
-        mounted) {
-      final proj = result['project'] as Project;
-      await _startProjectSession(project: proj);
     } else if (result == 'projects' && mounted) {
       _openProjects();
     }
@@ -3573,14 +3536,8 @@ class NoteKarHomeState extends State<NoteKarHome>
       _showToast('Loading database...', warning: true);
       return;
     }
-    final result = await showModalBottomSheet<ManualEntryResult>(
+    final result = await AppSheet.show<ManualEntryResult>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      enableDrag: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => ManualEntryDialog(
         p: _p,
         categories: _categories,
@@ -3749,14 +3706,8 @@ class NoteKarHomeState extends State<NoteKarHome>
   Future<void> _showRecentlyDeleted() async {
     final trashEntries = _repository.getTrashMoments();
 
-    await showModalBottomSheet<void>(
+    await AppSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      enableDrag: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (_) => RecentlyDeletedDialog(
         p: _p,
         trashEntries: trashEntries,
@@ -3809,14 +3760,8 @@ class NoteKarHomeState extends State<NoteKarHome>
         ? 'Last deleted: ${timeOnly(trash.first.timestamp)}${trash.first.note.isNotEmpty ? ' - ${trash.first.note}' : ''}'
         : 'No moments deleted';
 
-    final result = await showModalBottomSheet<dynamic>(
+    final result = await AppSheet.show<dynamic>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.65),
-      enableDrag: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (_) => SettingsDialog(
         p: _p,
         initialCategory: initialCategory,
@@ -4186,11 +4131,6 @@ class NoteKarHomeState extends State<NoteKarHome>
         initialGoal: goal,
         initialCategory: goal?.category,
       );
-    } else if (result is Map &&
-        result['action'] == 'start_project_session' &&
-        mounted) {
-      final proj = result['project'] as Project;
-      await _startProjectSession(project: proj);
     } else if (result == 'projects' && mounted) {
       _openProjects();
     }
@@ -4706,10 +4646,11 @@ class NoteKarHomeState extends State<NoteKarHome>
       final remindTime = _prefs?.getInt('m-update-remind-later-time') ?? 0;
       if (DateTime.now().millisecondsSinceEpoch < remindTime) return;
 
-      await showCupertinoDialog<void>(
+      await showNkDialog<void>(
         context: context,
-        builder: (ctx) => CupertinoAlertDialog(
-          title: Text('Update Ready to Install'.localized(context)),
+        builder: (ctx) => NkAlertDialog(
+          p: _p,
+          title: 'Update Ready to Install'.localized(context),
           content: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
@@ -4720,7 +4661,11 @@ class NoteKarHomeState extends State<NoteKarHome>
             ),
           ),
           actions: [
-            CupertinoDialogAction(
+            NkButton(
+              p: _p,
+              label: 'Remind Later'.localized(context),
+              variant: NkButtonVariant.ghost,
+              isPill: true,
               onPressed: () async {
                 Navigator.pop(ctx);
                 final nextDay = DateTime.now()
@@ -4731,10 +4676,12 @@ class NoteKarHomeState extends State<NoteKarHome>
                   _showToast('We will remind you tomorrow'.localized(context));
                 }
               },
-              child: Text('Remind Later'.localized(context)),
             ),
-            CupertinoDialogAction(
-              isDestructiveAction: true,
+            NkButton(
+              p: _p,
+              label: 'Delete Update'.localized(context),
+              variant: NkButtonVariant.destructive,
+              isPill: true,
               onPressed: () async {
                 Navigator.pop(ctx);
                 await _updateService.clearCachedBuilds();
@@ -4742,15 +4689,15 @@ class NoteKarHomeState extends State<NoteKarHome>
                   _showToast('Downloaded update deleted'.localized(context));
                 }
               },
-              child: Text('Delete Update'.localized(context)),
             ),
-            CupertinoDialogAction(
-              isDefaultAction: true,
+            NkButton(
+              p: _p,
+              label: 'Update Center'.localized(context),
+              isPill: true,
               onPressed: () {
                 Navigator.pop(ctx);
                 _openSettings(initialCategory: 'Update Center');
               },
-              child: Text('Update Center'.localized(context)),
             ),
           ],
         ),
@@ -5301,9 +5248,11 @@ class NoteKarHomeState extends State<NoteKarHome>
               ),
             ],
             const SizedBox(height: 16),
-            FilledButton(
+            NkButton(
+              p: p,
+              label: 'Okay'.localized(context),
+              isPill: true,
               onPressed: () => Navigator.pop(context),
-              child: Text('Okay'.localized(context)),
             ),
           ],
         ),

@@ -13,11 +13,11 @@ import 'package:notekar/services/device_health_manager.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
 import 'package:notekar/utils/app_logger.dart';
 import 'package:notekar/utils/app_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/network_logger.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 
 class DiagnosticsSettingsPage extends StatefulWidget {
   const DiagnosticsSettingsPage({
@@ -94,32 +94,26 @@ class _DiagnosticsSettingsPageState extends State<DiagnosticsSettingsPage> {
   }
 
   Future<void> _showDeveloperQuestDialog(BuildContext context) async {
-    await showCupertinoDialog<void>(
+    await showNkDialog<void>(
       context: context,
       builder: (ctx) {
-        return CupertinoTheme(
-          data: CupertinoThemeData(
-            brightness: widget.p.isDark ? Brightness.dark : Brightness.light,
+        return NkAlertDialog(
+          p: widget.p,
+          title: 'Developer Quest'.localized(context),
+          message: 'You have unlocked developers hidden Quest.'.localized(
+            context,
           ),
-          child: CupertinoAlertDialog(
-            title: Text('Developer Quest'.localized(context)),
-            content: Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Text(
-                'You have unlocked developers hidden Quest.'.localized(context),
-              ),
+          actions: [
+            NkButton.primary(
+              p: widget.p,
+              label: 'Okay'.localized(context),
+              isPill: true,
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                EndOfSupportScreen.open(context, p: widget.p);
+              },
             ),
-            actions: [
-              CupertinoDialogAction(
-                isDefaultAction: true,
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  EndOfSupportScreen.open(context, p: widget.p);
-                },
-                child: Text('Okay'.localized(context)),
-              ),
-            ],
-          ),
+          ],
         );
       },
     );
@@ -535,7 +529,11 @@ class _DiagnosticsSettingsPageState extends State<DiagnosticsSettingsPage> {
             children: [
               Row(
                 children: [
-                  Icon(Icons.phone_android_rounded, size: 16, color: p.accent),
+                  Icon(
+                    CupertinoIcons.device_phone_portrait,
+                    size: 16,
+                    color: p.accent,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     engine.model,
@@ -574,7 +572,7 @@ class _DiagnosticsSettingsPageState extends State<DiagnosticsSettingsPage> {
               Expanded(
                 child: _specSubItem(
                   p: p,
-                  icon: Icons.memory_rounded,
+                  icon: CupertinoIcons.bolt_fill,
                   label: 'Processor Cores',
                   value: '${engine.processors} Cores',
                 ),
@@ -587,7 +585,7 @@ class _DiagnosticsSettingsPageState extends State<DiagnosticsSettingsPage> {
               Expanded(
                 child: _specSubItem(
                   p: p,
-                  icon: Icons.storage_rounded,
+                  icon: CupertinoIcons.cube_box,
                   label: 'RAM Capacity',
                   value: engine.ramGb > 0
                       ? '${engine.ramGb} GB'
@@ -871,11 +869,9 @@ class _DiagnosticsSettingsPageState extends State<DiagnosticsSettingsPage> {
                           const SizedBox(height: 4),
                           SelectableText(
                             entry.url,
-                            style: TextStyle(
-                              color: widget.p.accent,
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                            ),
+                            style: NkTokens.typography
+                                .caption2(widget.p.accent)
+                                .copyWith(fontSize: 11),
                           ),
                           const SizedBox(height: 8),
                           Row(

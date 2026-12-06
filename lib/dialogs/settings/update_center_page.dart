@@ -13,7 +13,7 @@ import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/markdown_text.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UpdateCenterView extends StatefulWidget {
@@ -197,119 +197,112 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
 
     bool dontShowCheckbox = false;
 
-    await showCupertinoDialog<void>(
+    await showNkDialog<void>(
       context: context,
       builder: (context) {
         final p = widget.p;
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return CupertinoTheme(
-              data: CupertinoThemeData(
-                brightness: p.name == 'light'
-                    ? Brightness.light
-                    : Brightness.dark,
-                primaryColor: p.accent,
-              ),
-              child: CupertinoAlertDialog(
-                title: Text('Network Warning'.localized(context)),
-                content: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+            return NkAlertDialog(
+              p: p,
+              title: 'Network Warning'.localized(context),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Warning!: The current update will be downloaded via your mobile data, if you wish to switch to Wifi please do so and continue to download the update over Wifi.'
+                        .localized(context),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13, height: 1.35),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Warning!: The current update will be downloaded via your mobile data, if you wish to switch to Wifi please do so and continue to download the update over Wifi.'
-                            .localized(context),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 13, height: 1.35),
+                        'Download Size: '.localized(context),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      const SizedBox(height: 12),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Download Size: '.localized(context),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            sizeText,
-                            style: TextStyle(
-                              color: p.accent,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      GestureDetector(
-                        onTap: () {
-                          setDialogState(() {
-                            dontShowCheckbox = !dontShowCheckbox;
-                          });
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                dontShowCheckbox
-                                    ? CupertinoIcons.check_mark_circled_solid
-                                    : CupertinoIcons.circle,
-                                size: 18,
-                                color: dontShowCheckbox
-                                    ? p.accent
-                                    : CupertinoColors.systemGrey,
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  "Don't show this warning again".localized(
-                                    context,
-                                  ),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                      Text(
+                        sizeText,
+                        style: TextStyle(
+                          color: p.accent,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
-                ),
-                actions: [
-                  CupertinoDialogAction(
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
-                      Navigator.pop(context);
+                  const SizedBox(height: 12),
+                  GestureDetector(
+                    onTap: () {
+                      setDialogState(() {
+                        dontShowCheckbox = !dontShowCheckbox;
+                      });
                     },
-                    child: Text('Cancel'.localized(context)),
-                  ),
-                  CupertinoDialogAction(
-                    isDefaultAction: true,
-                    onPressed: () async {
-                      HapticFeedback.mediumImpact();
-                      final navigator = Navigator.of(context);
-                      if (dontShowCheckbox) {
-                        final prefs = await SharedPreferences.getInstance();
-                        await prefs.setBool('dont_show_update_warning', true);
-                      }
-                      if (mounted) {
-                        navigator.pop();
-                        unawaited(_startDownload());
-                      }
-                    },
-                    child: Text('Download'.localized(context)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            dontShowCheckbox
+                                ? CupertinoIcons.check_mark_circled_solid
+                                : CupertinoIcons.circle,
+                            size: 18,
+                            color: dontShowCheckbox
+                                ? p.accent
+                                : CupertinoColors.systemGrey,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              "Don't show this warning again".localized(
+                                context,
+                              ),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
+              actions: [
+                NkButton.secondary(
+                  p: p,
+                  label: 'Cancel'.localized(context),
+                  isPill: true,
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    Navigator.pop(context);
+                  },
+                ),
+                NkButton.primary(
+                  p: p,
+                  label: 'Continue'.localized(context),
+                  isPill: true,
+                  onPressed: () async {
+                    HapticFeedback.mediumImpact();
+                    final navigator = Navigator.of(context);
+                    if (dontShowCheckbox) {
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.setBool('dont_show_update_warning', true);
+                    }
+                    if (mounted) {
+                      navigator.pop();
+                      unawaited(_startDownload());
+                    }
+                  },
+                ),
+              ],
             );
           },
         );
@@ -523,26 +516,25 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
   }
 
   Future<void> _deleteDownloadedApk() async {
-    final confirmed = await showCupertinoDialog<bool>(
+    final confirmed = await showNkDialog<bool>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Delete Downloaded Update?'.localized(context)),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Text(
-            'This will delete the downloaded package from your device.'
-                .localized(context),
-          ),
-        ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Delete Downloaded Update?'.localized(context),
+        message: 'This will delete the downloaded package from your device.'
+            .localized(context),
         actions: [
-          CupertinoDialogAction(
+          NkButton.secondary(
+            p: widget.p,
+            label: 'Cancel'.localized(context),
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel'.localized(context)),
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Delete'.localized(context),
+            isPill: true,
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('Delete'.localized(context)),
           ),
         ],
       ),
@@ -762,16 +754,11 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
               style: TextStyle(color: p.text3, fontSize: 13),
             ),
             const SizedBox(height: 16),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.surface3,
-                foregroundColor: p.text,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
+            NkButton.secondary(
+              p: p,
+              label: 'Check for updates'.localized(context),
+              isPill: true,
               onPressed: _handleManualCheckUpdates,
-              child: Text('Check for updates'.localized(context)),
             ),
           ],
         ),
@@ -987,142 +974,84 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.green,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
+                NkButton.primary(
+                  p: p,
+                  label: 'Install Now'.localized(context),
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: _installApk,
-                  child: Text(
-                    'Install Now'.localized(context),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
                 ),
                 const SizedBox(height: 8),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.red.withValues(alpha: 0.12),
-                    foregroundColor: p.red,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  icon: const Icon(CupertinoIcons.trash, size: 18),
-                  label: Text(
-                    'Delete Downloaded Update'.localized(context),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                NkButton.destructive(
+                  p: p,
+                  icon: CupertinoIcons.trash,
+                  label: 'Delete Downloaded Update'.localized(context),
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: _deleteDownloadedApk,
                 ),
                 const SizedBox(height: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.surface3,
-                    foregroundColor: p.text,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
+                NkButton.secondary(
+                  p: p,
+                  label: 'Download from GitHub'.localized(context),
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: () => widget.onOpenLink(githubReleases),
-                  child: Text('Download from GitHub'.localized(context)),
                 ),
                 const SizedBox(height: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.surface3,
-                    foregroundColor: p.text,
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
+                NkButton.secondary(
+                  p: p,
+                  label: 'Check for updates'.localized(context),
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: _handleManualCheckUpdates,
-                  child: Text('Check for updates'.localized(context)),
                 ),
                 const SizedBox(height: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.surface3.withValues(alpha: 0.6),
-                    foregroundColor: p.text2,
-                    minimumSize: const Size.fromHeight(44),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
+                NkButton.ghost(
+                  p: p,
+                  label: 'Cancel Update'.localized(context),
+                  fullWidth: true,
+                  isPill: true,
                   onPressed: _cancelUpdate,
-                  child: Text('Cancel Update'.localized(context)),
                 ),
               ],
             ),
           ] else ...[
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.accent,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
+            NkButton.primary(
+              p: p,
+              label: _verificationStatus == 'failed'
+                  ? 'Retry Download'.localized(context)
+                  : 'Download & Install'.localized(context),
+              isLoading: _fetchingApkSize,
+              fullWidth: true,
+              isPill: true,
               onPressed: _fetchingApkSize ? null : _checkBeforeDownload,
-              child: _fetchingApkSize
-                  ? const CupertinoActivityIndicator(
-                      radius: 9,
-                      color: Colors.white,
-                    )
-                  : Text(
-                      _verificationStatus == 'failed'
-                          ? 'Retry Download'.localized(context)
-                          : 'Download & Install'.localized(context),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
             ),
             const SizedBox(height: 8),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.surface3,
-                foregroundColor: p.text,
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
+            NkButton.secondary(
+              p: p,
+              label: 'Download from GitHub'.localized(context),
+              fullWidth: true,
+              isPill: true,
               onPressed: _fetchingApkSize
                   ? null
                   : () => widget.onOpenLink(githubReleases),
-              child: Text('Download from GitHub'.localized(context)),
             ),
             const SizedBox(height: 8),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.surface3,
-                foregroundColor: p.text,
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
+            NkButton.secondary(
+              p: p,
+              label: 'Check for updates'.localized(context),
+              fullWidth: true,
+              isPill: true,
               onPressed: _fetchingApkSize ? null : _handleManualCheckUpdates,
-              child: Text('Check for updates'.localized(context)),
             ),
             const SizedBox(height: 8),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: p.surface3.withValues(alpha: 0.6),
-                foregroundColor: p.text2,
-                minimumSize: const Size.fromHeight(44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
+            NkButton.ghost(
+              p: p,
+              label: 'Cancel Update'.localized(context),
+              fullWidth: true,
+              isPill: true,
               onPressed: _cancelUpdate,
-              child: Text('Cancel Update'.localized(context)),
             ),
           ],
           const SizedBox(height: 14),
@@ -1133,12 +1062,9 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
                 text:
                     'By downloading and installing updates, you agree to NoteKar’s '
                         .localized(context),
-                style: TextStyle(
-                  color: p.text3,
-                  fontSize: 11,
-                  height: 1.35,
-                  fontFamily: 'Inter',
-                ),
+                style: NkTokens.typography
+                    .caption2(p.text3)
+                    .copyWith(fontSize: 11, height: 1.35),
                 children: [
                   WidgetSpan(
                     alignment: PlaceholderAlignment.baseline,
@@ -1147,12 +1073,12 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
                       onTap: () => widget.onOpenLink(termsUrl),
                       child: Text(
                         'Terms of Service'.localized(context),
-                        style: TextStyle(
-                          color: p.accent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
+                        style: NkTokens.typography
+                            .caption2(p.accent)
+                            .copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     ),
                   ),
@@ -1164,12 +1090,12 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
                       onTap: () => widget.onOpenLink(privacyPolicyUrl),
                       child: Text(
                         'Privacy Policy'.localized(context),
-                        style: TextStyle(
-                          color: p.accent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
+                        style: NkTokens.typography
+                            .caption2(p.accent)
+                            .copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     ),
                   ),
@@ -1233,22 +1159,14 @@ class _UpdateCenterViewState extends State<UpdateCenterView> {
             ],
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: hasCache
-                  ? p.red.withValues(alpha: 0.15)
-                  : p.surface3,
-              foregroundColor: hasCache ? p.red : p.text3,
-              minimumSize: const Size.fromHeight(44),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
-              ),
+          NkButton.destructive(
+            p: p,
+            label: (hasCache ? 'Delete Cache' : 'Cache Clean').localized(
+              context,
             ),
+            fullWidth: true,
+            isPill: true,
             onPressed: hasCache ? _clearCache : null,
-            child: Text(
-              (hasCache ? 'Delete Cache' : 'Cache Clean').localized(context),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
           ),
         ],
       ),
@@ -1346,20 +1264,13 @@ class ExperimentChannelWarningScreen extends StatelessWidget {
             width: 0.5,
           ),
         ),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
+        leading: NkButton.ghost(
+          p: p,
+          icon: CupertinoIcons.xmark,
+          label: 'Cancel'.localized(context),
+          size: NkButtonSize.small,
+          isPill: true,
           onPressed: () => Navigator.of(context).pop(false),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(CupertinoIcons.xmark, size: 18, color: p.text2),
-              const SizedBox(width: 4),
-              Text(
-                'Cancel'.localized(context),
-                style: TextStyle(color: p.text2, fontSize: 15),
-              ),
-            ],
-          ),
         ),
         middle: Text(
           'Warning'.localized(context),
@@ -1576,17 +1487,12 @@ class ExperimentChannelWarningScreen extends StatelessWidget {
                   const SizedBox(height: 6),
 
                   // Cancel Text Button
-                  CupertinoButton(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                  NkButton.ghost(
+                    p: p,
+                    label: 'Keep Current Track'.localized(context),
+                    size: NkButtonSize.small,
+                    isPill: true,
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: Text(
-                      'Keep Current Track'.localized(context),
-                      style: TextStyle(
-                        color: p.text3,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
                   ),
                 ],
               ),

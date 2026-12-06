@@ -4,17 +4,16 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/note_preview_sheet.dart';
 import 'package:notekar/dialogs/timeline_filter_sheet.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/smart_search_filter.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/tag_service.dart';
-import 'package:notekar/widgets/design_system/nk_empty_state.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:notekar/widgets/smart_search_chips_bar.dart';
@@ -185,7 +184,7 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
   List<Moment> get _visibleRows => _matches.take(_visibleCount).toList();
 
   void _openFilterSheet() {
-    showCupertinoModalPopup<void>(
+    AppSheet.show<void>(
       context: context,
       builder: (ctx) => CupertinoTheme(
         data: CupertinoThemeData(
@@ -236,11 +235,7 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (_filter == f) ...[
-                      Icon(
-                        Icons.check_rounded,
-                        size: 16,
-                        color: widget.p.accent,
-                      ),
+                      Icon(NkIcons.check, size: 16, color: widget.p.accent),
                       const SizedBox(width: 8),
                     ],
                     Text(
@@ -275,10 +270,14 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (_filter == 'advanced' || _filterCriteria.isActive) ...[
-                    Icon(Icons.check_rounded, size: 16, color: widget.p.accent),
+                    Icon(NkIcons.check, size: 16, color: widget.p.accent),
                     const SizedBox(width: 8),
                   ],
-                  Icon(Icons.tune_rounded, size: 16, color: widget.p.accent),
+                  Icon(
+                    CupertinoIcons.slider_horizontal_3,
+                    size: 16,
+                    color: widget.p.accent,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'Advanced'.localized(context),
@@ -419,7 +418,7 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.compare_arrows_rounded,
+                    CupertinoIcons.arrow_left_right,
                     color: widget.p.accent,
                     size: 18,
                   ),
@@ -691,8 +690,8 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
                                     },
                                     child: Icon(
                                       isSelected
-                                          ? Icons.check_circle_rounded
-                                          : Icons.compare_arrows_rounded,
+                                          ? NkIcons.checkCircle
+                                          : CupertinoIcons.arrow_left_right,
                                       size: 16,
                                       color: isSelected
                                           ? widget.p.accent
@@ -897,7 +896,7 @@ class SearchNotesBox extends StatelessWidget {
         style: TextStyle(color: p.text, fontSize: 14),
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          prefixIcon: Icon(Icons.search_rounded, color: p.text3, size: 20),
+          prefixIcon: Icon(NkIcons.search, color: p.text3, size: 20),
           prefixIconConstraints: const BoxConstraints(
             minWidth: 32,
             minHeight: 32,
@@ -909,7 +908,7 @@ class SearchNotesBox extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: Icon(Icons.close_rounded, color: p.text3, size: 18),
+                    child: Icon(NkIcons.close, color: p.text3, size: 18),
                   ),
                 ),
           suffixIconConstraints: const BoxConstraints(
@@ -949,7 +948,9 @@ class SearchNotesBox extends StatelessWidget {
               ),
             ),
             child: Icon(
-              isFilterActive ? Icons.filter_list_rounded : Icons.tune_rounded,
+              isFilterActive
+                  ? NkIcons.filter
+                  : CupertinoIcons.slider_horizontal_3,
               size: 20,
               color: isFilterActive ? p.accent : p.text,
             ),
@@ -1011,9 +1012,11 @@ void showTimeDifferenceDialog(
             ),
           ],
           const SizedBox(height: 16),
-          FilledButton(
+          NkButton.primary(
+            p: p,
+            label: 'Okay'.localized(context),
+            isPill: true,
             onPressed: () => Navigator.pop(context),
-            child: Text('Okay'.localized(context)),
           ),
         ],
       ),

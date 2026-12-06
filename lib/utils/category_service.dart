@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
@@ -27,21 +27,21 @@ CategoryMeta getCategoryMeta(String categoryName, Palette p) {
   final customIcon = CategoryService().getCategoryIcon(clean);
   final customColor = CategoryService().getCategoryColor(clean);
 
-  IconData defaultIcon = Icons.label_outline_rounded;
+  IconData defaultIcon = CupertinoIcons.tag;
   if (lower == 'work') {
-    defaultIcon = Icons.work_outline_rounded;
+    defaultIcon = CupertinoIcons.briefcase;
   } else if (lower == 'deep focus' || lower == 'focus') {
-    defaultIcon = Icons.bolt_rounded;
+    defaultIcon = CupertinoIcons.bolt;
   } else if (lower == 'study') {
-    defaultIcon = Icons.school_outlined;
+    defaultIcon = CupertinoIcons.book;
   } else if (lower == 'health' || lower == 'fitness' || lower == 'gym') {
-    defaultIcon = Icons.fitness_center_rounded;
+    defaultIcon = CupertinoIcons.heart;
   } else if (lower == 'play') {
-    defaultIcon = Icons.sports_esports_outlined;
+    defaultIcon = CupertinoIcons.gamecontroller;
   } else if (lower == 'routine') {
-    defaultIcon = Icons.repeat_rounded;
+    defaultIcon = CupertinoIcons.repeat;
   } else if (lower == 'rest' || lower == 'recovery') {
-    defaultIcon = Icons.spa_rounded;
+    defaultIcon = CupertinoIcons.sparkles;
   }
 
   final icon = customIcon ?? defaultIcon;
@@ -141,24 +141,24 @@ class CategoryService {
 
   /// Curated list of minimal Apple HIG style glyph icons
   static const List<IconData> minimalGlyphIcons = [
-    Icons.label_outline_rounded,
-    Icons.bolt_rounded,
-    Icons.work_outline_rounded,
-    Icons.school_outlined,
-    Icons.fitness_center_rounded,
-    Icons.spa_rounded,
-    Icons.code_rounded,
-    Icons.book_outlined,
-    Icons.sports_esports_outlined,
-    Icons.palette_outlined,
-    Icons.music_note_rounded,
-    Icons.flight_rounded,
-    Icons.local_cafe_outlined,
-    Icons.favorite_border_rounded,
-    Icons.lightbulb_outline_rounded,
-    Icons.explore_outlined,
-    Icons.flag_outlined,
-    Icons.timer_outlined,
+    CupertinoIcons.tag,
+    CupertinoIcons.bolt,
+    CupertinoIcons.briefcase,
+    CupertinoIcons.book,
+    CupertinoIcons.heart,
+    CupertinoIcons.sparkles,
+    CupertinoIcons.chevron_left_slash_chevron_right,
+    CupertinoIcons.doc_text,
+    CupertinoIcons.gamecontroller,
+    CupertinoIcons.paintbrush,
+    CupertinoIcons.music_note,
+    CupertinoIcons.airplane,
+    CupertinoIcons.gift,
+    CupertinoIcons.heart_fill,
+    CupertinoIcons.lightbulb,
+    CupertinoIcons.compass,
+    CupertinoIcons.flag,
+    CupertinoIcons.timer,
   ];
 
   Future<SharedPreferences> _getPrefs({SharedPreferences? prefs}) async {

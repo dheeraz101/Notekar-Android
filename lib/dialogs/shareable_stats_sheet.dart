@@ -1,12 +1,12 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/user_profile_service.dart';
 import 'package:notekar/utils/dashboard_metrics_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
@@ -104,10 +104,8 @@ class ShareableStatsSheet extends StatefulWidget {
               : null);
     }
 
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (context) => ShareableStatsSheet(
         p: p,
         periodLabel: effectivePeriod,
@@ -493,7 +491,7 @@ class _ShareableStatsSheetState extends State<ShareableStatsSheet> {
                       Row(
                         children: [
                           Icon(
-                            Icons.grid_view_rounded,
+                            CupertinoIcons.square_grid_2x2_fill,
                             size: 13,
                             color: p.accent,
                           ),
@@ -549,11 +547,7 @@ class _ShareableStatsSheetState extends State<ShareableStatsSheet> {
                   : Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
-                          Icons.share_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
+                        Icon(NkIcons.share, color: Colors.white, size: 18),
                         const SizedBox(width: 8),
                         Text(
                           'Share Stats on Social'.localized(context),

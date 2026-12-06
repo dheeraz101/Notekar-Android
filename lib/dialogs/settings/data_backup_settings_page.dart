@@ -9,7 +9,6 @@ import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/design_system/design_system.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 
 class DataBackupSettingsPage extends StatelessWidget {
   const DataBackupSettingsPage({
@@ -722,22 +721,21 @@ class _LocalBackupsPageState extends State<LocalBackupsPage> {
                   ],
                 ),
               ),
-              IconButton(
+              NkIconButton(
+                p: p,
                 tooltip: 'Restore Backup',
-                icon: Icon(
-                  CupertinoIcons.arrow_counterclockwise,
-                  color: p.accent,
-                  size: 18,
-                ),
+                icon: CupertinoIcons.arrow_counterclockwise,
+                iconColor: p.accent,
+                iconSize: 18,
                 onPressed: () => _restoreFile(file),
               ),
-              IconButton(
+              NkIconButton(
+                p: p,
                 tooltip: 'Delete Backup',
-                icon: Icon(
-                  CupertinoIcons.trash_fill,
-                  color: p.red.withValues(alpha: 0.8),
-                  size: 20,
-                ),
+                icon: CupertinoIcons.trash_fill,
+                iconColor: p.red.withValues(alpha: 0.8),
+                iconSize: 20,
+                isDestructive: true,
                 onPressed: () => _confirmDeleteBackup(file),
               ),
             ],

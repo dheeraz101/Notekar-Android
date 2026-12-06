@@ -27,3 +27,13 @@
 
 # Preserve stack trace attributes for crash diagnostics
 -keepattributes SourceFile,LineNumberTable
+
+# R8 Full-Mode Keep Rules (Isar, CameraX, Media3, ML Kit)
+-keep class io.isar.** { *; }
+-dontwarn io.isar.**
+-keep class androidx.camera.** { *; }
+-dontwarn androidx.camera.**
+-keep class androidx.media3.** { *; }
+-dontwarn androidx.media3.**
+-keep class com.google.mlkit.** { *; }
+-dontwarn com.google.mlkit.**

@@ -15,6 +15,7 @@
    - Do not perform unsolicited refactorings, architectural restructuring, or cosmetic reformatting of untouched code.
 
 2. **Apple HIG Elegance × Android Native Authenticity**:
+   - All new UI MUST import `package:notekar/widgets/design_system/design_system.dart` (`lib/widgets/design_system/design_system.dart`) and use canonical `Nk*` / `AppSheet` primitives (enforced by `test/design_system_enforcement_test.dart`).
    - Maintain the established aesthetic: Apple Human Interface Guidelines spatial harmony, continuous superellipse squircles (`28pt` sheets/dialogs, `16pt` cards), SF/Inter typography with negative tracking, and tabular figures for numbers.
    - Respect Android native platform conventions: Material 3 zoom transitions, edge-to-edge layout, predictive back gestures, monochrome status notifications (`ic_stat_notekar`), Dynamic Broadcast Receivers (`Context.RECEIVER_EXPORTED` on API 33+), and RemoteViews widget background sync.
 

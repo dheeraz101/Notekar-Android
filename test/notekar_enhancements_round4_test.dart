@@ -143,11 +143,11 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Floating Note Overlay'), 150);
       await tester.tap(find.text('Floating Note Overlay'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(actionStyle, 'quick_note');
 
       await tester.tap(find.text('Log after unlock'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
       expect(toggleValue, isFalse);
     });
 

@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:notekar/dialogs/reset_sheets.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/common_elements.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 
 class TrashBinSettingsPage {
@@ -26,15 +26,11 @@ class TrashBinSettingsPage {
             child: Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: p.text2,
-                      side: BorderSide(color: p.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
+                  child: NkButton.secondary(
+                    p: p,
+                    label: 'Restore All'.localized(context),
+                    icon: CupertinoIcons.arrow_counterclockwise,
+                    isPill: true,
                     onPressed: () async {
                       final confirmed = await showIosConfirmSheet(
                         context,
@@ -49,27 +45,15 @@ class TrashBinSettingsPage {
                         onRestoreAllTrash();
                       }
                     },
-                    icon: const Icon(
-                      CupertinoIcons.arrow_counterclockwise,
-                      size: 18,
-                    ),
-                    label: Text(
-                      'Restore All'.localized(context),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: p.text2,
-                      side: BorderSide(color: p.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
+                  child: NkButton.destructive(
+                    p: p,
+                    label: 'Empty Trash'.localized(context),
+                    icon: CupertinoIcons.trash_fill,
+                    isPill: true,
                     onPressed: () async {
                       final confirmed = await showIosConfirmSheet(
                         context,
@@ -85,11 +69,6 @@ class TrashBinSettingsPage {
                         onClearTrash();
                       }
                     },
-                    icon: const Icon(CupertinoIcons.trash_fill, size: 18),
-                    label: Text(
-                      'Empty Trash'.localized(context),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
                   ),
                 ),
               ],
@@ -179,20 +158,19 @@ class TrashBinSettingsPage {
                           ],
                         ),
                       ),
-                      IconButton(
-                        icon: Icon(
-                          CupertinoIcons.arrow_counterclockwise,
-                          color: p.text2,
-                          size: 20,
-                        ),
+                      NkIconButton(
+                        p: p,
+                        icon: CupertinoIcons.arrow_counterclockwise,
+                        iconColor: p.text2,
+                        iconSize: 20,
                         onPressed: () => onRestoreTrashMoment(moment.id),
                       ),
-                      IconButton(
-                        icon: Icon(
-                          CupertinoIcons.trash_fill,
-                          color: p.text2,
-                          size: 20,
-                        ),
+                      NkIconButton(
+                        p: p,
+                        icon: CupertinoIcons.trash_fill,
+                        iconColor: p.text2,
+                        iconSize: 20,
+                        isDestructive: true,
                         onPressed: () async {
                           final confirmed = await showIosConfirmSheet(
                             context,

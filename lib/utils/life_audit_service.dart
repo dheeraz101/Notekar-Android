@@ -41,16 +41,16 @@ enum DayAuditStatus {
   transcendent,
   substantial,
   partial,
-  severeVoid,
-  totalLoss,
+  mostlyUntracked,
+  unlogged,
   noData;
 
   String get label => switch (this) {
     DayAuditStatus.transcendent => 'Above estimated window',
     DayAuditStatus.substantial => 'Strong tracking coverage',
     DayAuditStatus.partial => 'Some time untracked',
-    DayAuditStatus.severeVoid => 'Most time untracked',
-    DayAuditStatus.totalLoss => 'No activity logged',
+    DayAuditStatus.mostlyUntracked => 'Most time untracked',
+    DayAuditStatus.unlogged => 'No activity logged',
     DayAuditStatus.noData => 'No Data Logged',
   };
 
@@ -63,14 +63,14 @@ enum DayAuditStatus {
       DayAuditStatus.transcendent => accent,
       DayAuditStatus.substantial => green,
       DayAuditStatus.partial => orange,
-      DayAuditStatus.severeVoid => orange,
-      DayAuditStatus.totalLoss => Colors.grey,
+      DayAuditStatus.mostlyUntracked => orange,
+      DayAuditStatus.unlogged => Colors.grey,
       DayAuditStatus.noData => Colors.grey,
     };
   }
 }
 
-/// A day-by-day record of conscious time utilization and wasted void.
+/// A day-by-day record of logged coverage and untracked time.
 class DayAuditRecord {
   const DayAuditRecord({
     required this.dateKey,
@@ -183,6 +183,8 @@ class LifeAuditSummary {
 class LifeAuditService {
   static const double defaultSleepHours = 10.0;
   static const double defaultEssentialsHours = 4.0;
+  static const double defaultConsciousHoursPerDay =
+      24.0 - defaultSleepHours - defaultEssentialsHours;
 
   /// Computes the conscious window given sleep and essential logistics hours.
   static double computeConsciousHours({
@@ -565,13 +567,13 @@ class LifeAuditService {
     required int trackedMs,
     required int consciousMs,
   }) {
-    if (trackedMs == 0) return DayAuditStatus.totalLoss;
+    if (trackedMs == 0) return DayAuditStatus.unlogged;
     if (trackedMs >= consciousMs) return DayAuditStatus.transcendent;
 
     final ratio = trackedMs / consciousMs;
     if (ratio >= 0.70) return DayAuditStatus.substantial;
     if (ratio >= 0.30) return DayAuditStatus.partial;
-    return DayAuditStatus.severeVoid;
+    return DayAuditStatus.mostlyUntracked;
   }
 
   static String _formatDayDisplay(DateTime date, bool isToday) {

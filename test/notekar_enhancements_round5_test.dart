@@ -76,7 +76,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text('TAP ANY FISH TO HARMONIZE ACCENT'), findsOneWidget);
-        expect(find.text('20 Living Species'), findsOneWidget);
+        expect(find.text('11 Living Species'), findsOneWidget);
         expect(find.byType(CustomPaint), findsWidgets);
 
         // Verify living pond aquarium and riverbed stones caption

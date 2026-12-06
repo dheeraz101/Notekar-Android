@@ -5,9 +5,7 @@ import 'package:notekar/dialogs/note_dialog.dart';
 import 'package:notekar/dialogs/settings/advanced_settings_page.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/widgets/clock_face.dart';
-import 'package:notekar/widgets/home_top_insights_pill.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 import 'package:notekar/widgets/timeline_single_tile.dart';
 
@@ -95,37 +93,6 @@ void main() {
       // Should render elapsed minutes '05:'
       expect(find.textContaining('05:'), findsOneWidget);
     });
-  });
-
-  group('Minimal Top Moments Ambient Text Tests', () {
-    testWidgets(
-      'HomeTopInsightsPill renders clean text without pill container or sparkle icon',
-      (tester) async {
-        final now = DateTime.now();
-        final entries = [
-          Moment(
-            id: 1,
-            timestamp: now.millisecondsSinceEpoch,
-            type: 'single',
-            date: dateKey(now),
-            note: 'Coffee meeting',
-          ),
-        ];
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: HomeTopInsightsPill(p: p, entries: entries, onTap: () {}),
-            ),
-          ),
-        );
-
-        // Must NOT contain sparkles icon
-        expect(find.byIcon(Icons.auto_awesome_rounded), findsNothing);
-        // Must contain ambient text
-        expect(find.textContaining('1 moment today'), findsOneWidget);
-      },
-    );
   });
 
   group('Timeline Rail Line Continuity Tests', () {

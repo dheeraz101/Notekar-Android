@@ -4,9 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/app_notice.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/notice_service.dart';
@@ -38,10 +38,8 @@ class OfficialBulletinsSheet extends StatelessWidget {
     VoidCallback? onLearnMoreBeta,
     void Function(String actionRoute)? onNavigateAction,
   }) {
-    return showModalBottomSheet(
+    return AppSheet.show<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (sheetContext) => OfficialBulletinsSheet(
         p: p,
         onOpenLink: onOpenLink,
@@ -180,7 +178,7 @@ class _OfficialBulletinsContentState extends State<OfficialBulletinsContent> {
           context: context,
           p: widget.p,
           message: 'Offline — showing cached bulletins'.localized(context),
-          icon: Icons.wifi_off_rounded,
+          icon: CupertinoIcons.wifi_slash,
         );
       }
       return;
@@ -199,7 +197,7 @@ class _OfficialBulletinsContentState extends State<OfficialBulletinsContent> {
         context: context,
         p: widget.p,
         message: 'Bulletins updated'.localized(context),
-        icon: Icons.done_all_rounded,
+        icon: CupertinoIcons.checkmark_alt_circle_fill,
       );
     }
   }
@@ -326,7 +324,7 @@ class _OfficialBulletinsContentState extends State<OfficialBulletinsContent> {
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.refresh_rounded, size: 14, color: bwFg),
+                            Icon(CupertinoIcons.refresh, size: 14, color: bwFg),
                             const SizedBox(width: 6),
                             Text(
                               'Check Now'.localized(context),
@@ -570,42 +568,42 @@ class _NoticeCard extends StatelessWidget {
       final act = (notice.action ?? '').toLowerCase().trim();
       final u = (notice.url ?? '').toLowerCase().trim();
       if (act == 'releases' || act == 'update' || u.contains('/releases')) {
-        return Icons.rocket_launch_rounded;
+        return CupertinoIcons.rocket_fill;
       }
       if (act == 'settings' ||
           u.contains('action=settings') ||
           act.startsWith('settings:')) {
-        return Icons.settings_rounded;
+        return NkIcons.settings;
       }
       if (act == 'audit' ||
           act == 'life_audit' ||
           u.contains('action=audit') ||
           act == 'page:audit') {
-        return Icons.auto_graph_rounded;
+        return NkIcons.insights;
       }
       if (act == 'history' ||
           u.contains('action=history') ||
           act == 'page:history') {
-        return Icons.history_rounded;
+        return NkIcons.history;
       }
       if (act == 'sobriety' ||
           act == 'page:sobriety' ||
           u.contains('sobriety')) {
-        return Icons.local_fire_department_rounded;
+        return CupertinoIcons.flame_fill;
       }
       if (act == 'plus_note' || act == 'note' || act == 'page:plus_note') {
-        return Icons.edit_note_rounded;
+        return NkIcons.note;
       }
       if (act == 'backup' || act == 'page:backup') {
-        return Icons.backup_rounded;
+        return CupertinoIcons.cloud_upload;
       }
       if (act == 'camera' || act == 'page:camera') {
-        return Icons.camera_alt_rounded;
+        return NkIcons.camera;
       }
       if (act == 'widgets' || act == 'page:widgets') {
-        return Icons.widgets_rounded;
+        return CupertinoIcons.square_grid_2x2_fill;
       }
-      return Icons.open_in_new_rounded;
+      return NkIcons.externalLink;
     }
 
     void handleActionTap() {

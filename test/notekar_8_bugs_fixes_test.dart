@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:flutter/cupertino.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/checkpoint_session_sheet.dart';
@@ -12,8 +14,6 @@ import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/widgets/checkpoints_quick_bar.dart';
 import 'package:notekar/widgets/clock_face.dart';
-import 'package:notekar/widgets/design_system/nk_ios_switch.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -408,9 +408,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap Confirm Merge button
-        await tester.tap(
-          find.widgetWithText(FilledButton, 'Merge into Session'),
-        );
+        await tester.tap(find.widgetWithText(NkButton, 'Merge into Session'));
         await tester.pumpAndSettle();
 
         expect(mergedStart, isNotNull);
@@ -487,14 +485,14 @@ void main() {
         await tester.pumpAndSettle();
 
         // Find and tap the merge action button in the selection toolbar
-        final mergeBtnFinder = find.byIcon(Icons.merge_type_rounded);
+        final mergeBtnFinder = find.byIcon(CupertinoIcons.arrow_merge);
         expect(mergeBtnFinder, findsOneWidget);
         await tester.tap(mergeBtnFinder);
         await tester.pumpAndSettle();
 
         // Tap Confirm & Merge into Session
         final confirmBtnFinder = find.widgetWithText(
-          FilledButton,
+          NkButton,
           'Merge into Session',
         );
         expect(confirmBtnFinder, findsOneWidget);

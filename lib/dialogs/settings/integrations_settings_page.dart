@@ -1,12 +1,11 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/common_elements.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class IntegrationsSettingsPage extends StatefulWidget {
@@ -106,8 +105,10 @@ class _IntegrationsSettingsPageState extends State<IntegrationsSettingsPage> {
               p: p,
               title: 'Log Moment Intent'.localized(context),
               subtitle: 'app.notekar.notekar.ACTION_LOG_MOMENT',
-              trailing: IconButton(
-                icon: const Icon(CupertinoIcons.doc_on_doc, size: 18),
+              trailing: NkIconButton(
+                p: p,
+                icon: CupertinoIcons.doc_on_doc,
+                iconSize: 18,
                 onPressed: () => _copyToClipboard(
                   'am broadcast -a app.notekar.notekar.ACTION_LOG_MOMENT --es type single --es note "Deep Work"',
                   'ADB Broadcast Command',
@@ -139,8 +140,10 @@ class _IntegrationsSettingsPageState extends State<IntegrationsSettingsPage> {
               p: p,
               title: 'Quick Log'.localized(context),
               subtitle: 'notekar://log?type=single&note=Coffee',
-              trailing: IconButton(
-                icon: const Icon(CupertinoIcons.doc_on_doc, size: 18),
+              trailing: NkIconButton(
+                p: p,
+                icon: CupertinoIcons.doc_on_doc,
+                iconSize: 18,
                 onPressed: () => _copyToClipboard(
                   'notekar://log?type=single&note=Coffee',
                   'URL',
@@ -155,8 +158,10 @@ class _IntegrationsSettingsPageState extends State<IntegrationsSettingsPage> {
               p: p,
               title: 'Check-In & Out'.localized(context),
               subtitle: 'notekar://in?note=Focus%20Session',
-              trailing: IconButton(
-                icon: const Icon(CupertinoIcons.doc_on_doc, size: 18),
+              trailing: NkIconButton(
+                p: p,
+                icon: CupertinoIcons.doc_on_doc,
+                iconSize: 18,
                 onPressed: () => _copyToClipboard(
                   'notekar://in?note=Focus%20Session',
                   'URL',
@@ -170,8 +175,10 @@ class _IntegrationsSettingsPageState extends State<IntegrationsSettingsPage> {
               p: p,
               title: 'Draft Note'.localized(context),
               subtitle: 'notekar://note?text=My%20Idea',
-              trailing: IconButton(
-                icon: const Icon(CupertinoIcons.doc_on_doc, size: 18),
+              trailing: NkIconButton(
+                p: p,
+                icon: CupertinoIcons.doc_on_doc,
+                iconSize: 18,
                 onPressed: () =>
                     _copyToClipboard('notekar://note?text=My%20Idea', 'URL'),
               ),
@@ -184,8 +191,10 @@ class _IntegrationsSettingsPageState extends State<IntegrationsSettingsPage> {
               p: p,
               title: 'Open Screen'.localized(context),
               subtitle: 'notekar://open?page=history',
-              trailing: IconButton(
-                icon: const Icon(CupertinoIcons.doc_on_doc, size: 18),
+              trailing: NkIconButton(
+                p: p,
+                icon: CupertinoIcons.doc_on_doc,
+                iconSize: 18,
                 onPressed: () =>
                     _copyToClipboard('notekar://open?page=history', 'URL'),
               ),

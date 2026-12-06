@@ -4,11 +4,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/app_date_picker_sheet.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/note_dialog.dart';
 import 'package:notekar/models/goal.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/services/goals_service.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
@@ -17,7 +17,6 @@ import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/widgets/home_category_pills.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 
 class ManualEntryResult {
   const ManualEntryResult({
@@ -301,105 +300,97 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
     Color selectedColor = CategoryService.appleHigColors[0];
 
     try {
-      final created = await showCupertinoDialog<bool>(
+      final created = await showNkDialog<bool>(
         context: context,
-        builder: (ctx) => CupertinoTheme(
-          data: CupertinoThemeData(
-            brightness: !widget.p.isDark ? Brightness.light : Brightness.dark,
-            primaryColor: widget.p.accent,
-          ),
-          child: StatefulBuilder(
-            builder: (dialogCtx, setDialogState) {
-              return CupertinoAlertDialog(
-                title: const Text('New Mode'),
-                content: Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CupertinoTextField(
-                        controller: textController,
-                        autofocus: true,
-                        placeholder: 'Mode Name (e.g. Study, Gym)',
-                        placeholderStyle: TextStyle(color: widget.p.text3),
-                        textCapitalization: TextCapitalization.words,
-                        style: TextStyle(color: widget.p.text),
-                        decoration: BoxDecoration(
-                          color: widget.p.surface3,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: widget.p.border.withValues(alpha: 0.5),
-                          ),
-                        ),
+        builder: (ctx) => StatefulBuilder(
+          builder: (dialogCtx, setDialogState) {
+            return NkAlertDialog(
+              p: widget.p,
+              title: 'New Mode',
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CupertinoTextField(
+                    controller: textController,
+                    autofocus: true,
+                    placeholder: 'Mode Name (e.g. Study, Gym)',
+                    placeholderStyle: TextStyle(color: widget.p.text3),
+                    textCapitalization: TextCapitalization.words,
+                    style: TextStyle(color: widget.p.text),
+                    decoration: BoxDecoration(
+                      color: widget.p.surface3,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: widget.p.border.withValues(alpha: 0.5),
                       ),
-                      const SizedBox(height: 12),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            for (final col
-                                in CategoryService.appleHigColors) ...[
-                              GestureDetector(
-                                onTap: () {
-                                  HapticFeedback.selectionClick();
-                                  setDialogState(() => selectedColor = col);
-                                },
-                                child: Container(
-                                  width: 28,
-                                  height: 28,
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: col,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: selectedColor == col
-                                          ? Colors.white
-                                          : Colors.transparent,
-                                      width: 2.5,
-                                    ),
-                                    boxShadow: selectedColor == col
-                                        ? [
-                                            BoxShadow(
-                                              color: col.withValues(alpha: 0.5),
-                                              blurRadius: 6,
-                                              spreadRadius: 1,
-                                            ),
-                                          ]
-                                        : null,
-                                  ),
-                                  child: selectedColor == col
-                                      ? const Icon(
-                                          Icons.check_rounded,
-                                          size: 14,
-                                          color: Colors.white,
-                                        )
-                                      : null,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final col in CategoryService.appleHigColors) ...[
+                          GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setDialogState(() => selectedColor = col);
+                            },
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(
+                                color: col,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selectedColor == col
+                                      ? Colors.white
+                                      : Colors.transparent,
+                                  width: 2.5,
                                 ),
+                                boxShadow: selectedColor == col
+                                    ? [
+                                        BoxShadow(
+                                          color: col.withValues(alpha: 0.5),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
+                                        ),
+                                      ]
+                                    : null,
                               ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                actions: [
-                  CupertinoDialogAction(
-                    child: const Text('Cancel'),
-                    onPressed: () => Navigator.pop(ctx, false),
-                  ),
-                  CupertinoDialogAction(
-                    isDefaultAction: true,
-                    child: const Text('Create'),
-                    onPressed: () => Navigator.pop(ctx, true),
+                              child: selectedColor == col
+                                  ? Icon(
+                                      NkIcons.check,
+                                      size: 14,
+                                      color: Colors.white,
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ],
-              );
-            },
-          ),
+              ),
+              actions: [
+                NkButton.ghost(
+                  p: widget.p,
+                  label: 'Cancel',
+                  isPill: true,
+                  onPressed: () => Navigator.pop(ctx, false),
+                ),
+                NkButton.primary(
+                  p: widget.p,
+                  label: 'Create',
+                  isPill: true,
+                  onPressed: () => Navigator.pop(ctx, true),
+                ),
+              ],
+            );
+          },
         ),
       );
 
@@ -690,7 +681,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.lock_clock_rounded, size: 14, color: p.accent),
+                    Icon(CupertinoIcons.lock_fill, size: 14, color: p.accent),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -723,7 +714,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.lock_clock_rounded, size: 14, color: p.accent),
+                      Icon(CupertinoIcons.lock_fill, size: 14, color: p.accent),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -866,9 +857,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
               child: Row(
                 children: [
                   Icon(
-                    _isUntrackedGap
-                        ? Icons.lock_outline_rounded
-                        : Icons.calendar_today_rounded,
+                    _isUntrackedGap ? NkIcons.lock : CupertinoIcons.calendar,
                     size: 18,
                     color: p.accent,
                   ),
@@ -892,7 +881,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                   ),
                   const SizedBox(width: 4),
                   if (!_isUntrackedGap)
-                    Icon(Icons.chevron_right_rounded, size: 14, color: p.text3)
+                    Icon(NkIcons.chevronRight, size: 14, color: p.text3)
                   else
                     Padding(
                       padding: const EdgeInsets.only(left: 4),
@@ -941,9 +930,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                         Row(
                           children: [
                             Icon(
-                              _isUntrackedGap
-                                  ? Icons.lock_outline_rounded
-                                  : Icons.schedule_rounded,
+                              _isUntrackedGap ? NkIcons.lock : NkIcons.history,
                               size: 14,
                               color: startConflict ? p.red : p.accent,
                             ),
@@ -1035,8 +1022,8 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                             children: [
                               Icon(
                                 _isUntrackedGap
-                                    ? Icons.lock_outline_rounded
-                                    : Icons.schedule_rounded,
+                                    ? NkIcons.lock
+                                    : NkIcons.history,
                                 size: 14,
                                 color: endConflict ? p.red : p.text3,
                               ),
@@ -1121,7 +1108,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber_rounded, size: 16, color: p.red),
+                  Icon(NkIcons.warning, size: 16, color: p.red),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1163,11 +1150,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.timelapse_rounded,
-                          size: 13,
-                          color: p.accent,
-                        ),
+                        Icon(NkIcons.timer, size: 13, color: p.accent),
                         const SizedBox(width: 5),
                         Text(
                           'Duration: ${sessionMinutes ~/ 60 > 0 ? '${sessionMinutes ~/ 60}h ' : ''}${sessionMinutes % 60}m',
@@ -1203,8 +1186,8 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.check_circle_rounded,
+                    Icon(
+                      NkIcons.checkCircle,
                       color: Color(0xFF34C759),
                       size: 22,
                     ),
@@ -1249,7 +1232,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.flag_rounded, color: p.accent, size: 20),
+                    Icon(NkIcons.flagFill, color: p.accent, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -1390,7 +1373,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.flag_rounded,
+                              NkIcons.flagFill,
                               size: 11,
                               color: _selectedGoal?.id == g.id
                                   ? p.accent
@@ -1505,11 +1488,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                           color: p.accent.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          Icons.edit_rounded,
-                          size: 14,
-                          color: p.accent,
-                        ),
+                        child: Icon(NkIcons.edit, size: 14, color: p.accent),
                       ),
                     ],
                   ),
@@ -1543,7 +1522,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                                     height: 18,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, _, _) => Icon(
-                                      Icons.image_rounded,
+                                      CupertinoIcons.photo,
                                       size: 16,
                                       color: p.accent,
                                     ),
@@ -1578,7 +1557,7 @@ class _ManualEntryContentState extends State<ManualEntryContent> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.mic_rounded,
+                                  CupertinoIcons.mic_fill,
                                   size: 14,
                                   color: p.accent,
                                 ),

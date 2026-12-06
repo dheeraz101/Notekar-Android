@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/checkpoint.dart';
 import 'package:notekar/models/goal.dart';
@@ -5,9 +8,11 @@ import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/nk_haptics.dart';
+import 'package:notekar/utils/adaptive_engine.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/home_category_pills.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:notekar/widgets/zen_day_gauge.dart';
@@ -157,10 +162,51 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
     final meta = isAll
         ? CategoryMeta(
             name: 'All',
-            icon: Icons.all_inclusive_rounded,
+            icon: CupertinoIcons.infinite,
             color: p.accent,
           )
         : getCategoryMeta(widget.activeCategory, p);
+
+    final useGlassBlur =
+        widget.blur &&
+        AdaptiveEngine().supportsBlur &&
+        p.name != 'matrix' &&
+        p.name != 'eink' &&
+        !MediaQuery.highContrastOf(context) &&
+        !MediaQuery.disableAnimationsOf(context);
+
+    final crossFade = AnimatedCrossFade(
+      duration: const Duration(milliseconds: 280),
+      firstCurve: DynamicHeaderCapsule.appleSpringCurve,
+      secondCurve: Curves.easeInCubic,
+      crossFadeState: _expanded
+          ? CrossFadeState.showSecond
+          : CrossFadeState.showFirst,
+      firstChild: !_expanded
+          ? _buildRestingCapsule(
+              context,
+              meta,
+              activeCatDuration,
+              intPercent,
+              intentionalityRatio,
+            )
+          : const SizedBox.shrink(),
+      secondChild: _expanded
+          ? _buildExpandedCard(
+              context,
+              meta,
+              isAll ? totalTodayDuration : activeCatDuration,
+              intPercent,
+              intentionalityRatio,
+              todaySection,
+              isAll
+                  ? totalMomentsCount
+                  : todayMoments
+                        .where((m) => m.category == widget.activeCategory)
+                        .length,
+            )
+          : const SizedBox.shrink(),
+    );
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 320),
@@ -169,7 +215,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
       constraints: BoxConstraints(maxWidth: _expanded ? 440 : 340),
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: p.surface2.withValues(alpha: widget.blur ? 0.78 : 0.94),
+        color: p.surface2.withValues(alpha: useGlassBlur ? 0.72 : 0.94),
         borderRadius: BorderRadius.circular(_expanded ? 24 : 999),
         border: Border.all(
           color: p.border.withValues(alpha: _expanded ? 0.35 : 0.20),
@@ -185,38 +231,12 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(_expanded ? 24 : 999),
-        child: AnimatedCrossFade(
-          duration: const Duration(milliseconds: 280),
-          firstCurve: DynamicHeaderCapsule.appleSpringCurve,
-          secondCurve: Curves.easeInCubic,
-          crossFadeState: _expanded
-              ? CrossFadeState.showSecond
-              : CrossFadeState.showFirst,
-          firstChild: !_expanded
-              ? _buildRestingCapsule(
-                  context,
-                  meta,
-                  activeCatDuration,
-                  intPercent,
-                  intentionalityRatio,
-                )
-              : const SizedBox.shrink(),
-          secondChild: _expanded
-              ? _buildExpandedCard(
-                  context,
-                  meta,
-                  isAll ? totalTodayDuration : activeCatDuration,
-                  intPercent,
-                  intentionalityRatio,
-                  todaySection,
-                  isAll
-                      ? totalMomentsCount
-                      : todayMoments
-                            .where((m) => m.category == widget.activeCategory)
-                            .length,
-                )
-              : const SizedBox.shrink(),
-        ),
+        child: useGlassBlur
+            ? BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                child: crossFade,
+              )
+            : crossFade,
       ),
     );
   }
@@ -282,7 +302,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                             letterSpacing: -0.2,
                           ),
                         ),
-                        Icon(Icons.flag_rounded, size: 12, color: p.text),
+                        Icon(NkIcons.flagFill, size: 12, color: p.text),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
@@ -346,7 +366,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
               ),
             ),
             const SizedBox(width: 4),
-            Icon(Icons.keyboard_arrow_down_rounded, size: 11, color: p.text3),
+            Icon(CupertinoIcons.chevron_down, size: 11, color: p.text3),
           ],
         ),
       ),
@@ -457,7 +477,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        Icons.keyboard_arrow_up_rounded,
+                        CupertinoIcons.chevron_up,
                         size: 13,
                         color: p.text2,
                       ),
@@ -490,7 +510,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.flag_rounded, size: 11, color: p.accent),
+                    Icon(NkIcons.flagFill, size: 11, color: p.accent),
                     const SizedBox(width: 5),
                     Text(
                       'TARGET GOAL'.localized(context),
@@ -520,7 +540,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.add_rounded, size: 11, color: p.accent),
+                        Icon(NkIcons.add, size: 11, color: p.accent),
                         const SizedBox(width: 3),
                         Text(
                           'ADD'.localized(context),
@@ -564,7 +584,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                           title: g.hasMilestones ? '🚀 ${g.title}' : g.title,
                           leadingIcon: g.hasMilestones
                               ? null
-                              : Icons.flag_rounded,
+                              : NkIcons.flagFill,
                           isSelected: widget.activeGoal?.id == g.id,
                           customColor: customGoalColor,
                           onTap: () => widget.onSelectGoal?.call(g),
@@ -676,7 +696,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
-                                  Icons.local_fire_department_rounded,
+                                  CupertinoIcons.flame_fill,
                                   size: 11,
                                   color: p.orange,
                                 ),
@@ -700,7 +720,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.security_rounded,
+                                    NkIcons.shield,
                                     size: 10,
                                     color: p.accent,
                                   ),
@@ -736,7 +756,7 @@ class _DynamicHeaderCapsuleState extends State<DynamicHeaderCapsule>
                           ),
                           const SizedBox(width: 3),
                           Icon(
-                            Icons.chevron_right_rounded,
+                            NkIcons.chevronRight,
                             size: 10,
                             color: p.text3.withValues(alpha: 0.6),
                           ),

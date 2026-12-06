@@ -79,7 +79,7 @@ void main() {
       expect(border, isA<RoundedRectangleBorder>());
 
       final squircle = border as ContinuousSquircleBorder;
-      expect(squircle.borderRadius, BorderRadius.circular(24.0));
+      expect(squircle.borderRadius, BorderRadius.circular(26.0));
       expect(squircle.side, side);
 
       final custom =

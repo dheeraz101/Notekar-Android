@@ -1,9 +1,8 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 void showSecurityDetailsSheet({
   required BuildContext context,
@@ -89,19 +88,11 @@ void showSecurityDetailsSheet({
                     'Every line of code is hosted publicly on GitHub. You can audit, review, compile, or fork the app independently.',
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.accent,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  child: Text('Close'.localized(context)),
-                ),
+              NkButton.primary(
+                p: p,
+                label: 'Close'.localized(context),
+                isPill: true,
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),
@@ -195,19 +186,11 @@ void showPrivacyDetailsSheet({
                     'You have complete command of your data. You can inspect logs, manage the database, export JSON/CSV backups, or wipe all records locally.',
               ),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: p.accent,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  child: Text('Close'.localized(context)),
-                ),
+              NkButton.primary(
+                p: p,
+                label: 'Close'.localized(context),
+                isPill: true,
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),

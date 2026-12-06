@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
@@ -172,9 +173,9 @@ class SettingsStatusPill extends StatelessWidget {
     final String cleanLabel = label.trim().toUpperCase();
     IconData? typeIcon;
     if (cleanLabel == 'IN') {
-      typeIcon = Icons.south_west_rounded;
+      typeIcon = CupertinoIcons.arrow_down_left;
     } else if (cleanLabel == 'OUT') {
-      typeIcon = Icons.north_east_rounded;
+      typeIcon = CupertinoIcons.arrow_up_right;
     }
 
     return Container(
@@ -221,7 +222,7 @@ class SettingsPageNote extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 3),
             child: Icon(
-              Icons.info_outline_rounded,
+              NkIcons.info,
               color: p.text3.withValues(alpha: 0.6),
               size: 13,
             ),
@@ -360,24 +361,11 @@ class HIGEmptyState extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               SizedBox(height: compact ? 20 : 28),
-              FilledButton(
+              NkButton.primary(
+                p: p,
+                label: actionLabel!.localized(context),
                 onPressed: onAction,
-                style: FilledButton.styleFrom(
-                  backgroundColor: p.accent,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(0, 48),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-                child: Text(
-                  actionLabel!.localized(context),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
+                isPill: true,
               ),
             ],
           ],
@@ -489,25 +477,16 @@ void showIosPillToast({
   required BuildContext context,
   required Palette p,
   required String message,
-  IconData icon = Icons.check_circle_rounded,
+  IconData? icon,
   Duration duration = const Duration(milliseconds: 2000),
 }) {
-  final overlay = Overlay.of(context, rootOverlay: true);
-  late final OverlayEntry entry;
-
-  entry = OverlayEntry(
-    builder: (context) {
-      return _IosPillToastWidget(
-        p: p,
-        message: message,
-        icon: icon,
-        onDismiss: () => entry.remove(),
-        duration: duration,
-      );
-    },
+  NkToast.show(
+    context,
+    p: p,
+    message: message,
+    icon: icon ?? NkIcons.checkCircle,
+    duration: duration,
   );
-
-  overlay.insert(entry);
 }
 
 class _IosPillToastWidget extends StatefulWidget {
@@ -735,11 +714,8 @@ Future<void> showUpcomingLanguageNotice(
   const translationsGuideUrl =
       'https://github.com/dheeraz101/Notekar-Android/blob/main/TRANSLATIONS.md';
 
-  await showModalBottomSheet<void>(
+  await AppSheet.show<void>(
     context: context,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.55),
-    isScrollControlled: true,
     builder: (ctx) {
       return Container(
         decoration: BoxDecoration(
@@ -781,11 +757,7 @@ Future<void> showUpcomingLanguageNotice(
                       width: 1.5,
                     ),
                   ),
-                  child: Icon(
-                    Icons.translate_rounded,
-                    color: p.accent,
-                    size: 32,
-                  ),
+                  child: Icon(CupertinoIcons.globe, color: p.accent, size: 32),
                 ),
                 const SizedBox(height: 18),
                 Text(
@@ -856,7 +828,7 @@ Future<void> showUpcomingLanguageNotice(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(
-                                Icons.favorite_rounded,
+                                CupertinoIcons.heart_fill,
                                 color: Colors.white,
                                 size: 18,
                               ),
@@ -877,16 +849,11 @@ Future<void> showUpcomingLanguageNotice(
                   ],
                 ),
                 const SizedBox(height: 12),
-                TextButton(
+                NkButton.ghost(
+                  p: p,
+                  label: 'Dismiss'.localized(context),
                   onPressed: () => Navigator.pop(ctx),
-                  child: Text(
-                    'Dismiss'.localized(context),
-                    style: TextStyle(
-                      color: p.text3,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  isPill: true,
                 ),
               ],
             ),
@@ -953,141 +920,132 @@ class ExternalLinkConfirmSheet extends StatelessWidget {
         ? CupertinoColors.systemGreen
         : CupertinoColors.systemRed;
 
-    return CupertinoTheme(
-      data: CupertinoThemeData(
-        brightness: !p.isDark ? Brightness.light : Brightness.dark,
-        primaryColor: p.accent,
-      ),
-      child: CupertinoAlertDialog(
-        title: Text(
-          isHttps
-              ? 'Secure External Link'.localized(context)
-              : 'Unencrypted Link Warning'.localized(context),
-        ),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                isHttps
-                    ? 'You are leaving NoteKar to visit an external website. This link is encrypted and secure to open:'
-                          .localized(context)
-                    : 'You are leaving NoteKar to visit an unencrypted website. This link is NOT secure:'
-                          .localized(context),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, height: 1.35),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: p.name == 'amoled'
-                      ? const Color(0xFF0F0F10)
-                      : (!p.isDark ? const Color(0xFFE5E5EA) : p.surface3),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: badgeColor.withValues(alpha: 0.35),
-                    width: 0.8,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          isHttps
-                              ? CupertinoIcons.lock_shield_fill
-                              : CupertinoIcons.exclamationmark_triangle_fill,
-                          color: badgeColor,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            isHttps
-                                ? 'SECURE HTTPS · SAFE'
-                                : 'UNENCRYPTED HTTP · NOT SAFE',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: badgeColor,
-                              fontSize: 9.0,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.4,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          flex: 2,
-                          child: Text(
-                            domain.toUpperCase(),
-                            maxLines: 1,
-                            textAlign: TextAlign.end,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: p.text3,
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      url,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: isHttps ? p.accent : badgeColor,
-                        fontSize: 11.5,
-                        fontFamily: 'monospace',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                isHttps
-                    ? 'This link uses modern SSL/TLS encryption (HTTPS). Your communication with this website is encrypted and safe to proceed.'
-                          .localized(context)
-                    : 'This website does not use modern encryption (HTTP). Your connection is unencrypted, and any data sent or received may be intercepted or monitored. We recommend avoiding non-HTTPS links.'
-                          .localized(context),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: isHttps ? p.text3 : badgeColor.withValues(alpha: 0.85),
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            isDefaultAction: !isHttps,
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text('Cancel'.localized(context)),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: isHttps,
-            isDestructiveAction: !isHttps,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
+    return NkAlertDialog(
+      p: p,
+      title: isHttps
+          ? 'Secure External Link'.localized(context)
+          : 'Unencrypted Link Warning'.localized(context),
+      content: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
               isHttps
-                  ? 'Open Link'.localized(context)
-                  : 'Open Anyway'.localized(context),
+                  ? 'You are leaving NoteKar to visit an external website. This link is encrypted and secure to open:'
+                        .localized(context)
+                  : 'You are leaving NoteKar to visit an unencrypted website. This link is NOT secure:'
+                        .localized(context),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, height: 1.35),
             ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: p.name == 'amoled'
+                    ? const Color(0xFF0F0F10)
+                    : (!p.isDark ? const Color(0xFFE5E5EA) : p.surface3),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: badgeColor.withValues(alpha: 0.35),
+                  width: 0.8,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        isHttps
+                            ? CupertinoIcons.lock_shield_fill
+                            : CupertinoIcons.exclamationmark_triangle_fill,
+                        color: badgeColor,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        flex: 3,
+                        child: Text(
+                          isHttps
+                              ? 'SECURE HTTPS · SAFE'
+                              : 'UNENCRYPTED HTTP · NOT SAFE',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: badgeColor,
+                            fontSize: 9.0,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        flex: 2,
+                        child: Text(
+                          domain.toUpperCase(),
+                          maxLines: 1,
+                          textAlign: TextAlign.end,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: p.text3,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    url,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: NkTokens.typography
+                        .caption(isHttps ? p.accent : badgeColor)
+                        .copyWith(fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              isHttps
+                  ? 'This link uses modern SSL/TLS encryption (HTTPS). Your communication with this website is encrypted and safe to proceed.'
+                        .localized(context)
+                  : 'This website does not use modern encryption (HTTP). Your connection is unencrypted, and any data sent or received may be intercepted or monitored. We recommend avoiding non-HTTPS links.'
+                        .localized(context),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                color: isHttps ? p.text3 : badgeColor.withValues(alpha: 0.85),
+                height: 1.35,
+              ),
+            ),
+          ],
+        ),
       ),
+      actions: [
+        NkButton.ghost(
+          p: p,
+          label: 'Cancel'.localized(context),
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+        NkButton(
+          p: p,
+          label: isHttps
+              ? 'Open Link'.localized(context)
+              : 'Open Anyway'.localized(context),
+          variant: isHttps
+              ? NkButtonVariant.primary
+              : NkButtonVariant.destructive,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+      ],
     );
   }
 }
@@ -1099,7 +1057,7 @@ Future<void> openExternalLinkSafely(
   required Palette p,
   required String url,
 }) async {
-  final confirmed = await showCupertinoDialog<bool>(
+  final confirmed = await showNkDialog<bool>(
     context: context,
     builder: (ctx) => ExternalLinkConfirmSheet(p: p, url: url),
   );
@@ -1115,7 +1073,7 @@ Future<void> openExternalLinkSafely(
           context: context,
           p: p,
           message: 'Link copied to clipboard'.localized(context),
-          icon: Icons.copy_rounded,
+          icon: CupertinoIcons.doc_on_doc,
         );
       }
     }

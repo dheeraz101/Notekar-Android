@@ -7,6 +7,7 @@ import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/universal_interval_ledger.dart';
 import 'package:notekar/utils/app_utils.dart';
+import 'package:notekar/utils/life_audit_service.dart';
 
 enum DashboardTimeframe {
   today,
@@ -407,7 +408,9 @@ class DashboardMetricsService {
       DashboardTimeframe.month => 30,
       DashboardTimeframe.all => math.max(30, entries.isNotEmpty ? 30 : 1),
     };
-    final totalConsciousMins = consciousDays * 10 * 60;
+    final totalConsciousMins =
+        (consciousDays * LifeAuditService.defaultConsciousHoursPerDay * 60)
+            .round();
     final trackedMins = currentTrackedMs ~/ 60000;
     final totalVoidMins = math.max(0, totalConsciousMins - trackedMins);
     final claimedRestMins = restMs ~/ 60000;

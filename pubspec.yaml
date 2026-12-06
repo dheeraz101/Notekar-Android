@@ -28,6 +28,8 @@ dependencies:
   isar_flutter_libs: ^3.1.0+1
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.4.2
+  video_player: ^2.14.1
+  flutter_svg: ^2.0.10+1
 
 dev_dependencies:
   flutter_test:
@@ -44,8 +46,13 @@ flutter:
     - icon-maskable-512.png
     - app_icons/
     - assets/images/
+    - assets/fish/
     - notice_image/
     - screenshot/
+
+  shaders:
+    - shaders/liquid_glass_sheen.frag
+    - shaders/ocean_caustics.frag
 
   fonts:
     - family: Inter

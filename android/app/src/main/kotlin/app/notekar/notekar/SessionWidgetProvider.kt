@@ -41,6 +41,8 @@ class SessionWidgetProvider : AppWidgetProvider() {
                     Context.MODE_PRIVATE
                 )
 
+                val mode =
+                    widgetPrefs.getString(NoteKarWidgetProvider.KEY_MODE, "two-way") ?: "two-way"
                 val nextAction =
                     widgetPrefs.getString(NoteKarWidgetProvider.KEY_NEXT_ACTION, "in") ?: "in"
                 val lastTimestamp =
@@ -49,16 +51,28 @@ class SessionWidgetProvider : AppWidgetProvider() {
                     widgetPrefs.getString(NoteKarWidgetProvider.KEY_ACTIVE_CATEGORY, "All") ?: "All"
                 val isPaused =
                     widgetPrefs.getBoolean(NoteKarWidgetProvider.KEY_IS_PAUSED, false)
+                val pausedAt =
+                    widgetPrefs.getLong(NoteKarWidgetProvider.KEY_PAUSED_AT, 0L)
 
-                val isCurrentlyIn = nextAction == "out"
-                val nextLogType = if (isCurrentlyIn) "out" else "in"
+                val isSingleMode = mode == "single"
+                val isCurrentlyIn = !isSingleMode && nextAction == "out"
+                val nextLogType = when {
+                    isSingleMode -> "single"
+                    isCurrentlyIn -> "out"
+                    else -> "in"
+                }
 
                 val views = RemoteViews(
                     context.packageName,
                     R.layout.notekar_session_widget
                 )
 
-                if (isCurrentlyIn) {
+                if (isSingleMode) {
+                    views.setTextViewText(R.id.widget_session_status, "⚡ Single Mode")
+                    views.setTextViewText(R.id.widget_session_toggle_btn, "TAP TO QUICK LOG")
+                    views.setViewVisibility(R.id.widget_session_chronometer, View.GONE)
+                    views.setChronometer(R.id.widget_session_chronometer, SystemClock.elapsedRealtime(), null, false)
+                } else if (isCurrentlyIn) {
                     views.setTextViewText(
                         R.id.widget_session_status,
                         if (isPaused) "⏸ Paused" else "🟢 Active Session"
@@ -66,10 +80,14 @@ class SessionWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_session_toggle_btn, "TAP TO FINISH (OUT)")
                     views.setViewVisibility(R.id.widget_session_chronometer, View.VISIBLE)
 
-                    if (!isPaused && lastTimestamp > 0L) {
-                        val elapsed = System.currentTimeMillis() - lastTimestamp
+                    if (lastTimestamp > 0L) {
+                        val elapsed = if (isPaused && pausedAt > 0L && pausedAt >= lastTimestamp) {
+                            pausedAt - lastTimestamp
+                        } else {
+                            (System.currentTimeMillis() - lastTimestamp).coerceAtLeast(0L)
+                        }
                         val baseTime = SystemClock.elapsedRealtime() - elapsed
-                        views.setChronometer(R.id.widget_session_chronometer, baseTime, null, true)
+                        views.setChronometer(R.id.widget_session_chronometer, baseTime, null, !isPaused)
                     } else {
                         views.setChronometer(R.id.widget_session_chronometer, SystemClock.elapsedRealtime(), null, false)
                     }

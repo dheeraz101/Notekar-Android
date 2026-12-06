@@ -1,3 +1,6 @@
+import 'package:flutter/cupertino.dart';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/adaptive_engine.dart';
@@ -31,26 +34,23 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = !palette.isDark;
-    final iconColor = isLight ? const Color(0xFF1C1C1E) : palette.text;
-    final secondaryIconColor = isLight
-        ? const Color(0xFF3C3C43)
-        : palette.text2;
+    final iconColor = palette.text;
+    final secondaryIconColor = palette.text2;
+    final useGlassBlur =
+        enableTranslucency &&
+        AdaptiveEngine().supportsBlur &&
+        palette.name != 'matrix' &&
+        palette.name != 'eink' &&
+        !MediaQuery.highContrastOf(context) &&
+        !MediaQuery.disableAnimationsOf(context);
 
-    return Container(
+    final pillContent = Container(
       constraints: const BoxConstraints(minHeight: 48),
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
-        color: isLight
-            ? const Color(0xFFFFFFFF).withValues(
-                alpha: enableTranslucency && AdaptiveEngine().supportsBlur
-                    ? 0.90
-                    : 0.98,
-              )
-            : palette.surface2.withValues(
-                alpha: enableTranslucency && AdaptiveEngine().supportsBlur
-                    ? 0.75
-                    : 0.95,
-              ),
+        color: palette.surface2.withValues(
+          alpha: useGlassBlur ? (isLight ? 0.82 : 0.72) : 0.96,
+        ),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: isLight
@@ -80,18 +80,14 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
                 child: Icon(
                   isSessionActive
                       ? (isPaused
-                            ? Icons.play_arrow_rounded
-                            : Icons.pause_rounded)
+                            ? CupertinoIcons.play_fill
+                            : CupertinoIcons.pause_fill)
                       : (mode == 'single'
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.all_inclusive_rounded),
+                            ? CupertinoIcons.circle_fill
+                            : CupertinoIcons.infinite),
                   size: 18,
                   color: isSessionActive
-                      ? (isPaused
-                            ? palette.orange
-                            : (isLight
-                                  ? const Color(0xFF1C1C1E)
-                                  : palette.text))
+                      ? (isPaused ? palette.orange : palette.text)
                       : palette.accent,
                 ),
               ),
@@ -101,9 +97,7 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
             width: 0.5,
             height: 16,
             margin: const EdgeInsets.symmetric(horizontal: 2),
-            color: isLight
-                ? const Color(0xFFD1D1D6).withValues(alpha: 0.7)
-                : palette.border.withValues(alpha: 0.4),
+            color: palette.border.withValues(alpha: 0.5),
           ),
           PressableScale(
             onTap: onOpenHistory,
@@ -111,11 +105,7 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
               width: 48,
               height: 48,
               child: Center(
-                child: Icon(
-                  Icons.access_time_rounded,
-                  size: 18,
-                  color: iconColor,
-                ),
+                child: Icon(CupertinoIcons.clock, size: 18, color: iconColor),
               ),
             ),
           ),
@@ -123,9 +113,7 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
             width: 0.5,
             height: 16,
             margin: const EdgeInsets.symmetric(horizontal: 2),
-            color: isLight
-                ? const Color(0xFFD1D1D6).withValues(alpha: 0.7)
-                : palette.border.withValues(alpha: 0.4),
+            color: palette.border.withValues(alpha: 0.5),
           ),
           PressableScale(
             onTap: onOpenSettings,
@@ -134,7 +122,7 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
               height: 48,
               child: Center(
                 child: Icon(
-                  Icons.settings_rounded,
+                  CupertinoIcons.settings,
                   size: 18,
                   color: secondaryIconColor,
                 ),
@@ -143,6 +131,16 @@ class HomeMinimalToolbarCapsule extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: useGlassBlur
+          ? BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: pillContent,
+            )
+          : pillContent,
     );
   }
 }

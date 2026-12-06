@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notekar/dialogs/pioneer_badge_dialog.dart';
 import 'package:notekar/dialogs/settings/advanced_settings_page.dart';
 import 'package:notekar/dialogs/settings/app_icons_settings_page.dart';
 import 'package:notekar/dialogs/settings/god_mode_settings_page.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/widgets/moment_tile.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,42 +55,6 @@ void main() {
     });
 
     testWidgets(
-      'MomentTile renders rainbow card with @ icon, God Mode title, and Unlocked subtitle without timestamp',
-      (tester) async {
-        final p = paletteFor('dark');
-        final godMoment = Moment(
-          id: 99,
-          timestamp: DateTime.now().millisecondsSinceEpoch,
-          type: 'single',
-          date: '2026-08-30',
-          note: '⚡ Reward Unlocked: #godmode • Sovereign Access Granted',
-        );
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: MomentTile(
-                p: p,
-                entry: godMoment,
-                selected: false,
-                compact: false,
-                onTap: () {},
-                onLongPress: () {},
-                onDelete: () {},
-              ),
-            ),
-          ),
-        );
-
-        expect(find.text('God Mode'), findsOneWidget);
-        expect(find.text('Unlocked'), findsOneWidget);
-        expect(find.byIcon(Icons.alternate_email_rounded), findsOneWidget);
-        expect(find.byIcon(Icons.close_rounded), findsNothing);
-        expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget);
-      },
-    );
-
-    testWidgets(
       'AppIconsSettingsPage shows VIP Sovereign badge when unlocked',
       (tester) async {
         final p = paletteFor('dark');
@@ -116,31 +78,6 @@ void main() {
         expect(find.text('Sovereign • Champagne VIP'), findsOneWidget);
       },
     );
-
-    testWidgets('VIP Pioneer Badge renders and verifies signature', (
-      tester,
-    ) async {
-      final p = paletteFor('dark');
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: PioneerBadgeDialog(p: p, totalMoments: 42, streakDays: 14),
-          ),
-        ),
-      );
-
-      expect(find.text('VIP Pioneer Badge'), findsOneWidget);
-      expect(find.text('NOTEKAR SOVEREIGN'), findsOneWidget);
-      expect(find.text('Verify Database Signature'), findsOneWidget);
-
-      await tester.tap(find.text('Verify Database Signature'));
-      await tester.pump();
-
-      expect(find.text('Signature Verified'), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 2500));
-      await tester.pumpAndSettle();
-    });
 
     testWidgets(
       'GodModeSettingsPage renders secret developer themes, VIP badge, and revocation action',
@@ -166,8 +103,8 @@ void main() {
 
         expect(find.text('Matrix Phosphor Terminal'), findsOneWidget);
         expect(find.text('Kindle E-Ink Paperwhite'), findsOneWidget);
-        expect(find.text('God Mode Icon'), findsOneWidget);
-        expect(find.text('Revoke God Mode'), findsOneWidget);
+        expect(find.text('Developer Perks Icon'), findsOneWidget);
+        expect(find.text('Disable Developer Perks'), findsOneWidget);
       },
     );
 
@@ -216,7 +153,7 @@ void main() {
         expect(find.text('GOD MODE / ADVANCED SYSTEMS'), findsNothing);
 
         // God Mode row must NOT be visible at all
-        expect(find.text('God Mode'), findsNothing);
+        expect(find.text('Developer Perks'), findsNothing);
       },
     );
 
@@ -261,7 +198,7 @@ void main() {
         );
 
         expect(find.text('ADVANCED SYSTEMS'), findsOneWidget);
-        expect(find.text('God Mode'), findsOneWidget);
+        expect(find.text('Developer Perks'), findsOneWidget);
         expect(find.text('Unlocked'), findsOneWidget);
       },
     );
@@ -293,11 +230,11 @@ void main() {
         );
 
         expect(find.text('EXCLUSIVE APP ICON'), findsOneWidget);
-        expect(find.text('God Mode Icon'), findsOneWidget);
+        expect(find.text('Developer Perks Icon'), findsOneWidget);
         expect(find.text('Classic 2000s Aqua Gold Edition'), findsOneWidget);
         expect(find.text('Open'), findsOneWidget);
 
-        await tester.tap(find.text('God Mode Icon'));
+        await tester.tap(find.text('Developer Perks Icon'));
         await tester.pumpAndSettle();
         expect(openedAppIcons, isTrue);
       },
@@ -346,7 +283,7 @@ void main() {
         expect(find.text('DIAGNOSTICS & SAFEGUARDS'), findsOneWidget);
         expect(find.text('Circuit Breakers'), findsOneWidget);
         expect(find.text('Healthy'), findsOneWidget);
-        expect(find.text('Export Diagnostic Logs'), findsOneWidget);
+        expect(find.text('Export Moments JSON'), findsOneWidget);
         expect(find.text('JSON'), findsOneWidget);
         // Verbose cluttered subtitles must NOT be rendered
         expect(

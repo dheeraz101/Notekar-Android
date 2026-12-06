@@ -42,6 +42,9 @@ class Moment {
     this.imagePath,
     this.voicePath,
     this.voiceDurationMs,
+    this.videoPath,
+    this.videoDurationMs,
+    this.videoThumbnailPath,
     this.goalId,
     this.projectId,
   }) {
@@ -67,6 +70,9 @@ class Moment {
   String? imagePath;
   String? voicePath;
   int? voiceDurationMs;
+  String? videoPath;
+  int? videoDurationMs;
+  String? videoThumbnailPath;
 
   @ignore
   String? goalId;
@@ -149,6 +155,9 @@ class Moment {
       imagePath: json['imagePath'] as String?,
       voicePath: json['voicePath'] as String?,
       voiceDurationMs: (json['voiceDurationMs'] as num?)?.toInt(),
+      videoPath: json['videoPath'] as String?,
+      videoDurationMs: (json['videoDurationMs'] as num?)?.toInt(),
+      videoThumbnailPath: json['videoThumbnailPath'] as String?,
       goalId: resolvedGoalId,
       projectId: resolvedProjectId,
     );
@@ -210,6 +219,30 @@ class Moment {
     return [voiceDurationMs!];
   }
 
+  /// Multi-asset support: Returns all attached video paths (split by '|').
+  @ignore
+  List<String> get videoPaths {
+    if (videoPath == null || videoPath!.trim().isEmpty) return const [];
+    return videoPath!
+        .split('|')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+  }
+
+  /// Multi-asset support: Returns all attached video thumbnail paths (split by '|').
+  @ignore
+  List<String> get videoThumbnailPaths {
+    if (videoThumbnailPath == null || videoThumbnailPath!.trim().isEmpty) {
+      return const [];
+    }
+    return videoThumbnailPath!
+        .split('|')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+  }
+
   Moment copyWith({
     int? id,
     int? timestamp,
@@ -224,6 +257,10 @@ class Moment {
     String? voicePath,
     bool clearVoicePath = false,
     int? voiceDurationMs,
+    String? videoPath,
+    bool clearVideoPath = false,
+    int? videoDurationMs,
+    String? videoThumbnailPath,
     String? goalId,
     String? projectId,
     bool clearProjectId = false,
@@ -241,6 +278,13 @@ class Moment {
       voiceDurationMs: clearVoicePath
           ? null
           : (voiceDurationMs ?? this.voiceDurationMs),
+      videoPath: clearVideoPath ? null : (videoPath ?? this.videoPath),
+      videoDurationMs: clearVideoPath
+          ? null
+          : (videoDurationMs ?? this.videoDurationMs),
+      videoThumbnailPath: clearVideoPath
+          ? null
+          : (videoThumbnailPath ?? this.videoThumbnailPath),
       goalId: goalId ?? this.goalId,
       projectId: clearProjectId ? null : (projectId ?? this.projectId),
     );
@@ -259,6 +303,11 @@ class Moment {
     if (voicePath != null && voicePath!.isNotEmpty) 'voicePath': voicePath,
     if (voiceDurationMs != null && voiceDurationMs! > 0)
       'voiceDurationMs': voiceDurationMs,
+    if (videoPath != null && videoPath!.isNotEmpty) 'videoPath': videoPath,
+    if (videoDurationMs != null && videoDurationMs! > 0)
+      'videoDurationMs': videoDurationMs,
+    if (videoThumbnailPath != null && videoThumbnailPath!.isNotEmpty)
+      'videoThumbnailPath': videoThumbnailPath,
     if (effectiveGoalId != null) 'goalId': effectiveGoalId,
     if (effectiveProjectId != null) 'projectId': effectiveProjectId,
   };
@@ -273,6 +322,9 @@ class NoteResult {
     this.imagePath,
     this.voicePath,
     this.voiceDurationMs,
+    this.videoPath,
+    this.videoDurationMs,
+    this.videoThumbnailPath,
     this.imagePaths = const [],
     this.voicePaths = const [],
     this.voiceDurations = const [],
@@ -283,6 +335,9 @@ class NoteResult {
   final String? imagePath;
   final String? voicePath;
   final int? voiceDurationMs;
+  final String? videoPath;
+  final int? videoDurationMs;
+  final String? videoThumbnailPath;
   final List<String> imagePaths;
   final List<String> voicePaths;
   final List<int> voiceDurations;

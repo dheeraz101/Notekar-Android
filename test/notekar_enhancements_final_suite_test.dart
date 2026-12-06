@@ -52,8 +52,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('DATA SAFETY SOVEREIGNTY'), findsOneWidget);
-        expect(find.text('Google Play & Store Disclosures'), findsOneWidget);
+        expect(find.text('APP PRIVACY LABEL'), findsOneWidget);
+        expect(find.text('Data Safety Disclosures'), findsOneWidget);
         expect(find.text('100% On-Device'), findsOneWidget);
         expect(find.text('0 KB (None)'), findsOneWidget);
         expect(find.text('Local Isar Encrypted'), findsOneWidget);

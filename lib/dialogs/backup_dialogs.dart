@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/models/backup_models.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 
 class BackupImportPreviewDialog extends StatelessWidget {
   const BackupImportPreviewDialog({
@@ -43,35 +42,35 @@ class BackupImportPreviewDialog extends StatelessWidget {
                   label: 'Backup contains',
                   value:
                       '${summary.backupMoments} moments - ${summary.backupNotes} notes',
-                  icon: Icons.backup_rounded,
+                  icon: CupertinoIcons.cloud_upload,
                   color: p.accent,
                 ),
                 BackupPreviewRow(
                   p: p,
                   label: 'Exported',
                   value: exported,
-                  icon: Icons.calendar_month_rounded,
+                  icon: CupertinoIcons.calendar,
                   color: p.green,
                 ),
                 BackupPreviewRow(
                   p: p,
                   label: 'New moments',
                   value: '${summary.newMoments}',
-                  icon: Icons.add_circle_outline_rounded,
+                  icon: CupertinoIcons.add_circled,
                   color: p.accent,
                 ),
                 BackupPreviewRow(
                   p: p,
                   label: 'Duplicates skipped',
                   value: '${summary.duplicatesSkipped}',
-                  icon: Icons.filter_alt_off_rounded,
+                  icon: CupertinoIcons.line_horizontal_3_decrease_circle,
                   color: p.orange,
                 ),
                 BackupPreviewRow(
                   p: p,
                   label: 'Settings to restore',
                   value: '${summary.settingsToRestore}',
-                  icon: Icons.tune_rounded,
+                  icon: CupertinoIcons.slider_horizontal_3,
                   color: p.green,
                 ),
               ],
@@ -86,46 +85,26 @@ class BackupImportPreviewDialog extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: SizedBox(
-                    height: 52,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: p.text,
-                        side: BorderSide(color: p.border),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
+                  child: NkButton.secondary(
+                    p: p,
+                    label: 'Cancel',
+                    fullWidth: true,
+                    isPill: true,
+                    onPressed: () => Navigator.pop(context, false),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: SizedBox(
-                    height: 52,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.accent,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                      onPressed:
-                          summary.newMoments == 0 &&
-                              summary.settingsToRestore == 0
-                          ? null
-                          : () => Navigator.pop(context, true),
-                      child: const Text(
-                        'Import',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
+                  child: NkButton.primary(
+                    p: p,
+                    label: 'Import',
+                    fullWidth: true,
+                    isPill: true,
+                    onPressed:
+                        summary.newMoments == 0 &&
+                            summary.settingsToRestore == 0
+                        ? null
+                        : () => Navigator.pop(context, true),
                   ),
                 ),
               ],

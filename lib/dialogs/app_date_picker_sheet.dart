@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/theme/app_tokens.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 
@@ -35,9 +35,8 @@ class AppDatePickerSheet extends StatefulWidget {
     DateTime? minimumDate,
     DateTime? maximumDate,
   }) {
-    return showCupertinoModalPopup<DateTime>(
+    return AppSheet.show<DateTime>(
       context: context,
-      barrierColor: const Color(0x66000000),
       builder: (BuildContext sheetContext) {
         return AppDatePickerSheet(
           p: p,
@@ -79,11 +78,9 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
     return Material(
       color: Colors.transparent,
       child: DefaultTextStyle(
-        style: TextStyle(
-          color: p.text,
-          decoration: TextDecoration.none,
-          fontFamily: '.SF Pro Text',
-        ),
+        style: NkTokens.typography
+            .body(p.text)
+            .copyWith(decoration: TextDecoration.none),
         child: Container(
           decoration: BoxDecoration(
             color: p.surface2,
@@ -127,22 +124,15 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      CupertinoButton(
-                        minimumSize: const Size(44.0, 44.0),
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      NkButton.ghost(
+                        p: p,
+                        label: 'Cancel'.localized(context),
+                        size: NkButtonSize.small,
+                        isPill: true,
                         onPressed: () {
                           AppHaptics.light();
                           Navigator.pop(context, null);
                         },
-                        child: Text(
-                          'Cancel'.localized(context),
-                          style: TextStyle(
-                            color: p.text2,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            decoration: TextDecoration.none,
-                          ),
-                        ),
                       ),
                       Text(
                         widget.title.localized(context),
@@ -154,22 +144,15 @@ class _AppDatePickerSheetState extends State<AppDatePickerSheet> {
                           decoration: TextDecoration.none,
                         ),
                       ),
-                      CupertinoButton(
-                        minimumSize: const Size(44.0, 44.0),
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                      NkButton.primary(
+                        p: p,
+                        label: 'Done'.localized(context),
+                        size: NkButtonSize.small,
+                        isPill: true,
                         onPressed: () {
                           AppHaptics.medium();
                           Navigator.pop(context, _selected);
                         },
-                        child: Text(
-                          'Done'.localized(context),
-                          style: TextStyle(
-                            color: p.accent,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            decoration: TextDecoration.none,
-                          ),
-                        ),
                       ),
                     ],
                   ),

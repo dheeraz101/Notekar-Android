@@ -1,3 +1,5 @@
+import 'package:notekar/widgets/design_system/design_system.dart';
+import 'package:flutter/cupertino.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -130,7 +132,7 @@ class _ZenDoodleSplashState extends State<ZenDoodleSplash>
                           cacheHeight: 136,
                           fit: BoxFit.cover,
                           errorBuilder: (_, _, _) => Icon(
-                            Icons.hourglass_empty_rounded,
+                            CupertinoIcons.hourglass,
                             size: 34,
                             color: p.text,
                           ),
@@ -144,26 +146,22 @@ class _ZenDoodleSplashState extends State<ZenDoodleSplash>
                 // NoteKar Brand Name
                 Text(
                   'NoteKar',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: p.text,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.5,
-                  ),
+                  style: NkTokens.typography
+                      .title2(p.text)
+                      .copyWith(letterSpacing: -0.5),
                 ),
                 const SizedBox(height: 5),
 
                 // Intentionality Subtitle
                 Text(
                   'Every moment intentional.',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: p.text3,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.2,
-                  ),
+                  style: NkTokens.typography
+                      .caption(p.text3)
+                      .copyWith(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -0.2,
+                      ),
                 ),
               ],
             ),

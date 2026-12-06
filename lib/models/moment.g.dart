@@ -36,13 +36,28 @@ const MomentSchema = CollectionSchema(
       type: IsarType.long,
     ),
     r'type': PropertySchema(id: 6, name: r'type', type: IsarType.string),
-    r'voiceDurationMs': PropertySchema(
+    r'videoDurationMs': PropertySchema(
       id: 7,
+      name: r'videoDurationMs',
+      type: IsarType.long,
+    ),
+    r'videoPath': PropertySchema(
+      id: 8,
+      name: r'videoPath',
+      type: IsarType.string,
+    ),
+    r'videoThumbnailPath': PropertySchema(
+      id: 9,
+      name: r'videoThumbnailPath',
+      type: IsarType.string,
+    ),
+    r'voiceDurationMs': PropertySchema(
+      id: 10,
       name: r'voiceDurationMs',
       type: IsarType.long,
     ),
     r'voicePath': PropertySchema(
-      id: 8,
+      id: 11,
       name: r'voicePath',
       type: IsarType.string,
     ),
@@ -90,6 +105,18 @@ int _momentEstimateSize(
   }
   bytesCount += 3 + object.type.length * 3;
   {
+    final value = object.videoPath;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.videoThumbnailPath;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.voicePath;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -111,8 +138,11 @@ void _momentSerialize(
   writer.writeStringList(offsets[4], object.tags);
   writer.writeLong(offsets[5], object.timestamp);
   writer.writeString(offsets[6], object.type);
-  writer.writeLong(offsets[7], object.voiceDurationMs);
-  writer.writeString(offsets[8], object.voicePath);
+  writer.writeLong(offsets[7], object.videoDurationMs);
+  writer.writeString(offsets[8], object.videoPath);
+  writer.writeString(offsets[9], object.videoThumbnailPath);
+  writer.writeLong(offsets[10], object.voiceDurationMs);
+  writer.writeString(offsets[11], object.voicePath);
 }
 
 Moment _momentDeserialize(
@@ -130,8 +160,11 @@ Moment _momentDeserialize(
     tags: reader.readStringList(offsets[4]) ?? const [],
     timestamp: reader.readLong(offsets[5]),
     type: reader.readString(offsets[6]),
-    voiceDurationMs: reader.readLongOrNull(offsets[7]),
-    voicePath: reader.readStringOrNull(offsets[8]),
+    videoDurationMs: reader.readLongOrNull(offsets[7]),
+    videoPath: reader.readStringOrNull(offsets[8]),
+    videoThumbnailPath: reader.readStringOrNull(offsets[9]),
+    voiceDurationMs: reader.readLongOrNull(offsets[10]),
+    voicePath: reader.readStringOrNull(offsets[11]),
   );
   return object;
 }
@@ -160,6 +193,12 @@ P _momentDeserializeProp<P>(
     case 7:
       return (reader.readLongOrNull(offset)) as P;
     case 8:
+      return (reader.readStringOrNull(offset)) as P;
+    case 9:
+      return (reader.readStringOrNull(offset)) as P;
+    case 10:
+      return (reader.readLongOrNull(offset)) as P;
+    case 11:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1336,6 +1375,404 @@ extension MomentQueryFilter on QueryBuilder<Moment, Moment, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoDurationMsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'videoDurationMs'),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoDurationMsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'videoDurationMs'),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoDurationMsEqualTo(
+    int? value,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'videoDurationMs', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoDurationMsGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'videoDurationMs',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoDurationMsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'videoDurationMs',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoDurationMsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'videoDurationMs',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'videoPath'),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'videoPath'),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'videoPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'videoPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'videoPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'videoPath',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'videoPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'videoPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathContains(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'videoPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'videoPath',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'videoPath', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoPathIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'videoPath', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'videoThumbnailPath'),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'videoThumbnailPath'),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoThumbnailPathEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'videoThumbnailPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'videoThumbnailPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'videoThumbnailPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoThumbnailPathBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'videoThumbnailPath',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'videoThumbnailPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'videoThumbnailPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'videoThumbnailPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition> videoThumbnailPathMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'videoThumbnailPath',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'videoThumbnailPath', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterFilterCondition>
+  videoThumbnailPathIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'videoThumbnailPath', value: ''),
+      );
+    });
+  }
+
   QueryBuilder<Moment, Moment, QAfterFilterCondition> voiceDurationMsIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1650,6 +2087,42 @@ extension MomentQuerySortBy on QueryBuilder<Moment, Moment, QSortBy> {
     });
   }
 
+  QueryBuilder<Moment, Moment, QAfterSortBy> sortByVideoDurationMs() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoDurationMs', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> sortByVideoDurationMsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoDurationMs', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> sortByVideoPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> sortByVideoPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoPath', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> sortByVideoThumbnailPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoThumbnailPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> sortByVideoThumbnailPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoThumbnailPath', Sort.desc);
+    });
+  }
+
   QueryBuilder<Moment, Moment, QAfterSortBy> sortByVoiceDurationMs() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'voiceDurationMs', Sort.asc);
@@ -1760,6 +2233,42 @@ extension MomentQuerySortThenBy on QueryBuilder<Moment, Moment, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Moment, Moment, QAfterSortBy> thenByVideoDurationMs() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoDurationMs', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> thenByVideoDurationMsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoDurationMs', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> thenByVideoPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> thenByVideoPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoPath', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> thenByVideoThumbnailPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoThumbnailPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QAfterSortBy> thenByVideoThumbnailPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'videoThumbnailPath', Sort.desc);
+    });
+  }
+
   QueryBuilder<Moment, Moment, QAfterSortBy> thenByVoiceDurationMs() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'voiceDurationMs', Sort.asc);
@@ -1838,6 +2347,31 @@ extension MomentQueryWhereDistinct on QueryBuilder<Moment, Moment, QDistinct> {
     });
   }
 
+  QueryBuilder<Moment, Moment, QDistinct> distinctByVideoDurationMs() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'videoDurationMs');
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QDistinct> distinctByVideoPath({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'videoPath', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Moment, Moment, QDistinct> distinctByVideoThumbnailPath({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'videoThumbnailPath',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
   QueryBuilder<Moment, Moment, QDistinct> distinctByVoiceDurationMs() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'voiceDurationMs');
@@ -1899,6 +2433,24 @@ extension MomentQueryProperty on QueryBuilder<Moment, Moment, QQueryProperty> {
   QueryBuilder<Moment, String, QQueryOperations> typeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'type');
+    });
+  }
+
+  QueryBuilder<Moment, int?, QQueryOperations> videoDurationMsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'videoDurationMs');
+    });
+  }
+
+  QueryBuilder<Moment, String?, QQueryOperations> videoPathProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'videoPath');
+    });
+  }
+
+  QueryBuilder<Moment, String?, QQueryOperations> videoThumbnailPathProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'videoThumbnailPath');
     });
   }
 

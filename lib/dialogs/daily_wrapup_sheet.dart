@@ -8,6 +8,7 @@ import 'package:notekar/services/goals_service.dart';
 import 'package:notekar/services/universal_interval_ledger.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
@@ -228,7 +229,7 @@ class _DailyWrapupPageState extends State<DailyWrapupPage> {
         context: context,
         p: widget.p,
         message: 'Active sessions ended'.localized(context),
-        icon: Icons.timer_off_rounded,
+        icon: CupertinoIcons.timer,
       );
     }
   }
@@ -290,7 +291,7 @@ class _DailyWrapupPageState extends State<DailyWrapupPage> {
         context: context,
         p: widget.p,
         message: 'Day wrapped up & sealed'.localized(context),
-        icon: Icons.check_circle_rounded,
+        icon: NkIcons.checkCircle,
       );
 
       await Future.delayed(const Duration(milliseconds: 350));
@@ -990,7 +991,7 @@ class _DailyWrapupPageState extends State<DailyWrapupPage> {
                           Icon(
                             _isSealed
                                 ? CupertinoIcons.checkmark_seal_fill
-                                : Icons.done_all_rounded,
+                                : CupertinoIcons.checkmark_alt_circle_fill,
                             size: 20,
                             color: Colors.white,
                           ),

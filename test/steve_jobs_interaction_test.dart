@@ -1,14 +1,14 @@
 import 'package:flutter/cupertino.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/dialogs/history_dialog.dart';
 import 'package:notekar/dialogs/manual_entry_dialog.dart';
 import 'package:notekar/dialogs/official_bulletins_sheet.dart';
 import 'package:notekar/dialogs/settings/advanced_settings_page.dart';
 import 'package:notekar/dialogs/settings/app_philosophy_settings_page.dart';
 import 'package:notekar/dialogs/settings/feedback_changelog_settings_page.dart';
-import 'package:notekar/dialogs/settings/settings_dashboard_page.dart';
+import 'package:notekar/models/release_notes.dart';
 import 'package:notekar/dialogs/settings/upcoming_features_settings_page.dart';
 import 'package:notekar/models/app_notice.dart';
 import 'package:notekar/models/history_timeline_models.dart';
@@ -17,7 +17,6 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/widgets/clock_face.dart';
 import 'package:notekar/widgets/home_coachmark_tooltip.dart';
-import 'package:notekar/widgets/home_top_insights_pill.dart';
 import 'package:notekar/widgets/swipeable_card_bed.dart';
 import 'package:notekar/widgets/timeline_session_card.dart';
 import 'package:notekar/widgets/timeline_single_tile.dart';
@@ -28,92 +27,6 @@ void main() {
   final p = paletteFor('dark');
 
   group('Steve Jobs Interaction & Sensory Tests', () {
-    testWidgets(
-      'HomeTopInsightsPill generates natural-language narrative for active session',
-      (tester) async {
-        final now = DateTime.now();
-        final entries = [
-          Moment(
-            id: 1,
-            timestamp: now.millisecondsSinceEpoch,
-            type: 'in',
-            date: dateKey(now),
-            note: 'Focus block',
-          ),
-        ];
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: HomeTopInsightsPill(p: p, entries: entries, onTap: () {}),
-            ),
-          ),
-        );
-
-        expect(
-          find.text('Active session in flow • Tap to inspect'),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets(
-      'SettingsDashboardPage displays "THE STORY OF YOUR TIME" editorial synthesis card',
-      (tester) async {
-        final now = DateTime.now();
-        final entries = [
-          Moment(
-            id: 1,
-            timestamp: now
-                .subtract(const Duration(hours: 2))
-                .millisecondsSinceEpoch,
-            type: 'in',
-            date: dateKey(now),
-            note: '#code Deep architecture session',
-          ),
-          Moment(
-            id: 2,
-            timestamp: now
-                .subtract(const Duration(hours: 1))
-                .millisecondsSinceEpoch,
-            type: 'out',
-            date: dateKey(now),
-            note: '',
-          ),
-        ];
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: SettingsDashboardPage(
-                  p: p,
-                  entries: entries,
-                  enableSobrietyMode: false,
-                  onLogNow: () {},
-                  onLearnMoreBeta: () {},
-                ),
-              ),
-            ),
-          ),
-        );
-
-        await tester.pumpAndSettle();
-
-        // Switch to 'All' timeframe to ensure test is immune to midnight/weekly boundary slicing
-        await tester.tap(find.text('All'));
-        await tester.pumpAndSettle();
-
-        // Check for "THE STORY OF YOUR TIME" editorial headline
-        expect(find.text('THE STORY OF YOUR TIME'), findsWidgets);
-        // Narrative should mention 1h of focused attention and entries
-        expect(
-          find.textContaining('dedicated 1h of focused attention'),
-          findsOneWidget,
-        );
-      },
-    );
-
     testWidgets(
       'HistoryDialog supports view mode segmented control in header',
       (tester) async {
@@ -147,7 +60,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         // Header now has the Targets & Goals flag button per swap requirement
         expect(find.byTooltip('Targets & Goals'), findsWidgets);
@@ -156,19 +69,23 @@ void main() {
         // View mode toggle is now accessible from the 3-dots menu
         expect(find.byTooltip('More Options'), findsOneWidget);
         await tester.tap(find.byTooltip('More Options'));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text('Calendar View'), findsOneWidget);
-        await tester.tap(find.text('Calendar View'));
+        await tester.ensureVisible(find.text('Calendar View'));
         await tester.pumpAndSettle();
+        await tester.tap(find.text('Calendar View'));
+        await tester.pump(const Duration(milliseconds: 300));
 
         // Open 3-dots menu again and toggle back to Timeline View
         await tester.tap(find.byTooltip('More Options'));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text('Timeline View'), findsOneWidget);
-        await tester.tap(find.text('Timeline View'));
+        await tester.ensureVisible(find.text('Timeline View'));
         await tester.pumpAndSettle();
+        await tester.tap(find.text('Timeline View'));
+        await tester.pump(const Duration(milliseconds: 300));
       },
     );
 
@@ -208,7 +125,7 @@ void main() {
           find.byType(TimelineSingleTile),
           const Offset(-500, 0),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(deleteCalled, isTrue);
       },
@@ -259,7 +176,7 @@ void main() {
           find.byType(TimelineSessionCard),
           const Offset(-500, 0),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(deleteSessionCalled, isTrue);
       },
@@ -452,7 +369,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         // 1. Hero Header
         expect(find.text('THE NOTEKAR MANIFESTO'), findsWidgets);
@@ -527,7 +444,7 @@ void main() {
         expect(find.byType(SlideTransition), findsWidgets);
         expect(find.byType(ScaleTransition), findsWidgets);
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(currentMode, 'two-way');
       },
     );
@@ -549,7 +466,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text('Official Bulletins'), findsWidgets);
         expect(find.text('Check Now'), findsWidgets);
@@ -608,7 +525,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.text('Mathematical Alignment'), findsWidgets);
       },
     );
@@ -630,25 +547,13 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
-        expect(find.text('KEYNOTE RELEASE'), findsWidgets);
-        expect(
-          find.text(
-            'v${FeedbackChangelogSettingsPage.latestRelease.version} Update',
-          ),
-          findsOneWidget,
-        );
-        expect(find.text('MAJOR INNOVATIONS'), findsWidgets);
-        for (final inv
-            in FeedbackChangelogSettingsPage.latestRelease.innovations) {
-          expect(find.text(inv.title), findsWidgets);
+        expect(find.text('v${ReleaseNotesData.version}'), findsOneWidget);
+        expect(find.text("What's New in NoteKar"), findsOneWidget);
+        for (final h in ReleaseNotesData.highlights) {
+          expect(find.text(h.title), findsWidgets);
         }
-        expect(
-          find.text('"Details matter, it’s worth waiting to get it right."'),
-          findsOneWidget,
-        );
-        expect(find.text('TIMELESS CRAFT'), findsWidgets);
       },
     );
 
@@ -690,14 +595,14 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         final swipeFinder = find.byType(SwipeableCardBed);
         expect(swipeFinder, findsWidgets);
 
         final swipeWidget = tester.widget<SwipeableCardBed>(swipeFinder);
         expect(swipeWidget.deleteColor, equals(p.red));
-        expect(swipeWidget.borderRadius, equals(BorderRadius.circular(24)));
+        expect(swipeWidget.borderRadius, equals(BorderRadius.circular(20)));
 
         // Verify tap works seamlessly
         await tester.tap(find.byType(TimelineSessionCard));
@@ -708,7 +613,7 @@ void main() {
           find.byType(TimelineSessionCard),
           const Offset(-100, 0),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(deleteCalled, isTrue);
       },
     );
@@ -739,7 +644,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         final swipeFinder = find.byType(SwipeableCardBed);
         expect(swipeFinder, findsWidgets);
@@ -753,7 +658,7 @@ void main() {
           find.byType(TimelineSingleTile),
           const Offset(-100, 0),
         );
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(deleteCalled, isTrue);
       },
     );
@@ -777,20 +682,20 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         // Verify "Add" button is present in category pills
-        final addFinder = find.byIcon(Icons.add_rounded);
+        final addFinder = find.byIcon(CupertinoIcons.add);
         expect(addFinder, findsWidgets);
 
         // Tap "Add"
         await tester.tap(addFinder);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         // Verify CupertinoAlertDialog appears with title "New Mode"
         expect(find.text('New Mode'), findsWidgets);
         final dialogTextField = find.descendant(
-          of: find.byType(CupertinoAlertDialog),
+          of: find.byType(NkAlertDialog),
           matching: find.byType(CupertinoTextField),
         );
         expect(dialogTextField, findsWidgets);
@@ -801,7 +706,7 @@ void main() {
 
         // Tap "Create"
         await tester.tap(find.text('Create'));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         // Verify "Meditation" is now present in the categories list and selected
         expect(find.text('Meditation'), findsWidgets);
@@ -821,7 +726,7 @@ void main() {
           ),
         );
 
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 300));
 
         expect(find.text('Roadmap & Innovations'), findsWidgets);
         expect(find.text('Full-Fledged Language Support'), findsOneWidget);

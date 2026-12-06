@@ -57,7 +57,7 @@ class EndOfSupportScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.wb_twilight_rounded,
+                          CupertinoIcons.sun_haze_fill,
                           size: 13,
                           color: Color(0xFFFF9500),
                         ),
@@ -139,7 +139,7 @@ class EndOfSupportScreen extends StatelessWidget {
                         ],
                       ),
                       child: const Icon(
-                        Icons.shield_rounded,
+                        CupertinoIcons.shield_fill,
                         size: 42,
                         color: Color(0xFFFF9500),
                       ),

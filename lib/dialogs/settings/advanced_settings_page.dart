@@ -6,7 +6,7 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/common_elements.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 class AdvancedSettingsPage extends StatefulWidget {
   const AdvancedSettingsPage({
@@ -228,7 +228,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
             SettingsRow(
               p: p,
               icon: CupertinoIcons.doc_text_fill,
-              title: 'Export Diagnostic Logs'.localized(context),
+              title: 'Export Moments JSON'.localized(context),
               status: 'JSON'.localized(context),
               color: p.accent,
               trailing: _isExportingLogs
@@ -247,7 +247,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         ),
         SettingsPageDescription(
           p: p,
-          text: 'Self-healing circuit breakers and diagnostic event exports.'
+          text: 'Self-healing circuit breakers and full moments JSON exports.'
               .localized(context),
         ),
         const SizedBox(height: spacing24),
@@ -370,26 +370,26 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                     if (widget.currentLocale == lang.code) return;
                     if (isBeta) {
                       HapticFeedback.lightImpact();
-                      final confirmed = await showCupertinoDialog<bool>(
+                      final confirmed = await showNkDialog<bool>(
                         context: context,
-                        builder: (ctx) => CupertinoAlertDialog(
-                          title: Text('Beta Language Notice'.localized(ctx)),
-                          content: Padding(
-                            padding: const EdgeInsets.only(top: 8.0),
-                            child: Text(
+                        builder: (ctx) => NkAlertDialog(
+                          p: p,
+                          title: 'Beta Language Notice'.localized(ctx),
+                          message:
                               'The language "${lang.native}" is currently in beta and you may see inconsistencies throughout the app.'
                                   .localized(ctx),
-                            ),
-                          ),
                           actions: [
-                            CupertinoDialogAction(
+                            NkButton.secondary(
+                              p: p,
+                              label: 'Cancel'.localized(ctx),
+                              isPill: true,
                               onPressed: () => Navigator.of(ctx).pop(false),
-                              child: Text('Cancel'.localized(ctx)),
                             ),
-                            CupertinoDialogAction(
-                              isDefaultAction: true,
+                            NkButton.primary(
+                              p: p,
+                              label: 'OK'.localized(ctx),
+                              isPill: true,
                               onPressed: () => Navigator.of(ctx).pop(true),
-                              child: Text('OK'.localized(ctx)),
                             ),
                           ],
                         ),
@@ -519,40 +519,31 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               onChanged: (val) {
                 final systemScale = MediaQuery.of(context).textScaler.scale(1);
                 if (val && systemScale >= 1.15) {
-                  showCupertinoDialog<void>(
+                  showNkDialog<void>(
                     context: context,
-                    builder: (ctx) => CupertinoTheme(
-                      data: CupertinoThemeData(
-                        brightness: p.name == 'light'
-                            ? Brightness.light
-                            : Brightness.dark,
-                        primaryColor: p.accent,
-                      ),
-                      child: CupertinoAlertDialog(
-                        title: Text('System Text Size Active'.localized(ctx)),
-                        content: Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            'Your device already has larger text enabled in system settings. Enabling additional in-app enlargement may alter layout proportions.'
-                                .localized(ctx),
-                          ),
+                    builder: (ctx) => NkAlertDialog(
+                      p: p,
+                      title: 'System Text Size Active'.localized(ctx),
+                      message:
+                          'Your device already has larger text enabled in system settings. Enabling additional in-app enlargement may alter layout proportions.'
+                              .localized(ctx),
+                      actions: [
+                        NkButton.primary(
+                          p: p,
+                          label: 'Keep System Default'.localized(ctx),
+                          isPill: true,
+                          onPressed: () => Navigator.of(ctx).pop(),
                         ),
-                        actions: [
-                          CupertinoDialogAction(
-                            isDefaultAction: true,
-                            onPressed: () => Navigator.of(ctx).pop(),
-                            child: Text('Keep System Default'.localized(ctx)),
-                          ),
-                          CupertinoDialogAction(
-                            isDestructiveAction: false,
-                            onPressed: () {
-                              Navigator.of(ctx).pop();
-                              widget.onLargeTextChanged(true);
-                            },
-                            child: Text('Enable Anyway'.localized(ctx)),
-                          ),
-                        ],
-                      ),
+                        NkButton.secondary(
+                          p: p,
+                          label: 'Enable Anyway'.localized(ctx),
+                          isPill: true,
+                          onPressed: () {
+                            Navigator.of(ctx).pop();
+                            widget.onLargeTextChanged(true);
+                          },
+                        ),
+                      ],
                     ),
                   );
                 } else {

@@ -9,8 +9,12 @@
     <string name="shortcut_out_long">Save Two-Way OUT Moment</string>
     <string name="shortcut_note_short">Note</string>
     <string name="shortcut_note_long">New Note</string>
-    <string name="shortcut_quick_session_short">Quick Session</string>
-    <string name="shortcut_quick_session_long">Start a fast session</string>
+    <string name="shortcut_capture_alive_short">Capture Alive</string>
+    <string name="shortcut_capture_alive_long">Capture Photo or 10s Video</string>
+    <string name="shortcut_quick_note_short">Quick Note</string>
+    <string name="shortcut_quick_note_long">Log a Quick Note</string>
+    <string name="shortcut_quick_session_short">Toggle Session</string>
+    <string name="shortcut_quick_session_long">Start or End Session</string>
     <string name="shortcut_log_past_moment_short">Log Past Moment</string>
     <string name="shortcut_log_past_moment_long">Log Past Moment</string>
     <string name="shortcut_search_short">Search</string>
@@ -24,12 +28,8 @@
     <string name="widget_note">Note</string>
     <string name="widget_sobriety_title">NoteKar Sobriety</string>
     <string name="widget_sobriety_description">Track clean streak and recovery milestones from the home screen.</string>
-    <string name="widget_life_audit_title">NoteKar Life Audit</string>
-    <string name="widget_life_audit_description">Monitor daily waking focus ratio and intentional time from the home screen.</string>
-    <string name="widget_sobriety_minimal_title">NoteKar Minimal Sobriety</string>
-    <string name="widget_sobriety_minimal_description">Apple-inspired live counter showing days, hours, and seconds clean.</string>
-    <string name="widget_instant_camera_title">NoteKar Instant Camera</string>
-    <string name="widget_instant_camera_description">Log photo moments instantly with a single tap and view recent photo preview.</string>
+    <string name="widget_instant_camera_title">NoteKar Capture Alive</string>
+    <string name="widget_instant_camera_description">Capture photos or 10s video moments and view recent captures.</string>
     <string name="widget_session_title">NoteKar Fast Session</string>
     <string name="widget_session_description">1-Tap interactive session toggle for fast In/Out tracking.</string>
 </resources>

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/history_dialog.dart';
@@ -325,9 +326,9 @@ void main() {
           ),
         );
 
-        expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+        expect(find.byIcon(CupertinoIcons.add), findsOneWidget);
 
-        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.add));
         await tester.pump();
         expect(editNoteCalled, isTrue);
       },
@@ -401,7 +402,7 @@ void main() {
         );
 
         expect(find.text('End'), findsOneWidget);
-        expect(find.byIcon(Icons.stop_circle_rounded), findsOneWidget);
+        expect(find.byIcon(CupertinoIcons.stop_circle), findsOneWidget);
 
         await tester.tap(find.text('End'));
         await tester.pump();
@@ -604,7 +605,7 @@ void main() {
       await tester.tap(find.text('Show Dialog'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+      expect(find.byType(NkAlertDialog), findsOneWidget);
       expect(find.text('Delete Item?'), findsOneWidget);
       expect(find.text('This cannot be undone.'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
@@ -712,14 +713,14 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap the tap-to-add-note area on the tile
-        await tester.tap(find.byIcon(Icons.add_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.add));
         await tester.pumpAndSettle();
 
         expect(find.byType(NoteDialog), findsOneWidget);
 
         // Enter note text and tap WhatsApp-style send button
         await tester.enterText(find.byType(TextField), 'Deep focus session');
-        await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+        await tester.tap(find.byIcon(CupertinoIcons.arrow_up));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
         await tester.pump(const Duration(milliseconds: 300));

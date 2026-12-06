@@ -36,19 +36,14 @@ void setupErrorHandling() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(
-                  Icons.error_outline_rounded,
+                  CupertinoIcons.exclamationmark_circle,
                   color: Color(0xFFFA2D48),
                   size: 44,
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Rendering Error Recovered',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: NkTokens.typography.title3(Colors.white),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -56,11 +51,7 @@ void setupErrorHandling() {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    color: Color(0xFF8E8E93),
-                    fontSize: 12,
-                  ),
+                  style: NkTokens.typography.caption(const Color(0xFF8E8E93)),
                 ),
               ],
             ),
@@ -251,19 +242,6 @@ class NoteKarAppState extends State<NoteKarApp> {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
       ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: p.accent,
-          foregroundColor: p.onAccent,
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: p.accent,
-          side: BorderSide(color: p.border),
-        ),
-      ),
-      fontFamily: theme == 'matrix' ? 'monospace' : 'Inter',
       textTheme: TextTheme(
         displayLarge: NkTokens.typography.largeTitle(p.text),
         headlineLarge: NkTokens.typography.title1(p.text),
@@ -282,24 +260,19 @@ class NoteKarAppState extends State<NoteKarApp> {
         barBackgroundColor: p.surface2,
         textTheme: CupertinoTextThemeData(
           primaryColor: p.accent,
-          textStyle: TextStyle(
-            fontFamily: 'Inter',
-            color: p.text,
-            letterSpacing: -0.2,
-            decoration: TextDecoration.none,
-          ),
-          actionTextStyle: TextStyle(
-            fontFamily: 'Inter',
-            color: p.accent,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.2,
-            decoration: TextDecoration.none,
-          ),
-          dateTimePickerTextStyle: TextStyle(
-            fontFamily: 'Inter',
-            color: p.text,
-            decoration: TextDecoration.none,
-          ),
+          textStyle: NkTokens.typography
+              .body(p.text)
+              .copyWith(letterSpacing: -0.2, decoration: TextDecoration.none),
+          actionTextStyle: NkTokens.typography
+              .headline(p.accent)
+              .copyWith(
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.2,
+                decoration: TextDecoration.none,
+              ),
+          dateTimePickerTextStyle: NkTokens.typography
+              .body(p.text)
+              .copyWith(decoration: TextDecoration.none),
         ),
       ),
       appBarTheme: AppBarTheme(

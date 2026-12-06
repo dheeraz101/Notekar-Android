@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
-/// Semantic icon registry for NoteKar backed by CupertinoIcons and Material Icons.
+/// Semantic icon registry for NoteKar backed by SF/CupertinoIcons.
 abstract final class NkIcons {
   static IconData get play => CupertinoIcons.play;
   static IconData get stop => CupertinoIcons.stop;
@@ -34,5 +33,18 @@ abstract final class NkIcons {
   static IconData get info => CupertinoIcons.info;
   static IconData get warning => CupertinoIcons.exclamationmark_triangle;
   static IconData get note => CupertinoIcons.doc_text;
-  static IconData get target => Icons.track_changes_outlined;
+  static IconData get target => CupertinoIcons.scope;
+  static IconData get camera => CupertinoIcons.camera;
+  static IconData get video => CupertinoIcons.videocam;
+  static IconData get shield => CupertinoIcons.shield;
+  static IconData get shieldCheck => CupertinoIcons.checkmark_shield;
+  static IconData get calendar => CupertinoIcons.calendar;
+  static IconData get sliders => CupertinoIcons.slider_horizontal_3;
+  static IconData get eye => CupertinoIcons.eye;
+  static IconData get moon => CupertinoIcons.moon;
+  static IconData get sun => CupertinoIcons.sun_max;
+  static IconData get paintbrush => CupertinoIcons.paintbrush;
+  static IconData get person => CupertinoIcons.person;
+  static IconData get cloud => CupertinoIcons.cloud;
+  static IconData get download => CupertinoIcons.arrow_down_circle;
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/dialogs/add_edit_habit_sheet.dart';
 import 'package:notekar/models/checkpoint.dart';
@@ -9,6 +8,7 @@ import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/apple_hig_action_sheet.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -144,7 +144,7 @@ class _CheckpointsQuickBarState extends State<CheckpointsQuickBar> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.flag_rounded,
+                              NkIcons.flagFill,
                               size: 12,
                               color:
                                   (p.bg.computeLuminance() -
@@ -252,7 +252,7 @@ class _CheckpointsQuickBarState extends State<CheckpointsQuickBar> {
                               ),
                               const SizedBox(width: 2),
                               Icon(
-                                Icons.chevron_right_rounded,
+                                NkIcons.chevronRight,
                                 size: 13,
                                 color: p.text3,
                               ),
@@ -445,7 +445,7 @@ class _CheckpointsQuickBarState extends State<CheckpointsQuickBar> {
                                   if (isDone) ...[
                                     const SizedBox(width: 3.5),
                                     Icon(
-                                      Icons.check_circle_rounded,
+                                      NkIcons.checkCircle,
                                       size: 11.5,
                                       color: textColor,
                                     ),

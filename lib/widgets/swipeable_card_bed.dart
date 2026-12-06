@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/utils/app_utils.dart';
@@ -240,7 +241,7 @@ class SwipeableCardBedState extends State<SwipeableCardBed>
           ),
           const SizedBox(width: 8),
           Icon(
-            Icons.delete_outline_rounded,
+            CupertinoIcons.trash,
             color: Colors.white,
             size: widget.actionIconSize,
           ),
@@ -257,7 +258,7 @@ class SwipeableCardBedState extends State<SwipeableCardBed>
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.edit_note_rounded,
+            CupertinoIcons.square_pencil,
             color: Colors.white,
             size: widget.actionIconSize,
           ),

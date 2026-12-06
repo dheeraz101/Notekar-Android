@@ -1,8 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
@@ -79,10 +80,10 @@ class _TimelineGapCardState extends State<TimelineGapCard> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: p.surface2.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: NkTokens.radii.cardGrouped,
             border: Border.all(
               color: p.border.withValues(alpha: 0.35),
-              width: 0.8,
+              width: NkTokens.borders.hairline,
             ),
           ),
           child: Row(
@@ -94,11 +95,7 @@ class _TimelineGapCardState extends State<TimelineGapCard> {
                   color: p.surface3.withValues(alpha: 0.5),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.hourglass_bottom_rounded,
-                  size: 14,
-                  color: p.text3,
-                ),
+                child: Icon(CupertinoIcons.hourglass, size: 14, color: p.text3),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -158,7 +155,7 @@ class _TimelineGapCardState extends State<TimelineGapCard> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.bedtime_rounded,
+                          CupertinoIcons.moon_fill,
                           size: 11,
                           color: _busy ? p.text3 : p.accent,
                         ),
@@ -190,7 +187,7 @@ class _TimelineGapCardState extends State<TimelineGapCard> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.add_rounded, size: 11, color: p.accent),
+                      Icon(CupertinoIcons.add, size: 11, color: p.accent),
                       const SizedBox(width: 3),
                       Text(
                         'Log',

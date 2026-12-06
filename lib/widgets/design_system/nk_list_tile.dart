@@ -96,12 +96,16 @@ class NkListTile extends StatelessWidget {
                   Container(
                     width: 32.0,
                     height: 32.0,
-                    decoration: BoxDecoration(
-                      color: effectiveIconColor.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(8.0),
+                    decoration: ShapeDecoration(
+                      color: effectiveIconColor.withValues(
+                        alpha: p.isDark ? 0.18 : 0.12,
+                      ),
+                      shape: ContinuousSquircleBorder(
+                        borderRadius: NkTokens.radii.sm,
+                      ),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(icon, size: 18.0, color: effectiveIconColor),
+                    child: Icon(icon, size: 17.0, color: effectiveIconColor),
                   ),
               const SizedBox(width: 14.0),
             ],

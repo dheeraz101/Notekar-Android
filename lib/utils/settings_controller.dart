@@ -51,6 +51,7 @@ class SettingsController extends ChangeNotifier {
   bool _showLastSavedHint = true;
   bool _adaptiveModeColor = false;
   bool _showGapCards = false;
+  bool _rainbowCards = false;
   bool _godModeUnlocked = false;
   int _tapDelay = 0;
   int _backupReminderDays = 0;
@@ -99,6 +100,7 @@ class SettingsController extends ChangeNotifier {
   bool get showLastSavedHint => _showLastSavedHint;
   bool get adaptiveModeColor => _adaptiveModeColor;
   bool get showGapCards => _showGapCards;
+  bool get rainbowCards => _rainbowCards;
   bool get godModeUnlocked => _godModeUnlocked;
   int get tapDelay => _tapDelay;
   int get backupReminderDays => _backupReminderDays;
@@ -152,6 +154,8 @@ class SettingsController extends ChangeNotifier {
     _showLastSavedHint = _prefs.getBool('show_last_saved_hint') ?? true;
     _adaptiveModeColor = _prefs.getBool('m-adaptive-color') ?? false;
     _showGapCards = _prefs.getBool('show_gap_cards') ?? false;
+    _showGapCards = _prefs.getBool('show_gap_cards') ?? false;
+    _rainbowCards = _prefs.getBool('m-rainbow-cards') ?? false;
     _godModeUnlocked = _prefs.getBool('god_mode_unlocked') ?? false;
     _tapDelay = _prefs.getInt('tap_delay') ?? 0;
     _backupReminderDays = _prefs.getInt('m-backup-reminder-days') ?? 0;
@@ -454,6 +458,13 @@ class SettingsController extends ChangeNotifier {
     if (_showGapCards == value) return;
     _showGapCards = value;
     await _prefs.setBool('show_gap_cards', value);
+    notifyListeners();
+  }
+
+  Future<void> setRainbowCards(bool value) async {
+    if (_rainbowCards == value) return;
+    _rainbowCards = value;
+    await _prefs.setBool('m-rainbow-cards', value);
     notifyListeners();
   }
 

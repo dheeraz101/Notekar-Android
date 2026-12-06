@@ -1,10 +1,13 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/utils/nk_icons.dart';
 import 'package:notekar/utils/scroll_state_preserver.dart';
+import 'package:notekar/widgets/design_system/nk_scroll_edge_fade.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
@@ -26,7 +29,10 @@ class AppSheet extends StatefulWidget {
     this.trailingAction,
     this.largeText = false,
     this.removeBottomPadding = false,
+    this.fullBleedContent = false,
     this.onTitleTap,
+    this.topFadeTopOffset = 0.0,
+    this.pinnedSubHeader,
   });
 
   final Palette p;
@@ -44,7 +50,27 @@ class AppSheet extends StatefulWidget {
   final Widget? trailingAction;
   final bool largeText;
   final bool removeBottomPadding;
+  final bool fullBleedContent;
   final VoidCallback? onTitleTap;
+  final double topFadeTopOffset;
+  final Widget? pinnedSubHeader;
+
+  static Future<T?> show<T>({
+    required BuildContext context,
+    required WidgetBuilder builder,
+    bool isScrollControlled = true,
+    bool isDismissible = true,
+    bool enableDrag = true,
+  }) {
+    return showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: isScrollControlled,
+      isDismissible: isDismissible,
+      enableDrag: enableDrag,
+      backgroundColor: Colors.transparent,
+      builder: builder,
+    );
+  }
 
   @override
   State<AppSheet> createState() => _AppSheetState();
@@ -53,6 +79,7 @@ class AppSheet extends StatefulWidget {
 class _AppSheetState extends State<AppSheet> {
   double _titleOpacity = 0.0;
   double _leadingOpacity = 0.0;
+  double _scrollFadeProgress = 0.0;
   double _dragOffset = 0.0;
 
   @override
@@ -115,11 +142,15 @@ class _AppSheetState extends State<AppSheet> {
         ? 0.0
         : ((offset - 190.0) / 30.0).clamp(0.0, 1.0);
 
+    final newScrollFade = (offset / 28.0).clamp(0.0, 1.0);
+
     if (newTitleOpacity != _titleOpacity ||
-        newLeadingOpacity != _leadingOpacity) {
+        newLeadingOpacity != _leadingOpacity ||
+        newScrollFade != _scrollFadeProgress) {
       setState(() {
         _titleOpacity = newTitleOpacity;
         _leadingOpacity = newLeadingOpacity;
+        _scrollFadeProgress = newScrollFade;
       });
     }
   }
@@ -195,9 +226,9 @@ class _AppSheetState extends State<AppSheet> {
                 radius: NkTokens.radii.squircleSheetVal,
               ),
         padding: EdgeInsets.fromLTRB(
-          12.0,
+          widget.fullBleedContent ? 0.0 : 12.0,
           spacing8,
-          12.0,
+          widget.fullBleedContent ? 0.0 : 12.0,
           widget.removeBottomPadding
               ? MediaQuery.paddingOf(context).bottom
               : (widget.docked
@@ -226,80 +257,84 @@ class _AppSheetState extends State<AppSheet> {
               ),
 
               // Header Area (Stack for absolute horizontal centering)
-              () {
-                final leadingCount =
-                    (widget.onBack != null ||
-                        widget.leadingAction != null ||
-                        widget.scrollLeadingAction != null)
-                    ? 1
-                    : 0;
-                final trailingCount = widget.trailingAction != null ? 2 : 1;
-                final maxButtonCount = leadingCount > trailingCount
-                    ? leadingCount
-                    : trailingCount;
-                final horizontalPadding =
-                    (maxButtonCount * NkTokens.touchTarget.minInteractive) +
-                    spacing4;
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.fullBleedContent ? 12.0 : 0.0,
+                ),
+                child: () {
+                  final leadingCount =
+                      (widget.onBack != null ||
+                          widget.leadingAction != null ||
+                          widget.scrollLeadingAction != null)
+                      ? 1
+                      : 0;
+                  final trailingCount = widget.trailingAction != null ? 2 : 1;
+                  final maxButtonCount = leadingCount > trailingCount
+                      ? leadingCount
+                      : trailingCount;
+                  final horizontalPadding =
+                      (maxButtonCount * NkTokens.touchTarget.minInteractive) +
+                      spacing4;
 
-                return SizedBox(
-                  height: NkTokens.touchTarget.minInteractive,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (widget.onBack != null)
-                        Positioned(
-                          left: 0,
-                          child: _HeaderCircleButton(
-                            p: p,
-                            icon: Icons.chevron_left_rounded,
-                            onTap: widget.onBack!,
-                          ),
-                        )
-                      else if (widget.leadingAction != null)
-                        Positioned(left: 0, child: widget.leadingAction!)
-                      else if (widget.scrollLeadingAction != null)
-                        Positioned(
-                          left: 0,
-                          child: IgnorePointer(
-                            ignoring:
-                                widget.showLargeTitle &&
-                                _leadingOpacity <= 0.05,
-                            child: Opacity(
-                              opacity: widget.showLargeTitle
-                                  ? _leadingOpacity
-                                  : 1.0,
-                              child: widget.scrollLeadingAction!,
+                  return SizedBox(
+                    height: NkTokens.touchTarget.minInteractive,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        if (widget.onBack != null)
+                          Positioned(
+                            left: 0,
+                            child: _HeaderCircleButton(
+                              p: p,
+                              icon: CupertinoIcons.chevron_left,
+                              onTap: widget.onBack!,
+                            ),
+                          )
+                        else if (widget.leadingAction != null)
+                          Positioned(left: 0, child: widget.leadingAction!)
+                        else if (widget.scrollLeadingAction != null)
+                          Positioned(
+                            left: 0,
+                            child: IgnorePointer(
+                              ignoring:
+                                  widget.showLargeTitle &&
+                                  _leadingOpacity <= 0.05,
+                              child: Opacity(
+                                opacity: widget.showLargeTitle
+                                    ? _leadingOpacity
+                                    : 1.0,
+                                child: widget.scrollLeadingAction!,
+                              ),
                             ),
                           ),
-                        ),
-                      Positioned.fill(
-                        child: Center(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: horizontalPadding,
-                            ),
-                            child: Opacity(
-                              opacity: widget.showLargeTitle
-                                  ? _titleOpacity
-                                  : 1.0,
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 180),
-                                child: FittedBox(
-                                  key: ValueKey<String>(widget.title),
-                                  fit: BoxFit.scaleDown,
-                                  child: PressableScale(
-                                    onTap: () => _handleTitleTap(context),
-                                    child: Text(
-                                      widget.title.localized(context),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: p.text,
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.3,
-                                        fontFamily: 'Inter',
+                        Positioned.fill(
+                          child: Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: horizontalPadding,
+                              ),
+                              child: Opacity(
+                                opacity: widget.showLargeTitle
+                                    ? _titleOpacity
+                                    : 1.0,
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 180),
+                                  child: FittedBox(
+                                    key: ValueKey<String>(widget.title),
+                                    fit: BoxFit.scaleDown,
+                                    child: PressableScale(
+                                      onTap: () => _handleTitleTap(context),
+                                      child: Text(
+                                        widget.title.localized(context),
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: p.text,
+                                          fontSize: 17,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: -0.3,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -308,39 +343,64 @@ class _AppSheetState extends State<AppSheet> {
                             ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        right: 0,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (widget.trailingAction != null) ...[
-                              widget.trailingAction!,
-                              const SizedBox(width: 8),
+                        Positioned(
+                          right: 0,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (widget.trailingAction != null) ...[
+                                widget.trailingAction!,
+                                const SizedBox(width: 8),
+                              ],
+                              _HeaderCircleButton(
+                                p: p,
+                                icon: NkIcons.close,
+                                onTap: () => Navigator.of(context).maybePop(),
+                              ),
                             ],
-                            _HeaderCircleButton(
-                              p: p,
-                              icon: Icons.close_rounded,
-                              onTap: () => Navigator.of(context).maybePop(),
-                            ),
-                          ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }(),
+              ),
+              if (widget.pinnedSubHeader != null) ...[
+                const SizedBox(height: spacing8),
+                widget.pinnedSubHeader!,
+                const SizedBox(height: spacing8),
+              ] else
+                const SizedBox(height: spacing20),
+              Flexible(
+                child: Stack(
+                  children: [
+                    NotificationListener<ScrollNotification>(
+                      onNotification: (notification) {
+                        if (notification.metrics.axis == Axis.vertical) {
+                          _updateWithOffset(notification.metrics.pixels);
+                        }
+                        return false;
+                      },
+                      child: widget.child,
+                    ),
+                    Positioned(
+                      top: widget.topFadeTopOffset,
+                      left: 0,
+                      right: 0,
+                      child: AnimatedOpacity(
+                        duration: const Duration(milliseconds: 140),
+                        opacity: _scrollFadeProgress > 0.02 ? 1.0 : 0.0,
+                        child: NkScrollEdgeFade(
+                          p: p,
+                          height: 20.0,
+                          maxSigma: 10.0,
+                          scrollProgress: _scrollFadeProgress,
+                          enableBlur: widget.blur,
+                          showHairlineOnBalanced: false,
                         ),
                       ),
-                    ],
-                  ),
-                );
-              }(),
-              const SizedBox(height: spacing20),
-              Flexible(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    if (widget.showLargeTitle &&
-                        notification.metrics.axis == Axis.vertical) {
-                      _updateWithOffset(notification.metrics.pixels);
-                    }
-                    return false;
-                  },
-                  child: widget.child,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -473,7 +533,7 @@ class _HeaderCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isBack = icon == Icons.chevron_left_rounded;
+    final isBack = icon == CupertinoIcons.chevron_left;
     final tooltipText = isBack
         ? 'Back'.localized(context)
         : 'Close'.localized(context);
@@ -557,7 +617,6 @@ class AppSheetLargeTitle extends StatelessWidget {
               fontSize: 34,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.8,
-              fontFamily: 'Inter',
             ),
           ),
         ),

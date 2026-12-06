@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/category_service.dart';
@@ -73,7 +73,7 @@ class HomeCategoryPills extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      Icons.all_inclusive_rounded,
+                      CupertinoIcons.infinite,
                       size: 13,
                       color: isAllSelected ? p.text : p.text3,
                     ),
@@ -142,7 +142,7 @@ class HomeCategoryPills extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add_rounded, size: 13, color: p.accent),
+                    Icon(CupertinoIcons.add, size: 13, color: p.accent),
                     const SizedBox(width: 4),
                     Text(
                       'Add',
@@ -190,7 +190,7 @@ class HomeCategoryPills extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.tune_rounded,
+                        CupertinoIcons.slider_horizontal_3,
                         size: 13,
                         color: isFilterActive ? p.accent : p.text3,
                       ),

@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 
 Future<bool> showFeatureConflictDialog(
   BuildContext context, {
@@ -10,42 +10,38 @@ Future<bool> showFeatureConflictDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  IconData icon = Icons.info_outline_rounded,
+  IconData icon = CupertinoIcons.info,
   Color? iconColor,
 }) async {
   HapticFeedback.lightImpact();
-  final result = await showCupertinoDialog<bool>(
+  final result = await showNkDialog<bool>(
     context: context,
     builder: (BuildContext dialogContext) {
-      return CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: !p.isDark ? Brightness.light : Brightness.dark,
-          primaryColor: p.accent,
-        ),
-        child: CupertinoAlertDialog(
-          title: Text(title.localized(dialogContext)),
-          content: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(message.localized(dialogContext)),
+      return NkAlertDialog(
+        p: p,
+        icon: Icon(icon, color: iconColor ?? p.accent, size: 28),
+        title: title.localized(dialogContext),
+        message: message.localized(dialogContext),
+        actions: [
+          NkButton.ghost(
+            p: p,
+            label: 'Cancel'.localized(dialogContext),
+            isPill: true,
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              Navigator.of(dialogContext).pop(false);
+            },
           ),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () {
-                HapticFeedback.selectionClick();
-                Navigator.of(dialogContext).pop(false);
-              },
-              child: Text('Cancel'.localized(dialogContext)),
-            ),
-            CupertinoDialogAction(
-              isDefaultAction: true,
-              onPressed: () {
-                HapticFeedback.mediumImpact();
-                Navigator.of(dialogContext).pop(true);
-              },
-              child: Text(confirmLabel.localized(dialogContext)),
-            ),
-          ],
-        ),
+          NkButton.primary(
+            p: p,
+            label: confirmLabel.localized(dialogContext),
+            isPill: true,
+            onPressed: () {
+              HapticFeedback.mediumImpact();
+              Navigator.of(dialogContext).pop(true);
+            },
+          ),
+        ],
       );
     },
   );

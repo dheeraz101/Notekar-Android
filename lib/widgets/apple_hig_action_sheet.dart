@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 
@@ -119,7 +119,7 @@ class AppleHigActionSheet<T> extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (item.isSelected) ...[
-                  Icon(Icons.check_rounded, size: 16, color: p.accent),
+                  Icon(NkIcons.check, size: 16, color: p.accent),
                   const SizedBox(width: 8),
                 ],
                 Icon(item.icon, size: 20, color: itemColor),

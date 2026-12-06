@@ -1,11 +1,13 @@
 package app.notekar.notekar
 
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.ServiceInfo
 import android.graphics.Color
 import android.graphics.PixelFormat
@@ -22,10 +24,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.Chronometer
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.json.JSONArray
@@ -47,9 +49,12 @@ class FloatingTimerService : Service() {
     private var edgeLineBg: GradientDrawable? = null
     private var edgeLineGrip: View? = null
 
-    // Medium Circle components
+    // Dynamic Island Orb / Pill components
     private var circleContainer: LinearLayout? = null
     private var circleBg: GradientDrawable? = null
+    private var circleIconView: ImageView? = null
+    private var circleStatusDot: View? = null
+    private var dotPulseAnimator: ObjectAnimator? = null
     private var circleChronometer: Chronometer? = null
     private var circleTimeText: TextView? = null
     private var circleSubText: TextView? = null
@@ -100,21 +105,8 @@ class FloatingTimerService : Service() {
 
     private fun startSilentForeground() {
         try {
-            val channelId = "floating_bubble_service"
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val nm = getSystemService(NotificationManager::class.java)
-                val channel = NotificationChannel(
-                    channelId,
-                    "Floating Bubble Service",
-                    NotificationManager.IMPORTANCE_MIN
-                ).apply {
-                    description = "Maintains NoteKar floating bubble overlay"
-                    setShowBadge(false)
-                    enableVibration(false)
-                    setSound(null, null)
-                }
-                nm?.createNotificationChannel(channel)
-            }
+            NotificationConsistencyManager.setupChannels(this)
+            val channelId = NotificationConsistencyManager.CHANNEL_HIGH_ONGOING
 
             val notification = NkLiveNotificationHelper.buildSessionNotification(
                 context = this,
@@ -134,7 +126,72 @@ class FloatingTimerService : Service() {
             } else {
                 startForeground(1099, notification)
             }
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+            try {
+                val fallback = androidx.core.app.NotificationCompat.Builder(
+                    this,
+                    NotificationConsistencyManager.CHANNEL_HIGH_ONGOING
+                )
+                    .setSmallIcon(R.drawable.ic_stat_notekar)
+                    .setContentTitle("NoteKar Bubble Active")
+                    .setOngoing(true)
+                    .build()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    startForeground(
+                        1099,
+                        fallback,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                    )
+                } else {
+                    startForeground(1099, fallback)
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    private var undockAnimator: ValueAnimator? = null
+
+    private fun readFlutterNumber(prefs: SharedPreferences, key: String, defaultVal: Float): Float {
+        val raw = prefs.all[key] ?: return defaultVal
+        return when (raw) {
+            is Number -> raw.toFloat()
+            is String -> {
+                val prefix = "VGhpcyBpcyB0aGUgcHJlZml4IGZvciBEb3VibGUu"
+                val numStr = if (raw.startsWith(prefix)) raw.removePrefix(prefix) else raw
+                numStr.toFloatOrNull() ?: defaultVal
+            }
+            else -> defaultVal
+        }
+    }
+
+    private fun getBubbleDiameterPx(density: Float): Int {
+        val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+        val sizePref = flutterPrefs.getString("flutter.floating_bubble_size", "medium") ?: "medium"
+        val dp = when (sizePref.lowercase(Locale.ROOT)) {
+            "small" -> 48f
+            "large" -> 66f
+            else -> 56f
+        }
+        return (dp * density).toInt()
+    }
+
+    private fun applyEdgeAndBubblePreferences(density: Float) {
+        val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+        val edgeWidthDp = readFlutterNumber(flutterPrefs, "flutter.floating_edge_width_dp", 5f).coerceIn(3f, 12f)
+        val edgeHeightDp = readFlutterNumber(flutterPrefs, "flutter.floating_edge_height_dp", 68f).coerceIn(40f, 120f)
+        val edgeOpacityPct = readFlutterNumber(flutterPrefs, "flutter.floating_edge_opacity", 85f).coerceIn(35f, 100f)
+
+        val edgeTouchWidth = (32 * density).toInt()
+        val edgeBarWidth = (edgeWidthDp * density).toInt()
+        val edgeLineHeight = (edgeHeightDp * density).toInt()
+
+        edgeLineTouchWrapper?.layoutParams = LinearLayout.LayoutParams(edgeTouchWidth, edgeLineHeight)
+        edgeLineBar?.layoutParams = LinearLayout.LayoutParams(edgeBarWidth, ViewGroup.LayoutParams.MATCH_PARENT)
+        edgeLineBar?.alpha = edgeOpacityPct / 100f
+        edgeLineGrip?.layoutParams = LinearLayout.LayoutParams(
+            (1.5f * density).toInt().coerceAtLeast(1),
+            ((edgeHeightDp * 0.32f) * density).toInt()
+        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -193,10 +250,14 @@ class FloatingTimerService : Service() {
         // -------------------------------------------------------------
         // 0. Slim Vertical Edge Line Dock (Hidden until "Hide" tapped)
         // -------------------------------------------------------------
+        val flutterPrefsInit = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+        val edgeWidthDp = readFlutterNumber(flutterPrefsInit, "flutter.floating_edge_width_dp", 5f).coerceIn(3f, 12f)
+        val edgeHeightDp = readFlutterNumber(flutterPrefsInit, "flutter.floating_edge_height_dp", 68f).coerceIn(40f, 120f)
+        val edgeOpacityPct = readFlutterNumber(flutterPrefsInit, "flutter.floating_edge_opacity", 85f).coerceIn(35f, 100f)
         val edgeTouchWidth = (32 * density).toInt()
-        val edgeBarWidth = (5 * density).toInt()
-        val edgeLineHeight = (68 * density).toInt()
-        val circleSize = (62 * density).toInt()
+        val edgeBarWidth = (edgeWidthDp * density).toInt()
+        val edgeLineHeight = (edgeHeightDp * density).toInt()
+        val circleSize = getBubbleDiameterPx(density)
 
         edgeLineTouchWrapper = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -218,6 +279,7 @@ class FloatingTimerService : Service() {
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(edgeBarWidth, ViewGroup.LayoutParams.MATCH_PARENT)
             background = edgeLineBg
+            alpha = edgeOpacityPct / 100f
             elevation = 10 * density
         }
 
@@ -277,22 +339,18 @@ class FloatingTimerService : Service() {
                 MotionEvent.ACTION_UP -> {
                     if (isDraggingEdge) {
                         isDraggingEdge = false
+                        val currentBubbleWidth = (circleContainer?.width ?: circleSize).coerceAtLeast(circleSize)
                         val targetX = NkBubblePhysics.computeEdgeSnapX(
                             currentX = p.x.toFloat(),
                             screenWidth = screenWidth,
-                            bubbleWidth = circleSize,
+                            bubbleWidth = currentBubbleWidth,
                             edgeMarginPx = (12 * density).toInt()
-                        ).toInt()
-                        android.animation.ValueAnimator.ofInt(p.x, targetX).apply {
-                            duration = 200
-                            interpolator = DecelerateInterpolator()
-                            addUpdateListener { va ->
-                                if (floatingView?.isAttachedToWindow == true) {
-                                    p.x = va.animatedValue as Int
-                                    windowManager?.updateViewLayout(floatingView, p)
-                                }
+                        )
+                        NkBubblePhysics.animateSnapToEdge(p.x.toFloat(), targetX) { newX ->
+                            if (floatingView?.isAttachedToWindow == true) {
+                                p.x = newX.toInt()
+                                windowManager?.updateViewLayout(floatingView, p)
                             }
-                            start()
                         }
                     } else {
                         val dx = Math.abs(event.rawX - edgeStartX)
@@ -309,16 +367,17 @@ class FloatingTimerService : Service() {
         }
 
         // -------------------------------------------------------------
-        // 1. Medium Circle (Compact Floating Orb)
+        // 1. Dynamic Island-Style Glass Orb / Compact Pill
         // -------------------------------------------------------------
         circleBg = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(Color.parseColor("#F2101114"))
-            setStroke((2.2 * density).toInt(), Color.parseColor("#FF30D158"))
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999f * density
+            setColor(Color.parseColor("#E6101216"))
+            setStroke((1.5 * density).toInt(), Color.parseColor("#33FFFFFF"))
         }
 
         circleContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(circleSize, circleSize)
             background = circleBg
@@ -327,12 +386,35 @@ class FloatingTimerService : Service() {
             isFocusable = true
         }
 
-        // Live chronometer readout inside circle
+        // Crisp vector NoteKar icon (shown in idle orb)
+        circleIconView = ImageView(this).apply {
+            setImageResource(R.drawable.ic_bubble_notekar)
+            val iconDim = (circleSize * 0.42f).toInt()
+            layoutParams = LinearLayout.LayoutParams(iconDim, iconDim)
+        }
+        circleContainer?.addView(circleIconView)
+
+        // Pulsing status dot
+        val dotDim = (7 * density).toInt()
+        circleStatusDot = View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(dotDim, dotDim).apply {
+                marginStart = (4 * density).toInt()
+                marginEnd = (6 * density).toInt()
+            }
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#FF30D158"))
+            }
+        }
+        circleContainer?.addView(circleStatusDot)
+
+        // Live chronometer readout inside pill (shown when active)
         circleChronometer = Chronometer(this).apply {
             setTextColor(Color.WHITE)
-            textSize = 12.5f
+            textSize = 13f
             typeface = Typeface.MONOSPACE
             gravity = Gravity.CENTER
+            visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -340,11 +422,11 @@ class FloatingTimerService : Service() {
         }
         circleContainer?.addView(circleChronometer)
 
-        // Static time / idle glyph readout inside circle (shown when paused or idle)
+        // Static time readout inside pill (shown when paused)
         circleTimeText = TextView(this).apply {
             setTextColor(Color.parseColor("#FFFF9F0A"))
-            textSize = 12f
-            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            textSize = 13f
+            typeface = Typeface.MONOSPACE
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -354,17 +436,18 @@ class FloatingTimerService : Service() {
         }
         circleContainer?.addView(circleTimeText)
 
-        // Subtitle / category tag inside circle
+        // Subtle mode tag inside pill (optional compact label)
         circleSubText = TextView(this).apply {
-            setTextColor(Color.parseColor("#99FFFFFF"))
-            textSize = 8.5f
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            setTextColor(Color.parseColor("#B3FFFFFF"))
+            textSize = 9.5f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             gravity = Gravity.CENTER
+            visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply {
-                topMargin = (1 * density).toInt()
+                marginStart = (6 * density).toInt()
             }
         }
         circleContainer?.addView(circleSubText)
@@ -892,51 +975,82 @@ class FloatingTimerService : Service() {
                                 windowManager?.updateViewLayout(floatingView, params)
                             }
                         } else {
-                            // Possible single tap
+                            // Possible single tap — respect flutter.floating_single_tap_action
                             lastTapTime = now
                             pendingSingleTap = Runnable {
                                 v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-                                isExpanded = !isExpanded
-                                cardContainer?.visibility = if (isExpanded) View.VISIBLE else View.GONE
-                                val screenWidth = resources.displayMetrics.widthPixels
-                                val screenHeight = resources.displayMetrics.heightPixels
-                                val approxCardHeight = (320 * density).toInt()
-                                if (isExpanded) {
-                                    if (params.x + cardWidth > screenWidth - (12 * density).toInt()) {
-                                        params.x = (screenWidth - cardWidth - (12 * density).toInt()).coerceAtLeast((12 * density).toInt())
+                                val singleTapAction = flutterPrefs.getString(
+                                    "flutter.floating_single_tap_action",
+                                    "expand"
+                                ) ?: "expand"
+                                when (singleTapAction) {
+                                    "quick_note", "quick_menu" -> {
+                                        val intent = Intent(this@FloatingTimerService, QuickNoteActivity::class.java).apply {
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                        }
+                                        startActivity(intent)
                                     }
-                                    if (params.y + approxCardHeight > screenHeight - (20 * density).toInt()) {
-                                        params.y = (screenHeight - approxCardHeight - (20 * density).toInt()).coerceAtLeast((40 * density).toInt())
+                                    "capture_alive" -> {
+                                        val intent = Intent(this@FloatingTimerService, CaptureAliveActivity::class.java).apply {
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                        }
+                                        startActivity(intent)
                                     }
-                                } else {
-                                    if (params.x + cardWidth / 2 >= screenWidth / 2) {
-                                        params.x = screenWidth - circleSize - (12 * density).toInt()
+                                    "open_app" -> {
+                                        val intent = Intent(this@FloatingTimerService, MainActivity::class.java).apply {
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                        }
+                                        startActivity(intent)
+                                    }
+                                    "toggle_session" -> {
+                                        val p = getSharedPreferences(NoteKarWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
+                                        val m = p.getString(NoteKarWidgetProvider.KEY_MODE, "two-way") ?: "two-way"
+                                        val nextAct = p.getString(NoteKarWidgetProvider.KEY_NEXT_ACTION, "in") ?: "in"
+                                        val logType = if (m == "two-way") nextAct else "single"
+                                        NoteKarWidgetProvider.performBackgroundLog(applicationContext, type = logType, note = "")
+                                        refreshView()
+                                    }
+                                    else -> {
+                                        isExpanded = !isExpanded
+                                        cardContainer?.visibility = if (isExpanded) View.VISIBLE else View.GONE
+                                        val screenWidth = resources.displayMetrics.widthPixels
+                                        val screenHeight = resources.displayMetrics.heightPixels
+                                        val approxCardHeight = (320 * density).toInt()
+                                        if (isExpanded) {
+                                            if (params.x + cardWidth > screenWidth - (12 * density).toInt()) {
+                                                params.x = (screenWidth - cardWidth - (12 * density).toInt()).coerceAtLeast((12 * density).toInt())
+                                            }
+                                            if (params.y + approxCardHeight > screenHeight - (20 * density).toInt()) {
+                                                params.y = (screenHeight - approxCardHeight - (20 * density).toInt()).coerceAtLeast((40 * density).toInt())
+                                            }
+                                        } else {
+                                            val curW = (circleContainer?.width ?: circleSize).coerceAtLeast(circleSize)
+                                            if (params.x + cardWidth / 2 >= screenWidth / 2) {
+                                                params.x = screenWidth - curW - (12 * density).toInt()
+                                            }
+                                        }
+                                        windowManager?.updateViewLayout(floatingView, params)
                                     }
                                 }
-                                windowManager?.updateViewLayout(floatingView, params)
                             }
                             pendingSingleTap?.let { tapHandler.postDelayed(it, 240) }
                         }
                     } else {
-                        // Magnetic edge snapping
+                        // Magnetic edge snapping with overshoot spring physics
                         val screenWidth = resources.displayMetrics.widthPixels
-                        val currentWidth = if (isExpanded) cardWidth else circleSize
+                        val curW = (circleContainer?.width ?: circleSize).coerceAtLeast(circleSize)
+                        val currentWidth = if (isExpanded) cardWidth else curW
                         val targetX = NkBubblePhysics.computeEdgeSnapX(
                             currentX = params.x.toFloat(),
                             screenWidth = screenWidth,
                             bubbleWidth = currentWidth,
                             edgeMarginPx = (12 * density).toInt()
-                        ).toInt()
-                        android.animation.ValueAnimator.ofInt(params.x, targetX).apply {
-                            duration = 220
-                            interpolator = android.view.animation.DecelerateInterpolator()
-                            addUpdateListener { va ->
-                                if (floatingView?.isAttachedToWindow == true) {
-                                    params.x = va.animatedValue as Int
-                                    windowManager?.updateViewLayout(floatingView, params)
-                                }
+                        )
+                        NkBubblePhysics.animateSnapToEdge(params.x.toFloat(), targetX) { newX ->
+                            if (floatingView?.isAttachedToWindow == true) {
+                                params.x = newX.toInt()
+                                windowManager?.updateViewLayout(floatingView, params)
                             }
-                            start()
                         }
                     }
                     true
@@ -1137,7 +1251,7 @@ class FloatingTimerService : Service() {
         val screenWidth = resources.displayMetrics.widthPixels
         val density = resources.displayMetrics.density
         val edgeTouchWidth = (32 * density).toInt()
-        val circleSize = (62 * density).toInt()
+        val circleSize = getBubbleDiameterPx(density)
 
         isExpanded = false
         cardContainer?.visibility = View.GONE
@@ -1155,16 +1269,11 @@ class FloatingTimerService : Service() {
         edgeLineTouchWrapper?.visibility = View.VISIBLE
 
         if (animate) {
-            android.animation.ValueAnimator.ofInt(params.x, targetX).apply {
-                duration = 200
-                interpolator = DecelerateInterpolator()
-                addUpdateListener { va ->
-                    if (floatingView?.isAttachedToWindow == true) {
-                        params.x = va.animatedValue as Int
-                        windowManager?.updateViewLayout(floatingView, params)
-                    }
+            NkBubblePhysics.animateSnapToEdge(params.x.toFloat(), targetX.toFloat()) { newX ->
+                if (floatingView?.isAttachedToWindow == true) {
+                    params.x = newX.toInt()
+                    windowManager?.updateViewLayout(floatingView, params)
                 }
-                start()
             }
         } else {
             params.x = targetX
@@ -1176,7 +1285,7 @@ class FloatingTimerService : Service() {
         val params = windowLayoutParams ?: return
         val screenWidth = resources.displayMetrics.widthPixels
         val density = resources.displayMetrics.density
-        val circleSize = (62 * density).toInt()
+        val circleSize = getBubbleDiameterPx(density)
 
         isDocked = false
         val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
@@ -1192,7 +1301,8 @@ class FloatingTimerService : Service() {
         }
 
         if (animate) {
-            android.animation.ValueAnimator.ofInt(params.x, targetX).apply {
+            undockAnimator?.cancel()
+            undockAnimator = android.animation.ValueAnimator.ofInt(params.x, targetX).apply {
                 duration = 220
                 interpolator = OvershootInterpolator(1.2f)
                 addUpdateListener { va ->
@@ -1329,6 +1439,9 @@ class FloatingTimerService : Service() {
 
     fun refreshView() {
         val density = resources.displayMetrics.density
+        applyEdgeAndBubblePreferences(density)
+        val orbSize = getBubbleDiameterPx(density)
+
         val prefs = getSharedPreferences(NoteKarWidgetProvider.PREFS_NAME, Context.MODE_PRIVATE)
         val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         val mode = prefs.getString(NoteKarWidgetProvider.KEY_MODE, null)
@@ -1370,14 +1483,30 @@ class FloatingTimerService : Service() {
             val base = SystemClock.elapsedRealtime() - elapsed
 
             if (isPaused) {
-                // Circle UI - Paused State (Amber / Stopped)
-                circleBg?.setColor(Color.parseColor("#F218150A"))
-                circleBg?.setStroke((2.2 * density).toInt(), Color.parseColor("#FFFF9F0A"))
+                // Dynamic Island Pill - Paused State (Amber)
+                dotPulseAnimator?.cancel()
+                circleStatusDot?.alpha = 1f
+                (circleStatusDot?.background as? GradientDrawable)?.setColor(Color.parseColor("#FFFF9F0A"))
+                (circleStatusDot?.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                    marginStart = 0
+                    marginEnd = (6 * density).toInt()
+                }
+                circleStatusDot?.visibility = View.VISIBLE
+                circleIconView?.visibility = View.GONE
+                val pillHeight = (orbSize * 0.78f).toInt().coerceAtLeast((40 * density).toInt())
+                circleContainer?.layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    pillHeight
+                )
+                circleContainer?.setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
+                circleBg?.setColor(Color.parseColor("#EB18150A"))
+                circleBg?.setStroke((1.5 * density).toInt(), Color.parseColor("#FFFF9F0A"))
                 circleChronometer?.stop()
                 circleChronometer?.visibility = View.GONE
                 circleTimeText?.visibility = View.VISIBLE
                 circleTimeText?.text = formatElapsed(elapsed)
                 circleTimeText?.setTextColor(Color.parseColor("#FFFF9F0A"))
+                circleSubText?.visibility = View.VISIBLE
                 circleSubText?.text = "PAUSED"
                 circleSubText?.setTextColor(Color.parseColor("#FFFF9F0A"))
 
@@ -1397,16 +1526,43 @@ class FloatingTimerService : Service() {
                 cardStatusLabel?.setTextColor(Color.parseColor("#FFFF9F0A"))
                 cardPauseResumeAction?.text = "▶ Resume"
             } else {
-                // Circle UI - Active Running State (Green / Live Chronometer)
-                circleBg?.setColor(Color.parseColor("#F20B130E"))
-                circleBg?.setStroke((2.2 * density).toInt(), Color.parseColor("#FF30D158"))
+                // Dynamic Island Pill - Active Running State (Emerald pulsing dot + live Chronometer)
+                (circleStatusDot?.background as? GradientDrawable)?.setColor(Color.parseColor("#FF30D158"))
+                (circleStatusDot?.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                    marginStart = 0
+                    marginEnd = (6 * density).toInt()
+                }
+                circleStatusDot?.visibility = View.VISIBLE
+                if (dotPulseAnimator == null) {
+                    dotPulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
+                        circleStatusDot,
+                        PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.3f)
+                    ).apply {
+                        duration = 900L
+                        repeatMode = ValueAnimator.REVERSE
+                        repeatCount = ValueAnimator.INFINITE
+                    }
+                }
+                if (dotPulseAnimator?.isRunning != true) {
+                    dotPulseAnimator?.start()
+                }
+                circleIconView?.visibility = View.GONE
+                val pillHeight = (orbSize * 0.78f).toInt().coerceAtLeast((40 * density).toInt())
+                circleContainer?.layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    pillHeight
+                )
+                circleContainer?.setPadding((14 * density).toInt(), 0, (14 * density).toInt(), 0)
+                circleBg?.setColor(Color.parseColor("#EB0B140F"))
+                circleBg?.setStroke((1.5 * density).toInt(), Color.parseColor("#CC30D158"))
                 circleTimeText?.visibility = View.GONE
                 circleChronometer?.visibility = View.VISIBLE
                 circleChronometer?.base = base
                 circleChronometer?.start()
                 circleChronometer?.setTextColor(Color.WHITE)
-                circleSubText?.text = activeCategory.uppercase(Locale.ROOT)
-                circleSubText?.setTextColor(Color.parseColor("#B3FFFFFF"))
+                circleSubText?.visibility = View.VISIBLE
+                circleSubText?.text = activeCategory.uppercase(Locale.ROOT).take(8)
+                circleSubText?.setTextColor(Color.parseColor("#99FFFFFF"))
 
                 // Edge line styling - Active (Emerald Green)
                 edgeLineBg?.setColor(Color.parseColor("#E60B130E"))
@@ -1429,16 +1585,26 @@ class FloatingTimerService : Service() {
             cardPrimaryAction?.visibility = View.GONE
             cardActiveActionRow?.visibility = View.VISIBLE
         } else {
-            // Idle State (Red/Amber subtle border, mode glyph)
-            circleBg?.setColor(Color.parseColor("#F2151111"))
-            circleBg?.setStroke((2.2 * density).toInt(), Color.parseColor("#FFFF9F0A"))
+            // Dynamic Island Glass Orb - Idle State (Crisp NoteKar vector icon + subtle status dot)
+            dotPulseAnimator?.cancel()
+            circleStatusDot?.alpha = 1f
+            (circleStatusDot?.background as? GradientDrawable)?.setColor(
+                if (mode == "two-way") Color.parseColor("#FF30D158") else Color.parseColor("#FFFF9F0A")
+            )
+            (circleStatusDot?.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                marginStart = (2 * density).toInt()
+                marginEnd = 0
+            }
+            circleStatusDot?.visibility = View.VISIBLE
+            circleIconView?.visibility = View.VISIBLE
+            circleContainer?.layoutParams = LinearLayout.LayoutParams(orbSize, orbSize)
+            circleContainer?.setPadding(0, 0, 0, 0)
+            circleBg?.setColor(Color.parseColor("#E6101216"))
+            circleBg?.setStroke((1.4 * density).toInt(), Color.parseColor("#38FFFFFF"))
             circleChronometer?.stop()
             circleChronometer?.visibility = View.GONE
-            circleTimeText?.visibility = View.VISIBLE
-            circleTimeText?.text = if (mode == "two-way") "▶ IN" else "⚡ LOG"
-            circleTimeText?.setTextColor(Color.parseColor("#FFFF9F0A"))
-            circleSubText?.text = "IDLE"
-            circleSubText?.setTextColor(Color.parseColor("#FFFF453A"))
+            circleTimeText?.visibility = View.GONE
+            circleSubText?.visibility = View.GONE
 
             // Edge line styling - Idle (Subtle Slate / White)
             edgeLineBg?.setColor(Color.parseColor("#E6121418"))
@@ -1477,6 +1643,9 @@ class FloatingTimerService : Service() {
             }
         } catch (_: Exception) {}
         hideDismissTarget()
+        dotPulseAnimator?.cancel()
+        undockAnimator?.cancel()
+        undockAnimator = null
         tapHandler.removeCallbacksAndMessages(null)
         pendingSingleTap = null
         circleChronometer?.stop()

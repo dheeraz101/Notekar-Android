@@ -32,6 +32,7 @@ void main() {
       'NotekarHaptics.save emits single vibration for out moments without delayed secondary burst',
       () async {
         NotekarHaptics.save('standard', 'out');
+        await Future.delayed(const Duration(milliseconds: 50));
         await pumpEventQueue();
 
         expect(hapticCalls.length, 1);

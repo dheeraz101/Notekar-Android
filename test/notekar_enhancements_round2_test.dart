@@ -383,7 +383,7 @@ void main() {
         );
 
         expect(find.text('Theme Style'), findsOneWidget);
-        expect(find.textContaining('Science'), findsOneWidget);
+        expect(find.textContaining('Classic'), findsOneWidget);
         expect(find.text('View All Milestones'), findsOneWidget);
         expect(find.textContaining('Explore 21 milestones'), findsOneWidget);
       },
@@ -413,7 +413,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('Clinical neuroscience terms'),
+        find.textContaining('Clinical neuroscience milestones'),
         findsOneWidget,
       );
     });
@@ -527,7 +527,7 @@ void main() {
   group('9. Accent Color Optical Carousel & Fluid Reservoir', () {
     test('kAccentColorPalette contains rich Apple-style color entries', () {
       expect(kAccentColorPalette.length, greaterThanOrEqualTo(10));
-      expect(kAccentColorPalette.any((c) => c.name == 'Sapphire'), isTrue);
+      expect(kAccentColorPalette.any((c) => c.name == 'System Blue'), isTrue);
       expect(kAccentColorPalette.any((c) => c.name == 'Emerald'), isTrue);
     });
 

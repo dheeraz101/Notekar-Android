@@ -76,20 +76,8 @@ class UnlockReceiver : BroadcastReceiver() {
             return
         }
 
-        val channelId = CHANNEL_ID
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                "Quick Log on Unlock",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Interactive prompt to quickly log notes or checkpoints upon unlocking device"
-                enableVibration(true)
-                setShowBadge(false)
-                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
-            }
-            manager.createNotificationChannel(channel)
-        }
+        val channelId = NotificationConsistencyManager.CHANNEL_QUICK_LOG
+        NotificationConsistencyManager.setupChannels(context)
 
         // Tap content -> Open main app
         val contentIntent = Intent(context, MainActivity::class.java).apply {
@@ -141,10 +129,23 @@ class UnlockReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val customView = android.widget.RemoteViews(
+            context.packageName,
+            R.layout.notekar_ios27_notification
+        ).apply {
+            setTextViewText(R.id.nk_notif_pill, "QUICK LOG")
+            setTextViewText(R.id.nk_notif_title, "NoteKar • Quick Log")
+            setTextViewText(R.id.nk_notif_body, "Ready to log a note, habit checkpoint, or session?")
+            setViewVisibility(R.id.nk_notif_chronometer, android.view.View.GONE)
+        }
+
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_notekar)
             .setContentTitle("NoteKar • Quick Log")
             .setContentText("Ready to log a note, habit checkpoint, or session?")
+            .setCustomContentView(customView)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setColorized(false)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)

@@ -15,6 +15,7 @@ import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/utils/moment_repository.dart';
 import 'package:notekar/widgets/apple_hig_action_sheet.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/ios_emoji_text.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 import 'package:notekar/widgets/timeline_consolidated_card.dart';
@@ -236,13 +237,12 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
             widget.onEntriesMerged?.call();
 
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'Entries merged into a session!'.localized(context),
-                  ),
-                  duration: const Duration(seconds: 2),
-                ),
+              NkToast.show(
+                context,
+                p: widget.p,
+                message: 'Entries merged into a session!'.localized(context),
+                tone: NkToastTone.success,
+                duration: const Duration(seconds: 2),
               );
             }
           },
@@ -269,7 +269,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
         if (widget.onEditNote != null)
           AppleHigActionItem(
             title: hasNote ? 'Edit Note' : 'Add Note',
-            icon: hasNote ? Icons.edit_rounded : Icons.add_comment_rounded,
+            icon: hasNote ? NkIcons.edit : CupertinoIcons.chat_bubble_text,
             color: widget.p.accent,
             onTap: () {
               widget.onEditNote!(moment);
@@ -279,7 +279,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
           title: _selectedMoments.any((m) => m.id == moment.id)
               ? 'Deselect Moment'
               : 'Select for Merge / Duration',
-          icon: Icons.merge_type_rounded,
+          icon: CupertinoIcons.arrow_merge,
           color: widget.p.accent,
           onTap: () {
             _handleCardTap(moment);
@@ -288,7 +288,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
         if (widget.onDelete != null)
           AppleHigActionItem(
             title: 'Delete Moment',
-            icon: Icons.delete_rounded,
+            icon: NkIcons.delete,
             isDestructive: true,
             onTap: () {
               _confirmDeleteMoment(moment);
@@ -299,26 +299,29 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
   }
 
   void _confirmDeleteMoment(Moment moment) {
-    showCupertinoDialog<void>(
+    showNkDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Delete Moment?'.localized(context)),
-        content: Text(
-          'Are you sure you want to delete this moment? This cannot be undone.'
-              .localized(context),
-        ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Delete Moment?'.localized(context),
+        message:
+            'Are you sure you want to delete this moment? This cannot be undone.'
+                .localized(context),
         actions: [
-          CupertinoDialogAction(
+          NkButton.ghost(
+            p: widget.p,
+            label: 'Cancel'.localized(context),
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel'.localized(context)),
+            isPill: true,
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Delete'.localized(context),
             onPressed: () {
               Navigator.pop(ctx);
               widget.onDelete?.call(moment);
             },
-            child: Text('Delete'.localized(context)),
+            isPill: true,
           ),
         ],
       ),
@@ -348,7 +351,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
         if (widget.onEditNote != null)
           AppleHigActionItem(
             title: hasNote ? 'Edit Note' : 'Add Note',
-            icon: hasNote ? Icons.edit_rounded : Icons.add_comment_rounded,
+            icon: hasNote ? NkIcons.edit : CupertinoIcons.chat_bubble_text,
             color: widget.p.accent,
             onTap: () {
               widget.onEditNote!(noteMoment);
@@ -357,7 +360,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
         if (session.isOngoing && widget.onEndLiveSession != null)
           AppleHigActionItem(
             title: 'Stop Live Session',
-            icon: Icons.stop_circle_rounded,
+            icon: CupertinoIcons.stop_circle_fill,
             color: widget.p.red,
             onTap: () {
               HapticFeedback.heavyImpact();
@@ -370,7 +373,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
         if (widget.onDeleteSession != null)
           AppleHigActionItem(
             title: 'Delete Entire Session',
-            icon: Icons.delete_sweep_rounded,
+            icon: CupertinoIcons.trash_fill,
             isDestructive: true,
             onTap: () {
               _confirmDeleteSession(session);
@@ -379,7 +382,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
         if (widget.onDelete != null)
           AppleHigActionItem(
             title: 'Delete Moment Only',
-            icon: Icons.delete_outline_rounded,
+            icon: NkIcons.delete,
             isDestructive: true,
             onTap: () {
               _confirmDeleteMoment(noteMoment);
@@ -390,26 +393,29 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
   }
 
   void _confirmDeleteSession(TimelineSessionItem session) {
-    showCupertinoDialog<void>(
+    showNkDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text('Delete Entire Session?'.localized(context)),
-        content: Text(
-          'Are you sure you want to delete this complete session (${_formatDuration(session.duration)})? All paired moments will be removed.'
-              .localized(context),
-        ),
+      builder: (ctx) => NkAlertDialog(
+        p: widget.p,
+        title: 'Delete Entire Session?'.localized(context),
+        message:
+            'Are you sure you want to delete this complete session (${_formatDuration(session.duration)})? All paired moments will be removed.'
+                .localized(context),
         actions: [
-          CupertinoDialogAction(
+          NkButton.ghost(
+            p: widget.p,
+            label: 'Cancel'.localized(context),
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel'.localized(context)),
+            isPill: true,
           ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
+          NkButton.destructive(
+            p: widget.p,
+            label: 'Delete Session'.localized(context),
             onPressed: () {
               Navigator.pop(ctx);
               widget.onDeleteSession?.call(session);
             },
-            child: Text('Delete Session'.localized(context)),
+            isPill: true,
           ),
         ],
       ),
@@ -595,7 +601,9 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                       Text(
                         _formatDayLabel(d).substring(0, 3).toUpperCase(),
                         style: TextStyle(
-                          color: isSelected ? Colors.white : widget.p.text3,
+                          color: isSelected
+                              ? widget.p.onAccent
+                              : widget.p.text3,
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.3,
@@ -605,7 +613,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                       Text(
                         '${d.day}',
                         style: TextStyle(
-                          color: isSelected ? Colors.white : widget.p.text,
+                          color: isSelected ? widget.p.onAccent : widget.p.text,
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           fontFeatures: const [FontFeature.tabularFigures()],
@@ -640,10 +648,8 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                 if (widget.onOpenInsights != null) {
                   widget.onOpenInsights!(currentSection);
                 } else {
-                  showModalBottomSheet<void>(
+                  AppSheet.show<void>(
                     context: context,
-                    backgroundColor: Colors.transparent,
-                    isScrollControlled: true,
                     builder: (_) => DayDetailSheet(
                       p: widget.p,
                       section: currentSection,
@@ -666,11 +672,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.calendar_today_rounded,
-                    size: 18,
-                    color: widget.p.accent,
-                  ),
+                  Icon(NkIcons.calendar, size: 18, color: widget.p.accent),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -726,7 +728,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.stop_circle_rounded,
+                              CupertinoIcons.stop_circle_fill,
                               size: 13,
                               color: widget.p.red,
                             ),
@@ -767,7 +769,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                           ),
                           const SizedBox(width: 3),
                           Icon(
-                            Icons.chevron_right_rounded,
+                            NkIcons.chevronRight,
                             size: 12,
                             color: widget.p.accent,
                           ),
@@ -844,7 +846,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.timer_outlined,
+                              NkIcons.timer,
                               size: 13,
                               color: widget.p.accent,
                             ),
@@ -886,7 +888,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.merge_type_rounded,
+                              CupertinoIcons.arrow_merge,
                               size: 13,
                               color: widget.p.green,
                             ),
@@ -924,7 +926,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                       ),
                     ),
                     child: Icon(
-                      Icons.close_rounded,
+                      NkIcons.close,
                       size: 15,
                       color: widget.p.accent,
                     ),
@@ -955,7 +957,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.bedtime_rounded,
+                        NkIcons.moon,
                         size: 44,
                         color: widget.p.text3.withValues(alpha: 0.4),
                       ),
@@ -977,7 +979,10 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                       ),
                       if (widget.onOpenManualEntry != null) ...[
                         const SizedBox(height: 16),
-                        FilledButton.tonal(
+                        NkButton.secondary(
+                          p: widget.p,
+                          label: 'Add Log for this Day'.localized(context),
+                          isPill: true,
                           onPressed: () {
                             HapticFeedback.lightImpact();
                             widget.onOpenManualEntry?.call(
@@ -990,9 +995,6 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                               ),
                             );
                           },
-                          child: Text(
-                            'Add Log for this Day'.localized(context),
-                          ),
                         ),
                       ],
                     ],
@@ -1100,7 +1102,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.filter_list_rounded,
+              NkIcons.filter,
               size: 40,
               color: widget.p.text3.withValues(alpha: 0.4),
             ),
@@ -1114,7 +1116,10 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
               ),
             ),
             const SizedBox(height: 12),
-            FilledButton.tonal(
+            NkButton.secondary(
+              p: widget.p,
+              label: 'Reset Filter'.localized(context),
+              isPill: true,
               onPressed: () {
                 HapticFeedback.lightImpact();
                 setState(
@@ -1122,7 +1127,6 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                 );
                 widget.onFilterChanged?.call(const TimelineFilterCriteria());
               },
-              child: Text('Reset Filter'.localized(context)),
             ),
           ],
         ),
@@ -1189,7 +1193,7 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
 
     return ListView.builder(
       key: const PageStorageKey<String>('history_calendar_list_view'),
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       itemCount: filteredItems.length,
       itemBuilder: (ctx, idx) {
         final it = filteredItems[idx];
@@ -1200,468 +1204,468 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
           final isSelected = _selectedMoments.any(
             (m) => m.id == it.noteMoment.id,
           );
-          final cardColor = isSelected
-              ? widget.p.surface3
-              : (widget.rainbowCards
-                    ? Color.alphaBlend(
-                        meta.color.withValues(alpha: 0.12),
-                        widget.p.surface2,
-                      )
-                    : widget.p.surface2);
           final isEnding =
               _endingSessionIds.contains(it.inMoment.id) ||
               (widget.endingSessionIds?.contains(it.inMoment.id) ?? false);
           final isOngoing = it.isOngoing && !isEnding;
-          final borderColor = isSelected
-              ? widget.p.accent
-              : (isOngoing
-                    ? widget.p.green.withValues(alpha: 0.45)
-                    : (widget.rainbowCards
-                          ? ((cat.toLowerCase() == 'rest' ||
-                                    cat.toLowerCase() == 'recovery')
-                                ? widget.p.border.withValues(alpha: 0.5)
-                                : meta.color.withValues(alpha: 0.45))
-                          : widget.p.border.withValues(alpha: 0.5)));
-          final borderWidth = (isSelected || isOngoing) ? 1.8 : 1.0;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: GestureDetector(
               onTap: () => _handleCardTap(it.noteMoment),
               onLongPress: () => _showSessionContextMenu(it),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: borderColor, width: borderWidth),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: meta.color.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(meta.icon, size: 12, color: meta.color),
-                              const SizedBox(width: 4),
-                              Text(
-                                cat,
-                                style: TextStyle(
-                                  color: meta.color,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        () {
-                          final matchingGoal = _findMatchingGoal(it);
-                          if (matchingGoal == null) {
-                            return const SizedBox.shrink();
-                          }
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 6),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: widget.p.accent.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color: widget.p.accent.withValues(
-                                    alpha: 0.35,
-                                  ),
-                                  width: 0.6,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.flag_rounded,
-                                    size: 11,
-                                    color: widget.p.accent,
-                                  ),
-                                  const SizedBox(width: 3.5),
-                                  Text(
-                                    matchingGoal.title,
-                                    style: TextStyle(
-                                      color: widget.p.accent,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }(),
-                        if (it.isOngoing && !isEnding) ...[
-                          const SizedBox(width: 8),
+              child: TimelineCardShell(
+                p: widget.p,
+                accentColor: meta.color,
+                rainbowCards: widget.rainbowCards,
+                selected: isSelected,
+                isOngoing: isOngoing,
+                radius: NkTokens.radii.cardGroupedVal,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 2.5,
+                              horizontal: 8,
+                              vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: widget.p.green.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: widget.p.green.withValues(alpha: 0.4),
-                                width: 0.8,
-                              ),
+                              color: meta.color.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Container(
-                                  width: 5,
-                                  height: 5,
-                                  decoration: BoxDecoration(
-                                    color: widget.p.green,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
+                                Icon(meta.icon, size: 12, color: meta.color),
                                 const SizedBox(width: 4),
-                                const Text(
-                                  'LIVE',
+                                Text(
+                                  cat,
                                   style: TextStyle(
-                                    color: Colors.green,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
+                                    color: meta.color,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          if (widget.onEndLiveSession != null) ...[
-                            const SizedBox(width: 6),
-                            PressableScale(
-                              onTap: () {
-                                HapticFeedback.mediumImpact();
-                                setState(() {
-                                  _endingSessionIds.add(it.inMoment.id);
-                                });
-                                widget.onEndLiveSession!(it);
-                              },
+                          () {
+                            final matchingGoal = _findMatchingGoal(it);
+                            if (matchingGoal == null) {
+                              return const SizedBox.shrink();
+                            }
+                            return Padding(
+                              padding: const EdgeInsets.only(left: 6),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 7,
-                                  vertical: 2.5,
+                                  vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: widget.p.red.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(999),
+                                  color: widget.p.accent.withValues(
+                                    alpha: 0.14,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: widget.p.red.withValues(alpha: 0.4),
-                                    width: 0.8,
+                                    color: widget.p.accent.withValues(
+                                      alpha: 0.35,
+                                    ),
+                                    width: 0.6,
                                   ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
-                                      Icons.stop_circle_rounded,
+                                      NkIcons.flagFill,
                                       size: 11,
-                                      color: widget.p.red,
+                                      color: widget.p.accent,
                                     ),
-                                    const SizedBox(width: 3),
+                                    const SizedBox(width: 3.5),
                                     Text(
-                                      'End'.localized(context),
+                                      matchingGoal.title,
                                       style: TextStyle(
-                                        color: widget.p.red,
-                                        fontSize: 9.5,
+                                        color: widget.p.accent,
+                                        fontSize: 10.5,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
-                            ),
-                          ],
-                        ],
-                        const Spacer(),
-                        Text(
-                          _formatDuration(it.duration),
-                          style: TextStyle(
-                            color: widget.p.green,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.schedule_rounded,
-                          size: 13,
-                          color: widget.p.text3,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          '${timeOnly(it.startTimestamp)} → ${it.endTimestamp != null ? timeOnly(it.endTimestamp!) : "Live"}',
-                          style: TextStyle(
-                            color: widget.p.text2,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (it.note.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: PressableScale(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                final noteIdx = dayNoteTimelineItems.indexOf(
-                                  it,
-                                );
-                                NotePreviewSheet.show(
-                                  context,
-                                  p: widget.p,
-                                  note: it.note,
-                                  title:
-                                      it.category ??
-                                      'Session Note'.localized(context),
-                                  category: it.category,
-                                  dateStr: formatMomentDateTime(
-                                    it.startTimestamp,
-                                  ),
-                                  imagePath: it.noteMoment.imagePath,
-                                  voicePath: it.noteMoment.voicePath,
-                                  voiceDurationMs:
-                                      it.noteMoment.voiceDurationMs,
-                                  voicePaths: it.noteMoment.voicePaths,
-                                  items: dayPreviewItems,
-                                  initialIndex: noteIdx >= 0 ? noteIdx : 0,
-                                  onEdit: widget.onEditNote != null
-                                      ? () => widget.onEditNote!(it.noteMoment)
-                                      : null,
-                                );
-                              },
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: widget.p.surface3.withValues(
-                                    alpha: 0.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: IosEmojiText(
-                                  it.note,
-                                  maxLines:
-                                      _expandedNoteIds.contains(
-                                        it.noteMoment.id,
-                                      )
-                                      ? null
-                                      : 2,
-                                  overflow:
-                                      _expandedNoteIds.contains(
-                                        it.noteMoment.id,
-                                      )
-                                      ? TextOverflow.visible
-                                      : TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: widget.p.text,
-                                    fontSize: 12,
-                                    height: 1.3,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() {
-                                if (_expandedNoteIds.contains(
-                                  it.noteMoment.id,
-                                )) {
-                                  _expandedNoteIds.remove(it.noteMoment.id);
-                                } else {
-                                  _expandedNoteIds.add(it.noteMoment.id);
-                                }
-                              });
-                            },
-                            child: Padding(
+                            );
+                          }(),
+                          if (it.isOngoing && !isEnding) ...[
+                            const SizedBox(width: 8),
+                            Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 6,
+                                horizontal: 7,
+                                vertical: 2.5,
                               ),
-                              child: Icon(
-                                _expandedNoteIds.contains(it.noteMoment.id)
-                                    ? Icons.keyboard_arrow_up_rounded
-                                    : Icons.keyboard_arrow_down_rounded,
-                                size: 19,
-                                color: widget.p.text3,
+                              decoration: BoxDecoration(
+                                color: widget.p.green.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: widget.p.green.withValues(alpha: 0.4),
+                                  width: 0.8,
+                                ),
                               ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 5,
+                                    height: 5,
+                                    decoration: BoxDecoration(
+                                      color: widget.p.green,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Text(
+                                    'LIVE',
+                                    style: TextStyle(
+                                      color: Colors.green,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (widget.onEndLiveSession != null) ...[
+                              const SizedBox(width: 6),
+                              PressableScale(
+                                onTap: () {
+                                  HapticFeedback.mediumImpact();
+                                  setState(() {
+                                    _endingSessionIds.add(it.inMoment.id);
+                                  });
+                                  widget.onEndLiveSession!(it);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: widget.p.red.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(
+                                      color: widget.p.red.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        CupertinoIcons.stop_circle_fill,
+                                        size: 11,
+                                        color: widget.p.red,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      Text(
+                                        'End'.localized(context),
+                                        style: TextStyle(
+                                          color: widget.p.red,
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                          const Spacer(),
+                          Text(
+                            _formatDuration(it.duration),
+                            style: TextStyle(
+                              color: widget.p.green,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ],
-                    // Combined collapsed voice & photo pills on same line
-                    if (_isMomentVoiceCollapsed(it.noteMoment.id) &&
-                        _isMomentImageCollapsed(it.noteMoment.id) &&
-                        it.noteMoment.voicePaths.isNotEmpty &&
-                        it.noteMoment.imagePath != null &&
-                        it.noteMoment.imagePath!.trim().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 5.0),
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            TimelineVoicePlayerPill.buildCollapsedPill(
-                              p: widget.p,
-                              count: it.noteMoment.voicePaths.length,
-                              onToggleCollapse: () =>
-                                  _toggleMomentVoiceCollapse(it.noteMoment.id),
-                              compact: true,
-                            ),
-                            TimelineMediaAttachmentCard.buildCollapsedPill(
-                              p: widget.p,
-                              imagePath: it.noteMoment.imagePath,
-                              onToggleCollapse: () =>
-                                  _toggleMomentImageCollapse(it.noteMoment.id),
-                              compact: true,
-                            ),
-                          ],
-                        ),
-                      )
-                    else ...[
-                      if (_isMomentVoiceCollapsed(it.noteMoment.id) &&
-                          it.noteMoment.voicePaths.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5.0),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: TimelineVoicePlayerPill.buildCollapsedPill(
-                              p: widget.p,
-                              count: it.noteMoment.voicePaths.length,
-                              onToggleCollapse: () =>
-                                  _toggleMomentVoiceCollapse(it.noteMoment.id),
-                              compact: true,
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(
+                            NkIcons.history,
+                            size: 13,
+                            color: widget.p.text3,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            '${timeOnly(it.startTimestamp)} → ${it.endTimestamp != null ? timeOnly(it.endTimestamp!) : "Live"}',
+                            style: TextStyle(
+                              color: widget.p.text2,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
-                        )
-                      else if (it.noteMoment.voicePaths.isNotEmpty)
-                        Column(
+                        ],
+                      ),
+                      if (it.note.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 5.0,
-                                bottom: 2.0,
-                              ),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: PressableScale(
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    _toggleMomentVoiceCollapse(
-                                      it.noteMoment.id,
-                                    );
-                                  },
-                                  child: Container(
-                                    height: 26,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
+                            Expanded(
+                              child: PressableScale(
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  final noteIdx = dayNoteTimelineItems.indexOf(
+                                    it,
+                                  );
+                                  NotePreviewSheet.show(
+                                    context,
+                                    p: widget.p,
+                                    note: it.note,
+                                    title:
+                                        it.category ??
+                                        'Session Note'.localized(context),
+                                    category: it.category,
+                                    dateStr: formatMomentDateTime(
+                                      it.startTimestamp,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: widget.p.surface3.withValues(
-                                        alpha: 0.55,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: widget.p.border.withValues(
-                                          alpha: 0.45,
-                                        ),
-                                        width: 0.8,
-                                      ),
+                                    imagePath: it.noteMoment.imagePath,
+                                    voicePath: it.noteMoment.voicePath,
+                                    voiceDurationMs:
+                                        it.noteMoment.voiceDurationMs,
+                                    voicePaths: it.noteMoment.voicePaths,
+                                    items: dayPreviewItems,
+                                    initialIndex: noteIdx >= 0 ? noteIdx : 0,
+                                    onEdit: widget.onEditNote != null
+                                        ? () =>
+                                              widget.onEditNote!(it.noteMoment)
+                                        : null,
+                                  );
+                                },
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: widget.p.surface3.withValues(
+                                      alpha: 0.5,
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.mic_fill,
-                                          size: 12,
-                                          color: widget.p.accent,
-                                        ),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          '${it.noteMoment.voicePaths.length} Voice Memo${it.noteMoment.voicePaths.length > 1 ? "s" : ""}',
-                                          style: TextStyle(
-                                            color: widget.p.text2,
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Icon(
-                                          CupertinoIcons.chevron_up,
-                                          size: 10,
-                                          color: widget.p.text3,
-                                        ),
-                                      ],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: IosEmojiText(
+                                    it.note,
+                                    maxLines:
+                                        _expandedNoteIds.contains(
+                                          it.noteMoment.id,
+                                        )
+                                        ? null
+                                        : 2,
+                                    overflow:
+                                        _expandedNoteIds.contains(
+                                          it.noteMoment.id,
+                                        )
+                                        ? TextOverflow.visible
+                                        : TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: widget.p.text,
+                                      fontSize: 12,
+                                      height: 1.3,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
-                            for (final vp in it.noteMoment.voicePaths) ...[
-                              const SizedBox(height: 5),
-                              TimelineVoicePlayerPill(
-                                p: widget.p,
-                                voicePath: vp,
-                                durationMs: it.noteMoment.voiceDurationMs ?? 0,
+                            const SizedBox(width: 4),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() {
+                                  if (_expandedNoteIds.contains(
+                                    it.noteMoment.id,
+                                  )) {
+                                    _expandedNoteIds.remove(it.noteMoment.id);
+                                  } else {
+                                    _expandedNoteIds.add(it.noteMoment.id);
+                                  }
+                                });
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 6,
+                                ),
+                                child: Icon(
+                                  _expandedNoteIds.contains(it.noteMoment.id)
+                                      ? CupertinoIcons.chevron_up
+                                      : CupertinoIcons.chevron_down,
+                                  size: 19,
+                                  color: widget.p.text3,
+                                ),
                               ),
-                            ],
+                            ),
                           ],
                         ),
-                      if (it.noteMoment.imagePath != null) ...[
-                        const SizedBox(height: 6),
-                        TimelineMediaAttachmentCard(
-                          p: widget.p,
-                          imagePath: it.noteMoment.imagePath!,
-                          isCollapsed: _isMomentImageCollapsed(
-                            it.noteMoment.id,
+                      ],
+                      // Combined collapsed voice & photo pills on same line
+                      if (_isMomentVoiceCollapsed(it.noteMoment.id) &&
+                          _isMomentImageCollapsed(it.noteMoment.id) &&
+                          it.noteMoment.voicePaths.isNotEmpty &&
+                          it.noteMoment.imagePath != null &&
+                          it.noteMoment.imagePath!.trim().isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5.0),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              TimelineVoicePlayerPill.buildCollapsedPill(
+                                p: widget.p,
+                                count: it.noteMoment.voicePaths.length,
+                                onToggleCollapse: () =>
+                                    _toggleMomentVoiceCollapse(
+                                      it.noteMoment.id,
+                                    ),
+                                compact: true,
+                              ),
+                              TimelineMediaAttachmentCard.buildCollapsedPill(
+                                p: widget.p,
+                                imagePath: it.noteMoment.imagePath,
+                                onToggleCollapse: () =>
+                                    _toggleMomentImageCollapse(
+                                      it.noteMoment.id,
+                                    ),
+                                compact: true,
+                              ),
+                            ],
                           ),
-                          onToggleCollapse: () =>
-                              _toggleMomentImageCollapse(it.noteMoment.id),
-                        ),
+                        )
+                      else ...[
+                        if (_isMomentVoiceCollapsed(it.noteMoment.id) &&
+                            it.noteMoment.voicePaths.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5.0),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: TimelineVoicePlayerPill.buildCollapsedPill(
+                                p: widget.p,
+                                count: it.noteMoment.voicePaths.length,
+                                onToggleCollapse: () =>
+                                    _toggleMomentVoiceCollapse(
+                                      it.noteMoment.id,
+                                    ),
+                                compact: true,
+                              ),
+                            ),
+                          )
+                        else if (it.noteMoment.voicePaths.isNotEmpty)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: 5.0,
+                                  bottom: 2.0,
+                                ),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: PressableScale(
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      _toggleMomentVoiceCollapse(
+                                        it.noteMoment.id,
+                                      );
+                                    },
+                                    child: Container(
+                                      height: 26,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: widget.p.surface3.withValues(
+                                          alpha: 0.55,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: widget.p.border.withValues(
+                                            alpha: 0.45,
+                                          ),
+                                          width: 0.8,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            CupertinoIcons.mic_fill,
+                                            size: 12,
+                                            color: widget.p.accent,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            '${it.noteMoment.voicePaths.length} Voice Memo${it.noteMoment.voicePaths.length > 1 ? "s" : ""}',
+                                            style: TextStyle(
+                                              color: widget.p.text2,
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            CupertinoIcons.chevron_up,
+                                            size: 10,
+                                            color: widget.p.text3,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              for (final vp in it.noteMoment.voicePaths) ...[
+                                const SizedBox(height: 5),
+                                TimelineVoicePlayerPill(
+                                  p: widget.p,
+                                  voicePath: vp,
+                                  durationMs:
+                                      it.noteMoment.voiceDurationMs ?? 0,
+                                ),
+                              ],
+                            ],
+                          ),
+                        if (it.noteMoment.imagePath != null) ...[
+                          const SizedBox(height: 6),
+                          TimelineMediaAttachmentCard(
+                            p: widget.p,
+                            imagePath: it.noteMoment.imagePath!,
+                            isCollapsed: _isMomentImageCollapsed(
+                              it.noteMoment.id,
+                            ),
+                            onToggleCollapse: () =>
+                                _toggleMomentImageCollapse(it.noteMoment.id),
+                          ),
+                        ],
                       ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -1683,20 +1687,6 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
           final cat = it.category ?? 'Moment';
           final meta = getCategoryMeta(cat, widget.p);
           final isSelected = _selectedMoments.any((m) => m.id == it.moment.id);
-          final cardColor = isSelected
-              ? widget.p.surface3
-              : (widget.rainbowCards
-                    ? Color.alphaBlend(
-                        meta.color.withValues(alpha: 0.12),
-                        widget.p.surface2,
-                      )
-                    : widget.p.surface2);
-          final borderColor = isSelected
-              ? widget.p.accent
-              : (widget.rainbowCards
-                    ? meta.color.withValues(alpha: 0.4)
-                    : widget.p.border.withValues(alpha: 0.5));
-          final borderWidth = isSelected ? 1.8 : 1.0;
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -1712,379 +1702,383 @@ class _HistoryCalendarViewState extends State<HistoryCalendarView> {
                       }
                     }
                   : () => _showMomentContextMenu(it.moment),
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: borderColor, width: borderWidth),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        if (isGodMode)
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFFFD700),
-                              shape: BoxShape.circle,
-                            ),
-                            alignment: Alignment.center,
-                            child: const Text(
-                              'D',
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w900,
+              child: TimelineCardShell(
+                p: widget.p,
+                accentColor: isGodMode ? widget.p.orange : meta.color,
+                rainbowCards: widget.rainbowCards,
+                selected: isSelected,
+                radius: NkTokens.radii.cardGroupedVal,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          if (isGodMode)
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFFFD700),
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: const Text(
+                                'D',
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            )
+                          else
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: widget.p.accent.withValues(alpha: 0.15),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                meta.icon,
+                                size: 16,
+                                color: widget.p.accent,
                               ),
                             ),
-                          )
-                        else
-                          Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: widget.p.accent.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              meta.icon,
-                              size: 16,
-                              color: widget.p.accent,
-                            ),
-                          ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: isGodMode
-                              ? Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      timeOnly(it.primaryTimestamp),
-                                      style: TextStyle(
-                                        color: widget.p.text,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: isGodMode
+                                ? Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        timeOnly(it.primaryTimestamp),
+                                        style: TextStyle(
+                                          color: widget.p.text,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Access granted',
-                                      style: TextStyle(
-                                        color: widget.p.text2,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                )
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      timeOnly(it.primaryTimestamp),
-                                      style: TextStyle(
-                                        color: widget.p.text,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                    if (it.note.isNotEmpty) ...[
                                       const SizedBox(height: 2),
-                                      PressableScale(
-                                        onTap: () {
-                                          HapticFeedback.selectionClick();
-                                          final noteIdx = dayNoteTimelineItems
-                                              .indexOf(it);
-                                          NotePreviewSheet.show(
-                                            context,
-                                            p: widget.p,
-                                            note: it.note,
-                                            title:
-                                                it.category ??
-                                                'Moment Note'.localized(
-                                                  context,
-                                                ),
-                                            category: it.category,
-                                            dateStr: formatMomentDateTime(
-                                              it.primaryTimestamp,
-                                            ),
-                                            imagePath: it.moment.imagePath,
-                                            voicePath: it.moment.voicePath,
-                                            voiceDurationMs:
-                                                it.moment.voiceDurationMs,
-                                            voicePaths: it.moment.voicePaths,
-                                            items: dayPreviewItems,
-                                            initialIndex: noteIdx >= 0
-                                                ? noteIdx
-                                                : 0,
-                                            onEdit: widget.onEditNote != null
-                                                ? () => widget.onEditNote!(
-                                                    it.moment,
-                                                  )
-                                                : null,
-                                          );
-                                        },
-                                        child: IosEmojiText(
-                                          it.note,
-                                          maxLines:
-                                              _expandedNoteIds.contains(
-                                                it.moment.id,
-                                              )
-                                              ? null
-                                              : 1,
-                                          overflow:
-                                              _expandedNoteIds.contains(
-                                                it.moment.id,
-                                              )
-                                              ? TextOverflow.visible
-                                              : TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: widget.p.text2,
-                                            fontSize: 11.5,
-                                            height: 1.35,
-                                          ),
+                                      Text(
+                                        'Access granted',
+                                        style: TextStyle(
+                                          color: widget.p.text2,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ],
-                                  ],
-                                ),
-                        ),
-                        if (!isGodMode) ...[
-                          () {
-                            final matchingGoal = _findMatchingGoal(it);
-                            if (matchingGoal == null) {
-                              return const SizedBox.shrink();
-                            }
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6.5,
-                                  vertical: 2.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: widget.p.accent.withValues(
-                                    alpha: 0.14,
+                                  )
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        timeOnly(it.primaryTimestamp),
+                                        style: TextStyle(
+                                          color: widget.p.text,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                      if (it.note.isNotEmpty) ...[
+                                        const SizedBox(height: 2),
+                                        PressableScale(
+                                          onTap: () {
+                                            HapticFeedback.selectionClick();
+                                            final noteIdx = dayNoteTimelineItems
+                                                .indexOf(it);
+                                            NotePreviewSheet.show(
+                                              context,
+                                              p: widget.p,
+                                              note: it.note,
+                                              title:
+                                                  it.category ??
+                                                  'Moment Note'.localized(
+                                                    context,
+                                                  ),
+                                              category: it.category,
+                                              dateStr: formatMomentDateTime(
+                                                it.primaryTimestamp,
+                                              ),
+                                              imagePath: it.moment.imagePath,
+                                              voicePath: it.moment.voicePath,
+                                              voiceDurationMs:
+                                                  it.moment.voiceDurationMs,
+                                              voicePaths: it.moment.voicePaths,
+                                              items: dayPreviewItems,
+                                              initialIndex: noteIdx >= 0
+                                                  ? noteIdx
+                                                  : 0,
+                                              onEdit: widget.onEditNote != null
+                                                  ? () => widget.onEditNote!(
+                                                      it.moment,
+                                                    )
+                                                  : null,
+                                            );
+                                          },
+                                          child: IosEmojiText(
+                                            it.note,
+                                            maxLines:
+                                                _expandedNoteIds.contains(
+                                                  it.moment.id,
+                                                )
+                                                ? null
+                                                : 1,
+                                            overflow:
+                                                _expandedNoteIds.contains(
+                                                  it.moment.id,
+                                                )
+                                                ? TextOverflow.visible
+                                                : TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: widget.p.text2,
+                                              fontSize: 11.5,
+                                              height: 1.35,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
                                   ),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
+                          ),
+                          if (!isGodMode) ...[
+                            () {
+                              final matchingGoal = _findMatchingGoal(it);
+                              if (matchingGoal == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6.5,
+                                    vertical: 2.5,
+                                  ),
+                                  decoration: BoxDecoration(
                                     color: widget.p.accent.withValues(
-                                      alpha: 0.35,
+                                      alpha: 0.14,
                                     ),
-                                    width: 0.6,
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: widget.p.accent.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                      width: 0.6,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        NkIcons.flagFill,
+                                        size: 10,
+                                        color: widget.p.accent,
+                                      ),
+                                      const SizedBox(width: 3.5),
+                                      Text(
+                                        matchingGoal.title,
+                                        style: TextStyle(
+                                          color: widget.p.accent,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.flag_rounded,
-                                      size: 10,
-                                      color: widget.p.accent,
-                                    ),
-                                    const SizedBox(width: 3.5),
-                                    Text(
-                                      matchingGoal.title,
-                                      style: TextStyle(
-                                        color: widget.p.accent,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w800,
+                              );
+                            }(),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  it.type.toUpperCase(),
+                                  style: TextStyle(
+                                    color: widget.p.text3,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                if (it.note.isNotEmpty) ...[
+                                  const SizedBox(height: 3),
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      setState(() {
+                                        if (_expandedNoteIds.contains(
+                                          it.moment.id,
+                                        )) {
+                                          _expandedNoteIds.remove(it.moment.id);
+                                        } else {
+                                          _expandedNoteIds.add(it.moment.id);
+                                        }
+                                      });
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: 1,
+                                        left: 6,
+                                        bottom: 2,
+                                      ),
+                                      child: Icon(
+                                        _expandedNoteIds.contains(it.moment.id)
+                                            ? CupertinoIcons.chevron_up
+                                            : CupertinoIcons.chevron_down,
+                                        size: 19,
+                                        color: widget.p.text2,
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }(),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisSize: MainAxisSize.min,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                      // Combined collapsed voice & photo pills on same line
+                      if (_isMomentVoiceCollapsed(it.moment.id) &&
+                          _isMomentImageCollapsed(it.moment.id) &&
+                          it.moment.voicePaths.isNotEmpty &&
+                          it.moment.imagePath != null &&
+                          it.moment.imagePath!.trim().isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5.0),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text(
-                                it.type.toUpperCase(),
-                                style: TextStyle(
-                                  color: widget.p.text3,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                              TimelineVoicePlayerPill.buildCollapsedPill(
+                                p: widget.p,
+                                count: it.moment.voicePaths.length,
+                                onToggleCollapse: () =>
+                                    _toggleMomentVoiceCollapse(it.moment.id),
+                                compact: true,
                               ),
-                              if (it.note.isNotEmpty) ...[
-                                const SizedBox(height: 3),
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    setState(() {
-                                      if (_expandedNoteIds.contains(
-                                        it.moment.id,
-                                      )) {
-                                        _expandedNoteIds.remove(it.moment.id);
-                                      } else {
-                                        _expandedNoteIds.add(it.moment.id);
-                                      }
-                                    });
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: 1,
-                                      left: 6,
-                                      bottom: 2,
-                                    ),
-                                    child: Icon(
-                                      _expandedNoteIds.contains(it.moment.id)
-                                          ? Icons.keyboard_arrow_up_rounded
-                                          : Icons.keyboard_arrow_down_rounded,
-                                      size: 19,
-                                      color: widget.p.text2,
+                              TimelineMediaAttachmentCard.buildCollapsedPill(
+                                p: widget.p,
+                                imagePath: it.moment.imagePath,
+                                onToggleCollapse: () =>
+                                    _toggleMomentImageCollapse(it.moment.id),
+                                compact: true,
+                              ),
+                            ],
+                          ),
+                        )
+                      else ...[
+                        if (_isMomentVoiceCollapsed(it.moment.id) &&
+                            it.moment.voicePaths.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5.0),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: TimelineVoicePlayerPill.buildCollapsedPill(
+                                p: widget.p,
+                                count: it.moment.voicePaths.length,
+                                onToggleCollapse: () =>
+                                    _toggleMomentVoiceCollapse(it.moment.id),
+                                compact: true,
+                              ),
+                            ),
+                          )
+                        else if (it.moment.voicePaths.isNotEmpty)
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  top: 5.0,
+                                  bottom: 2.0,
+                                ),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: PressableScale(
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      _toggleMomentVoiceCollapse(it.moment.id);
+                                    },
+                                    child: Container(
+                                      height: 26,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: widget.p.surface3.withValues(
+                                          alpha: 0.55,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                          color: widget.p.border.withValues(
+                                            alpha: 0.45,
+                                          ),
+                                          width: 0.8,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            CupertinoIcons.mic_fill,
+                                            size: 12,
+                                            color: widget.p.accent,
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            '${it.moment.voicePaths.length} Voice Memo${it.moment.voicePaths.length > 1 ? "s" : ""}',
+                                            style: TextStyle(
+                                              color: widget.p.text2,
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Icon(
+                                            CupertinoIcons.chevron_up,
+                                            size: 10,
+                                            color: widget.p.text3,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
+                                ),
+                              ),
+                              for (final vp in it.moment.voicePaths) ...[
+                                const SizedBox(height: 5),
+                                TimelineVoicePlayerPill(
+                                  p: widget.p,
+                                  voicePath: vp,
+                                  durationMs: it.moment.voiceDurationMs ?? 0,
                                 ),
                               ],
                             ],
                           ),
+                        if (it.moment.imagePath != null) ...[
+                          const SizedBox(height: 6),
+                          TimelineMediaAttachmentCard(
+                            p: widget.p,
+                            imagePath: it.moment.imagePath!,
+                            isCollapsed: _isMomentImageCollapsed(it.moment.id),
+                            onToggleCollapse: () =>
+                                _toggleMomentImageCollapse(it.moment.id),
+                          ),
                         ],
                       ],
-                    ),
-                    // Combined collapsed voice & photo pills on same line
-                    if (_isMomentVoiceCollapsed(it.moment.id) &&
-                        _isMomentImageCollapsed(it.moment.id) &&
-                        it.moment.voicePaths.isNotEmpty &&
-                        it.moment.imagePath != null &&
-                        it.moment.imagePath!.trim().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 5.0),
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            TimelineVoicePlayerPill.buildCollapsedPill(
-                              p: widget.p,
-                              count: it.moment.voicePaths.length,
-                              onToggleCollapse: () =>
-                                  _toggleMomentVoiceCollapse(it.moment.id),
-                              compact: true,
-                            ),
-                            TimelineMediaAttachmentCard.buildCollapsedPill(
-                              p: widget.p,
-                              imagePath: it.moment.imagePath,
-                              onToggleCollapse: () =>
-                                  _toggleMomentImageCollapse(it.moment.id),
-                              compact: true,
-                            ),
-                          ],
-                        ),
-                      )
-                    else ...[
-                      if (_isMomentVoiceCollapsed(it.moment.id) &&
-                          it.moment.voicePaths.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5.0),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: TimelineVoicePlayerPill.buildCollapsedPill(
-                              p: widget.p,
-                              count: it.moment.voicePaths.length,
-                              onToggleCollapse: () =>
-                                  _toggleMomentVoiceCollapse(it.moment.id),
-                              compact: true,
-                            ),
-                          ),
-                        )
-                      else if (it.moment.voicePaths.isNotEmpty)
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                top: 5.0,
-                                bottom: 2.0,
-                              ),
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: PressableScale(
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    _toggleMomentVoiceCollapse(it.moment.id);
-                                  },
-                                  child: Container(
-                                    height: 26,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: widget.p.surface3.withValues(
-                                        alpha: 0.55,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: widget.p.border.withValues(
-                                          alpha: 0.45,
-                                        ),
-                                        width: 0.8,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.mic_fill,
-                                          size: 12,
-                                          color: widget.p.accent,
-                                        ),
-                                        const SizedBox(width: 5),
-                                        Text(
-                                          '${it.moment.voicePaths.length} Voice Memo${it.moment.voicePaths.length > 1 ? "s" : ""}',
-                                          style: TextStyle(
-                                            color: widget.p.text2,
-                                            fontSize: 10.5,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 4),
-                                        Icon(
-                                          CupertinoIcons.chevron_up,
-                                          size: 10,
-                                          color: widget.p.text3,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            for (final vp in it.moment.voicePaths) ...[
-                              const SizedBox(height: 5),
-                              TimelineVoicePlayerPill(
-                                p: widget.p,
-                                voicePath: vp,
-                                durationMs: it.moment.voiceDurationMs ?? 0,
-                              ),
-                            ],
-                          ],
-                        ),
-                      if (it.moment.imagePath != null) ...[
-                        const SizedBox(height: 6),
-                        TimelineMediaAttachmentCard(
-                          p: widget.p,
-                          imagePath: it.moment.imagePath!,
-                          isCollapsed: _isMomentImageCollapsed(it.moment.id),
-                          onToggleCollapse: () =>
-                              _toggleMomentImageCollapse(it.moment.id),
-                        ),
-                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

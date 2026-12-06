@@ -31,6 +31,8 @@ object NkLiveNotificationHelper {
         ongoing: Boolean = true,
         whenMillis: Long = System.currentTimeMillis(),
         shortCriticalText: String? = null,
+        actions: List<Notification.Action> = emptyList(),
+        usesChronometer: Boolean = false,
     ): Notification {
         val clampedProgress = progress.coerceIn(0, 100)
 
@@ -51,6 +53,13 @@ object NkLiveNotificationHelper {
 
         if (contentIntent != null) {
             builder.setContentIntent(contentIntent)
+        }
+        if (usesChronometer) {
+            builder.setUsesChronometer(true)
+            builder.setShowWhen(true)
+        }
+        for (action in actions) {
+            builder.addAction(action)
         }
 
         if (Build.VERSION.SDK_INT >= 36) {

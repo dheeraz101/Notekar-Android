@@ -62,49 +62,6 @@ extension _SettingsDialogSearchExtension on _SettingsDialogState {
 
     return [
       item(
-        title: 'Classic iOS Switch Toggles',
-        subtitle:
-            'Tactile mechanical switch with fluid stretch animation and accessibility markings',
-        category: 'Display',
-        icon: CupertinoIcons.switch_camera,
-        keywords: [
-          'switch',
-          'toggle',
-          'ios switch',
-          'classic switch',
-          'custom switch',
-          'stretch',
-          '9a166b26',
-          'accessibility markings',
-          'thumb stretch',
-        ],
-        kind: 'nav',
-        boolValue: null,
-        onBoolChanged: null,
-        status: 'Display',
-      ),
-      item(
-        title: 'Hierarchical Settings Navigation',
-        subtitle:
-            'Tier-by-tier back-navigation stack with edge-swipe gestures and parent recovery',
-        category: 'Display',
-        icon: CupertinoIcons.arrow_left_circle,
-        keywords: [
-          'navigation',
-          'back',
-          'swipe back',
-          'edge swipe',
-          'hierarchy',
-          'parent category',
-          'upper page',
-          'back navigation',
-        ],
-        kind: 'nav',
-        boolValue: null,
-        onBoolChanged: null,
-        status: 'Display',
-      ),
-      item(
         title: 'Habit Checkpoints & Daily Routines',
         subtitle:
             'Manage habit checkpoints, customize icons, cadences, and custom categories',
@@ -301,7 +258,7 @@ extension _SettingsDialogSearchExtension on _SettingsDialogState {
         title: 'Floating Control Pill',
         subtitle:
             'Always-on floating pill with live timer, mode toggle, and quick controls',
-        category: 'Targets & Projects',
+        category: 'Capture',
         icon: CupertinoIcons.timer,
         keywords: [
           'floating timer',
@@ -3384,7 +3341,9 @@ extension _SettingsDialogSearchExtension on _SettingsDialogState {
       _openCategory('Search Notes', parent: 'Moments');
       return;
     }
-    if (result.title == 'Executive Intelligence Hub') {
+    if (result.title == 'Executive Intelligence Hub' ||
+        result.title == 'Dashboard' ||
+        result.category == 'Dashboard') {
       Navigator.of(context).push(ExecutiveIntelligenceHubScreen.route());
       return;
     }

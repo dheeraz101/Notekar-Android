@@ -4,11 +4,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:notekar/dialogs/app_sheet.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/tag_service.dart';
-import 'package:notekar/widgets/apple_hig_action_sheet.dart';
 import 'package:notekar/widgets/common_elements.dart';
 import 'package:notekar/widgets/timeline_media_attachment_card.dart';
 import 'package:notekar/widgets/timeline_voice_player_pill.dart';
@@ -89,13 +88,8 @@ class NotePreviewSheet extends StatefulWidget {
     ValueChanged<int>? onIndexChanged,
   }) {
     HapticFeedback.selectionClick();
-    return showModalBottomSheet<void>(
+    return AppSheet.show<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      isScrollControlled: true,
-      useSafeArea: true,
-      sheetAnimationStyle: kTelegramSpringSheetAnimation,
       builder: (ctx) => NotePreviewSheet(
         p: p,
         note: note,
@@ -334,7 +328,6 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
           TextSpan(
             text: inner,
             style: baseStyle.copyWith(
-              fontFamily: 'monospace',
               letterSpacing: -0.2,
               color: p.accent,
               backgroundColor: p.surface3.withValues(alpha: 0.8),
@@ -516,7 +509,7 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
                 Padding(
                   padding: const EdgeInsets.only(top: 2.5, right: 8.0),
                   child: Icon(
-                    Icons.check_box_rounded,
+                    CupertinoIcons.checkmark_square_fill,
                     size: 16,
                     color: p.accent,
                   ),
@@ -544,11 +537,7 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 2.5, right: 8.0),
-                  child: Icon(
-                    Icons.check_box_outline_blank_rounded,
-                    size: 16,
-                    color: p.text3,
-                  ),
+                  child: Icon(CupertinoIcons.square, size: 16, color: p.text3),
                 ),
                 Expanded(
                   child: Text.rich(
@@ -813,7 +802,7 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Icon(
-                                          Icons.sell_rounded,
+                                          NkIcons.tag,
                                           size: 13,
                                           color: p.accent,
                                         ),
@@ -957,20 +946,13 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  IconButton(
-                                    visualDensity: VisualDensity.compact,
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(
-                                      minWidth: 48,
-                                      minHeight: 48,
-                                    ),
-                                    icon: Icon(
-                                      Icons.arrow_back_ios_new_rounded,
-                                      size: 13,
-                                      color: _currentIndex > 0
-                                          ? p.text
-                                          : p.text3.withValues(alpha: 0.35),
-                                    ),
+                                  NkIconButton(
+                                    p: p,
+                                    icon: CupertinoIcons.chevron_back,
+                                    iconSize: 13,
+                                    iconColor: _currentIndex > 0
+                                        ? p.text
+                                        : p.text3.withValues(alpha: 0.35),
                                     onPressed: _currentIndex > 0
                                         ? _prevNote
                                         : null,
@@ -991,22 +973,14 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
                                       ),
                                     ),
                                   ),
-                                  IconButton(
-                                    visualDensity: VisualDensity.compact,
-                                    padding: EdgeInsets.zero,
-                                    constraints: const BoxConstraints(
-                                      minWidth: 48,
-                                      minHeight: 48,
-                                    ),
-                                    icon: Icon(
-                                      Icons.arrow_forward_ios_rounded,
-                                      size: 13,
-                                      color:
-                                          _currentIndex <
-                                              widget.items!.length - 1
-                                          ? p.text
-                                          : p.text3.withValues(alpha: 0.35),
-                                    ),
+                                  NkIconButton(
+                                    p: p,
+                                    icon: CupertinoIcons.chevron_forward,
+                                    iconSize: 13,
+                                    iconColor:
+                                        _currentIndex < widget.items!.length - 1
+                                        ? p.text
+                                        : p.text3.withValues(alpha: 0.35),
                                     onPressed:
                                         _currentIndex < widget.items!.length - 1
                                         ? _nextNote
@@ -1044,7 +1018,7 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    actTag?.icon ?? Icons.label_rounded,
+                                    actTag?.icon ?? NkIcons.tag,
                                     size: 11,
                                     color: p.accent,
                                   ),
@@ -1151,22 +1125,14 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: _isCopied ? p.green : p.text2,
-                      backgroundColor: _isCopied
-                          ? p.green.withValues(alpha: 0.12)
-                          : p.surface2,
-                      side: BorderSide(
-                        color: _isCopied
-                            ? p.green.withValues(alpha: 0.6)
-                            : p.border.withValues(alpha: 0.7),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
+                  child: NkButton.secondary(
+                    p: p,
+                    label: _isCopied ? 'Copied!' : 'Copy Note',
+                    icon: _isCopied
+                        ? NkIcons.checkCircle
+                        : CupertinoIcons.doc_on_clipboard,
+                    fullWidth: true,
+                    isPill: true,
                     onPressed: cleanNote.isEmpty
                         ? null
                         : () {
@@ -1181,51 +1147,21 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
                               },
                             );
                           },
-                    icon: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Icon(
-                        _isCopied
-                            ? Icons.check_circle_rounded
-                            : Icons.content_paste_rounded,
-                        key: ValueKey<bool>(_isCopied),
-                        size: 18,
-                        color: _isCopied ? p.green : p.text2,
-                      ),
-                    ),
-                    label: Text(
-                      _isCopied ? 'Copied!' : 'Copy Note',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: _isCopied ? p.green : p.text2,
-                      ),
-                    ),
                   ),
                 ),
                 if (currentItem.onEdit != null) ...[
                   const SizedBox(width: 12),
                   Expanded(
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.accent,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
+                    child: NkButton.primary(
+                      p: p,
+                      label: 'Edit Note',
+                      icon: NkIcons.edit,
+                      fullWidth: true,
+                      isPill: true,
                       onPressed: () {
                         Navigator.pop(context);
                         currentItem.onEdit!();
                       },
-                      icon: const Icon(Icons.edit_rounded, size: 18),
-                      label: const Text(
-                        'Edit Note',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                     ),
                   ),
                 ],

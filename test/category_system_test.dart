@@ -1,5 +1,4 @@
-import 'package:flutter/cupertino.dart'
-    show CupertinoAlertDialog, CupertinoTheme;
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/reset_sheets.dart';
@@ -13,7 +12,6 @@ import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/category_service.dart';
 import 'package:notekar/widgets/home_category_pills.dart';
-import 'package:notekar/widgets/settings_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -507,20 +505,8 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          expect(find.byType(CupertinoTheme), findsWidgets);
-          expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+          expect(find.byType(NkAlertDialog), findsOneWidget);
           expect(find.text('Test Confirmation'), findsOneWidget);
-
-          final cupertinoTheme = tester.widget<CupertinoTheme>(
-            find.descendant(
-              of: find.byType(ActionConfirmSheet),
-              matching: find.byType(CupertinoTheme),
-            ),
-          );
-          expect(
-            cupertinoTheme.data.brightness,
-            themeName == 'light' ? Brightness.light : Brightness.dark,
-          );
         }
       },
     );

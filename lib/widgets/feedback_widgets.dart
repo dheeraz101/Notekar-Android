@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:notekar/l10n/app_localizations.dart';
 import 'package:notekar/models/palette.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/pressable_scale.dart';
 
@@ -260,7 +260,7 @@ class _UndoToastState extends State<UndoToast>
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(shape: BoxShape.circle),
                   child: Icon(
-                    isEditNote ? Icons.edit_rounded : Icons.add_rounded,
+                    isEditNote ? NkIcons.edit : NkIcons.add,
                     size: 18,
                     color: widget.p.accent,
                   ),
