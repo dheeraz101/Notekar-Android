@@ -976,7 +976,7 @@ const List<HelpGuideItem> allGuideItems = [
   ),
   HelpGuideItem(
     icon: Icons.lock_outline_rounded,
-    title: 'Zero-Knowledge Vault Hardening (OWASP 100k PBKDF2)',
+    title: 'Authenticated Local Encryption (PBKDF2-SHA256 + AES-256-GCM)',
     content:
         'The private vault and encrypted database backups employ military-grade AES-GCM-256 encryption hardened with 100,000 PBKDF2 key derivation iterations, meeting modern OWASP security standards. Backups include header iteration metadata for seamless backward compatibility across legacy vaults.',
     isFaq: false,
@@ -988,7 +988,7 @@ const List<HelpGuideItem> allGuideItems = [
       '100k',
       'security',
       'aes',
-      'zero-knowledge',
+      'authenticated-encryption',
       'hardened',
       'owasp',
     ],

@@ -111,7 +111,7 @@ class _VaultPasswordDialogState extends State<VaultPasswordDialog> {
               const SizedBox(height: 12),
               Text(
                 isEncrypt
-                    ? 'Your personal moments are encrypted using zero-knowledge PBKDF2 + AES-256-GCM. NoteKar never stores or transmits this password.'
+                    ? 'Your personal moments are encrypted using Authenticated Local Encryption (PBKDF2-SHA256 + AES-256-GCM). NoteKar never stores or transmits this password.'
                     : 'Enter the master password used to encrypt this .notekar-vault backup file.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: p.text2, fontSize: 13, height: 1.35),

@@ -13,7 +13,7 @@ class VaultAuthException implements Exception {
   String toString() => 'VaultAuthException: $message';
 }
 
-/// Zero-Knowledge Vault Encryption Service using PBKDF2-HMAC-SHA256 and AES-256-GCM.
+/// Authenticated Local Encryption (PBKDF2-SHA256 + AES-256-GCM) Vault Service.
 ///
 /// Complies with NIST SP 800-38D (AES-GCM) and RFC 8018 (PBKDF2).
 /// Produces password-protected `.notekar-vault` backup files.
@@ -21,6 +21,8 @@ class VaultEncryptionService {
   VaultEncryptionService._();
   static final VaultEncryptionService instance = VaultEncryptionService._();
 
+  static const int minPbkdf2Iterations = 100;
+  static const int maxPbkdf2Iterations = 2000000;
   static const int defaultPbkdf2Iterations = 100000;
   static const int hardenedPbkdf2Iterations = 200000;
   static const int saltLength = 16;
@@ -257,9 +259,9 @@ class VaultEncryptionService {
     final iterations =
         (iterationsRaw as num?)?.toInt() ?? defaultPbkdf2Iterations;
 
-    if (iterations < 1) {
+    if (iterations < minPbkdf2Iterations || iterations > maxPbkdf2Iterations) {
       throw const VaultAuthException(
-        'Invalid PBKDF2 iterations parameter: must be >= 1.',
+        'Invalid PBKDF2 iterations parameter: must be between $minPbkdf2Iterations and $maxPbkdf2Iterations.',
       );
     }
 
@@ -274,6 +276,22 @@ class VaultEncryptionService {
       ciphertext = base64Decode(ciphertextB64);
     } catch (e) {
       throw VaultAuthException('Invalid Base64 cryptographic encoding: $e');
+    }
+
+    if (salt.length != saltLength) {
+      throw VaultAuthException(
+        'Invalid salt length: expected $saltLength bytes, got ${salt.length}.',
+      );
+    }
+    if (nonce.length != nonceLength) {
+      throw VaultAuthException(
+        'Invalid nonce length: expected $nonceLength bytes, got ${nonce.length}.',
+      );
+    }
+    if (tag.length != tagLength) {
+      throw VaultAuthException(
+        'Invalid authentication tag length: expected $tagLength bytes, got ${tag.length}.',
+      );
     }
 
     final key = deriveKey(

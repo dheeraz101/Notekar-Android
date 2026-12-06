@@ -359,5 +359,150 @@ void main() {
         }
       },
     );
+
+    test('PBKDF2-HMAC-SHA256 KAT vectors (RFC 7914 / NIST SP 800-132)', () {
+      final service = VaultEncryptionService.instance;
+      final salt = Uint8List.fromList(utf8.encode('salt'));
+
+      String toHex(Uint8List bytes) =>
+          bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
+      expect(
+        toHex(
+          service.deriveKey(password: 'password', salt: salt, iterations: 1),
+        ),
+        equals(
+          '120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b',
+        ),
+      );
+      expect(
+        toHex(
+          service.deriveKey(password: 'password', salt: salt, iterations: 2),
+        ),
+        equals(
+          'ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43',
+        ),
+      );
+      expect(
+        toHex(
+          service.deriveKey(password: 'password', salt: salt, iterations: 4096),
+        ),
+        equals(
+          'c5e478d59288c841aa530db6845c4c8d962893a001ce4e11a4963873aa98134a',
+        ),
+      );
+    });
+
+    test(
+      'NIST SP 800-38D deterministic AES-256-GCM round-trip with fixed salt/nonce',
+      () {
+        final service = VaultEncryptionService.instance;
+        final fixedSalt = Uint8List.fromList(List.generate(16, (i) => i + 1));
+        final fixedNonce = Uint8List.fromList(List.generate(12, (i) => i + 10));
+        const password = 'KatTestPassword!';
+        const plaintext = 'NIST SP 800-38D KAT payload';
+
+        final encrypted1 = service.encryptVault(
+          plaintext: plaintext,
+          password: password,
+          iterations: 500,
+          customSalt: fixedSalt,
+          customNonce: fixedNonce,
+        );
+        final encrypted2 = service.encryptVault(
+          plaintext: plaintext,
+          password: password,
+          iterations: 500,
+          customSalt: fixedSalt,
+          customNonce: fixedNonce,
+        );
+
+        final map1 = jsonDecode(encrypted1) as Map<String, dynamic>;
+        final map2 = jsonDecode(encrypted2) as Map<String, dynamic>;
+        expect(map1['ciphertext'], equals(map2['ciphertext']));
+        expect(map1['cipher']['tag'], equals(map2['cipher']['tag']));
+        expect(
+          service.decryptVault(vaultContent: encrypted1, password: password),
+          equals(plaintext),
+        );
+      },
+    );
+
+    test(
+      'Oversized and below-floor PBKDF2 iterations throw VaultAuthException',
+      () {
+        final service = VaultEncryptionService.instance;
+        final encrypted = service.encryptVault(
+          plaintext: 'test',
+          password: 'Password123',
+          iterations: 500,
+        );
+
+        for (final badIterations in [
+          0,
+          -1,
+          VaultEncryptionService.minPbkdf2Iterations - 1,
+          VaultEncryptionService.maxPbkdf2Iterations + 1,
+        ]) {
+          final parsed = jsonDecode(encrypted) as Map<String, dynamic>;
+          (parsed['kdf'] as Map<String, dynamic>)['iterations'] = badIterations;
+          expect(
+            () => service.decryptVault(
+              vaultContent: jsonEncode(parsed),
+              password: 'Password123',
+            ),
+            throwsA(isA<VaultAuthException>()),
+          );
+        }
+      },
+    );
+
+    test('Invalid salt, nonce, or tag lengths throw VaultAuthException', () {
+      final service = VaultEncryptionService.instance;
+      final encrypted = service.encryptVault(
+        plaintext: 'test',
+        password: 'Password123',
+        iterations: 500,
+      );
+
+      // Invalid salt length (8 bytes instead of 16)
+      final badSalt = jsonDecode(encrypted) as Map<String, dynamic>;
+      (badSalt['kdf'] as Map<String, dynamic>)['salt'] = base64Encode(
+        Uint8List(8),
+      );
+      expect(
+        () => service.decryptVault(
+          vaultContent: jsonEncode(badSalt),
+          password: 'Password123',
+        ),
+        throwsA(isA<VaultAuthException>()),
+      );
+
+      // Invalid nonce length (8 bytes instead of 12)
+      final badNonce = jsonDecode(encrypted) as Map<String, dynamic>;
+      (badNonce['cipher'] as Map<String, dynamic>)['nonce'] = base64Encode(
+        Uint8List(8),
+      );
+      expect(
+        () => service.decryptVault(
+          vaultContent: jsonEncode(badNonce),
+          password: 'Password123',
+        ),
+        throwsA(isA<VaultAuthException>()),
+      );
+
+      // Invalid tag length (8 bytes instead of 16)
+      final badTag = jsonDecode(encrypted) as Map<String, dynamic>;
+      (badTag['cipher'] as Map<String, dynamic>)['tag'] = base64Encode(
+        Uint8List(8),
+      );
+      expect(
+        () => service.decryptVault(
+          vaultContent: jsonEncode(badTag),
+          password: 'Password123',
+        ),
+        throwsA(isA<VaultAuthException>()),
+      );
+    });
   });
 }
