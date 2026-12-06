@@ -1,6 +1,8 @@
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/services/checkpoint_service.dart';
+import 'package:notekar/services/search_index_service.dart';
+import 'package:notekar/utils/app_utils.dart';
 
 /// Predefined Natural Language Smart Filter types.
 enum SmartFilterType { thisWeek, deepworkOver2h, moodFocused, checkpointsDone }
@@ -234,5 +236,137 @@ class SmartSearchFilter {
 
       return true;
     }).toList();
+  }
+}
+
+/// Canonical Find query model unifying text, smart chips, type/mode, date,
+/// category, and tag filters.
+class CanonicalFindQuery {
+  const CanonicalFindQuery({
+    this.rawQuery = '',
+    this.smartFilter = const SmartSearchFilter(),
+    this.typeFilter = 'all',
+    this.mode,
+    this.dateKey,
+    this.category,
+    this.tag,
+  });
+
+  final String rawQuery;
+  final SmartSearchFilter smartFilter;
+
+  /// One of: 'all', 'today', 'week', 'date', 'sessions', 'single', 'notes', 'media'.
+  final String typeFilter;
+
+  /// Optional mode filter: 'single', 'two-way', or null.
+  final String? mode;
+
+  /// Optional yyyy-MM-dd date key when [typeFilter] == 'date' or explicit date filtering.
+  final String? dateKey;
+
+  /// Optional category filter.
+  final String? category;
+
+  /// Optional hashtag filter (with or without '#').
+  final String? tag;
+}
+
+/// Canonical Find execution engine unifying [SearchIndexService] and [SmartSearchFilter].
+class CanonicalFindEngine {
+  const CanonicalFindEngine._();
+
+  static List<Moment> execute({
+    required List<Moment> allMoments,
+    required CanonicalFindQuery query,
+    Map<int, dynamic>? sessionLookup,
+    DateTime? referenceNow,
+  }) {
+    final now = referenceNow ?? DateTime.now();
+    final parsed = SmartSearchFilter.parseQuery(query.rawQuery);
+    final combinedFilter = SmartSearchFilter(
+      activeFilters: {
+        ...query.smartFilter.activeFilters,
+        ...parsed.filter.activeFilters,
+      },
+    );
+
+    var list = SearchIndexService.instance.search(
+      allMoments: allMoments,
+      query: parsed.cleanQuery,
+      mode: query.mode,
+      category: query.category,
+      hashtag: query.tag,
+      sessionLookup: sessionLookup,
+    );
+
+    list = combinedFilter.apply(
+      moments: list,
+      sessionLookup: sessionLookup,
+      referenceNow: now,
+    );
+
+    final effectiveDateKey = query.dateKey;
+    if (query.typeFilter == 'today') {
+      final today = dateKey(now);
+      list = list.where((m) => m.date == today).toList();
+    } else if (query.typeFilter == 'week') {
+      final today = dateKey(now);
+      final weekAgo = now.subtract(const Duration(days: 7));
+      list = list.where((m) {
+        return m.date == today ||
+            DateTime.fromMillisecondsSinceEpoch(m.timestamp).isAfter(weekAgo);
+      }).toList();
+    } else if (query.typeFilter == 'date' && effectiveDateKey != null) {
+      list = list.where((m) => m.date == effectiveDateKey).toList();
+    } else if (query.typeFilter == 'sessions') {
+      list = list.where((m) => m.type == 'in' || m.type == 'out').toList();
+    } else if (query.typeFilter == 'single') {
+      list = list.where((m) => m.type == 'single').toList();
+    } else if (query.typeFilter == 'notes') {
+      list = list.where((m) => m.note.trim().isNotEmpty).toList();
+    } else if (query.typeFilter == 'media') {
+      list = list.where((m) {
+        final hasImg = m.imagePath != null && m.imagePath!.isNotEmpty;
+        final hasVoice = m.voicePaths.isNotEmpty;
+        return hasImg || hasVoice;
+      }).toList();
+    }
+
+    if (effectiveDateKey != null) {
+      list = list.where((m) => m.date == effectiveDateKey).toList();
+    }
+
+    return list;
+  }
+}
+
+/// Opt-in query history for Canonical Find. Disabled (off) by default.
+class FindQueryHistory {
+  FindQueryHistory({this.maxEntries = 20});
+
+  final int maxEntries;
+  bool _enabled = false;
+  final List<String> _entries = [];
+
+  bool get enabled => _enabled;
+  List<String> get entries => List.unmodifiable(_entries);
+
+  void setEnabled(bool value) {
+    _enabled = value;
+  }
+
+  void record(String query) {
+    if (!_enabled) return;
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    _entries.remove(trimmed);
+    _entries.insert(0, trimmed);
+    if (_entries.length > maxEntries) {
+      _entries.removeRange(maxEntries, _entries.length);
+    }
+  }
+
+  void clear() {
+    _entries.clear();
   }
 }

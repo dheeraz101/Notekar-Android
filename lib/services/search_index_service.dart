@@ -41,11 +41,71 @@ class SearchIndexService {
   bool _isIndexed = false;
   bool get isIndexed => _isIndexed;
 
+  /// Folds common Latin diacritics and combining marks to ASCII equivalents
+  /// for Unicode-safe search matching (e.g. "café" -> "cafe").
+  static String foldDiacritics(String input) {
+    if (input.isEmpty) return input;
+    const diacriticMap = {
+      'á': 'a',
+      'à': 'a',
+      'â': 'a',
+      'ä': 'a',
+      'ã': 'a',
+      'å': 'a',
+      'ā': 'a',
+      'é': 'e',
+      'è': 'e',
+      'ê': 'e',
+      'ë': 'e',
+      'ē': 'e',
+      'ė': 'e',
+      'ę': 'e',
+      'í': 'i',
+      'ì': 'i',
+      'î': 'i',
+      'ï': 'i',
+      'ī': 'i',
+      'į': 'i',
+      'ó': 'o',
+      'ò': 'o',
+      'ô': 'o',
+      'ö': 'o',
+      'õ': 'o',
+      'ø': 'o',
+      'ō': 'o',
+      'ú': 'u',
+      'ù': 'u',
+      'û': 'u',
+      'ü': 'u',
+      'ū': 'u',
+      'ñ': 'n',
+      'ń': 'n',
+      'ç': 'c',
+      'ć': 'c',
+      'č': 'c',
+      'ý': 'y',
+      'ÿ': 'y',
+      'ž': 'z',
+      'ź': 'z',
+      'ż': 'z',
+      'š': 's',
+      'ś': 's',
+      'ł': 'l',
+    };
+    final sb = StringBuffer();
+    for (final rune in input.toLowerCase().runes) {
+      // Skip Unicode combining diacritical marks (U+0300..U+036F)
+      if (rune >= 0x0300 && rune <= 0x036F) continue;
+      final ch = String.fromCharCode(rune);
+      sb.write(diacriticMap[ch] ?? ch);
+    }
+    return sb.toString();
+  }
+
   /// Tokenizes a string into normalized lowercase alphanumeric terms.
   static List<String> tokenize(String text) {
     if (text.isEmpty) return const [];
-    return text
-        .toLowerCase()
+    return foldDiacritics(text)
         .split(RegExp(r'[\s,\.\?!:;\-_/\\]+'))
         .where((token) => token.trim().isNotEmpty)
         .toList();

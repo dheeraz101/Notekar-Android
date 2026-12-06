@@ -9,7 +9,6 @@ import 'package:notekar/dialogs/note_preview_sheet.dart';
 import 'package:notekar/dialogs/timeline_filter_sheet.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/services/search_index_service.dart';
 import 'package:notekar/services/smart_search_filter.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/category_service.dart';
@@ -169,52 +168,18 @@ class _NoteSearchContentState extends State<NoteSearchContent> {
   }
 
   List<Moment> get _matches {
-    final parsed = SmartSearchFilter.parseQuery(_query);
-    final combinedFilter = SmartSearchFilter(
-      activeFilters: {
-        ..._smartFilter.activeFilters,
-        ...parsed.filter.activeFilters,
-      },
-    );
-
-    var list = SearchIndexService.instance.search(
+    return CanonicalFindEngine.execute(
       allMoments: widget.entries,
-      query: parsed.cleanQuery,
-      mode: _filterCriteria.mode,
-      category: _filterCriteria.category,
-      hashtag: _filterCriteria.hashtag,
+      query: CanonicalFindQuery(
+        rawQuery: _query,
+        smartFilter: _smartFilter,
+        typeFilter: _filter,
+        mode: _filterCriteria.mode,
+        dateKey: _selectedDateKey,
+        category: _filterCriteria.category,
+        tag: _filterCriteria.hashtag,
+      ),
     );
-
-    list = combinedFilter.apply(moments: list);
-
-    if (_filter == 'today') {
-      final today = dateKey(DateTime.now());
-      list = list.where((m) => m.date == today).toList();
-    } else if (_filter == 'week') {
-      final today = dateKey(DateTime.now());
-      final weekAgo = DateTime.now().subtract(const Duration(days: 7));
-      list = list.where((m) {
-        return m.date == today ||
-            DateTime.fromMillisecondsSinceEpoch(m.timestamp).isAfter(weekAgo);
-      }).toList();
-    } else if (_filter == 'date') {
-      if (_selectedDateKey != null) {
-        list = list.where((m) => m.date == _selectedDateKey).toList();
-      }
-    } else if (_filter == 'sessions') {
-      list = list.where((m) => m.type == 'in' || m.type == 'out').toList();
-    } else if (_filter == 'single') {
-      list = list.where((m) => m.type == 'single').toList();
-    } else if (_filter == 'notes') {
-      list = list.where((m) => m.note.trim().isNotEmpty).toList();
-    } else if (_filter == 'media') {
-      list = list.where((m) {
-        final hasImg = m.imagePath != null && m.imagePath!.isNotEmpty;
-        final hasVoice = m.voicePaths.isNotEmpty;
-        return hasImg || hasVoice;
-      }).toList();
-    }
-    return list;
   }
 
   List<Moment> get _visibleRows => _matches.take(_visibleCount).toList();
