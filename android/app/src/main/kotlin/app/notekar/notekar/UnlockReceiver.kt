@@ -181,7 +181,7 @@ class UnlockReceiver : BroadcastReceiver() {
                         val receiver = UnlockReceiver()
                         val filter = IntentFilter(Intent.ACTION_USER_PRESENT)
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            appContext.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+                            appContext.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
                         } else {
                             appContext.registerReceiver(receiver, filter)
                         }
