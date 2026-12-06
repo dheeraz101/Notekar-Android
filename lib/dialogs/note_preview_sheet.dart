@@ -714,14 +714,15 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
 
     final voiceList = <String>[];
     if (currentItem.voicePaths != null && currentItem.voicePaths!.isNotEmpty) {
-      voiceList.addAll(currentItem.voicePaths!);
+      voiceList.addAll(currentItem.voicePaths!.take(5));
     } else if (currentItem.voicePath != null &&
         currentItem.voicePath!.trim().isNotEmpty) {
       voiceList.addAll(
         currentItem.voicePath!
             .split('|')
             .map((s) => s.trim())
-            .where((s) => s.isNotEmpty),
+            .where((s) => s.isNotEmpty)
+            .take(5),
       );
     }
 
@@ -732,7 +733,8 @@ class _NotePreviewSheetState extends State<NotePreviewSheet> {
         currentItem.imagePath!
             .split('|')
             .map((s) => s.trim())
-            .where((s) => s.isNotEmpty),
+            .where((s) => s.isNotEmpty)
+            .take(5),
       );
     }
 

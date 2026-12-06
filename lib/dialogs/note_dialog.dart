@@ -59,6 +59,7 @@ class _NoteDialogState extends State<NoteDialog> {
   final FocusNode _focusNode = FocusNode();
   bool _showWarning = false;
   bool _isSaving = false;
+  bool _isDirty = false;
   bool _isClosing = false;
   bool _isExpanded = false;
 
@@ -86,6 +87,7 @@ class _NoteDialogState extends State<NoteDialog> {
       text: widget.initialNote,
       palette: widget.p,
     );
+    _controller.addListener(_syncDirtyState);
     _undoController = UndoHistoryController();
     if (widget.initialImagePath != null &&
         widget.initialImagePath!.trim().isNotEmpty) {
@@ -93,6 +95,7 @@ class _NoteDialogState extends State<NoteDialog> {
           .split('|')
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)
+          .take(5)
           .toList();
     }
     if (widget.initialVoicePath != null &&
@@ -101,6 +104,7 @@ class _NoteDialogState extends State<NoteDialog> {
           .split('|')
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)
+          .take(5)
           .toList();
       if (widget.initialVoiceDurationMs != null) {
         _stagedVoiceDurations = [widget.initialVoiceDurationMs!];
@@ -143,17 +147,43 @@ class _NoteDialogState extends State<NoteDialog> {
     } catch (_) {}
   }
 
+  bool get _hasUnsavedChanges {
+    if (_controller.text.trim() != widget.initialNote.trim()) return true;
+    final initialImages = (widget.initialImagePath ?? '')
+        .split('|')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .take(5)
+        .toList();
+    if (_stagedImagePaths.length != initialImages.length) return true;
+    for (var i = 0; i < _stagedImagePaths.length; i++) {
+      if (_stagedImagePaths[i] != initialImages[i]) return true;
+    }
+    final initialVoices = (widget.initialVoicePath ?? '')
+        .split('|')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .take(5)
+        .toList();
+    if (_stagedVoicePaths.length != initialVoices.length) return true;
+    for (var i = 0; i < _stagedVoicePaths.length; i++) {
+      if (_stagedVoicePaths[i] != initialVoices[i]) return true;
+    }
+    return false;
+  }
+
+  void _syncDirtyState() {
+    final nowDirty = _hasUnsavedChanges;
+    if (nowDirty != _isDirty && mounted) {
+      setState(() => _isDirty = nowDirty);
+    }
+  }
+
   Future<bool> _handleClose() async {
     if (_isClosing) return false;
     _isClosing = true;
     try {
-      final text = _controller.text.trim();
-      final hasChanges =
-          text != widget.initialNote.trim() ||
-          _stagedImagePaths.isNotEmpty ||
-          _stagedVoicePaths.isNotEmpty;
-
-      if (!hasChanges) {
+      if (!_hasUnsavedChanges) {
         if (mounted) Navigator.of(context).pop();
         return true;
       }
@@ -384,10 +414,15 @@ class _NoteDialogState extends State<NoteDialog> {
     if (result != null && mounted) {
       _controller.text = result.note;
       setState(() {
-        _stagedImagePaths = result.effectiveImagePaths;
-        _stagedVoicePaths = result.effectiveVoicePaths;
+        _stagedImagePaths = result.effectiveImagePaths.take(5).toList();
+        _stagedVoicePaths = result.effectiveVoicePaths.take(5).toList();
         _stagedVoiceDurations = result.voiceDurations;
       });
+      unawaited(
+        SharedPreferences.getInstance().then(
+          (prefs) => prefs.remove('draft.note'),
+        ),
+      );
       Navigator.pop(context, result);
     }
   }
@@ -520,7 +555,7 @@ class _NoteDialogState extends State<NoteDialog> {
     final compactMaxHeight = 120.0;
 
     return PopScope(
-      canPop: false,
+      canPop: !_isDirty && !_hasUnsavedChanges,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
         _handleClose();
@@ -1621,6 +1656,7 @@ class _NoteDialogState extends State<NoteDialog> {
       }
     }
 
+    if (_isSaving) return;
     final hasMedia =
         _stagedImagePaths.isNotEmpty || _stagedVoicePaths.isNotEmpty;
     if (!widget.allowEmpty && note.isEmpty && !hasMedia) {
@@ -1628,6 +1664,7 @@ class _NoteDialogState extends State<NoteDialog> {
       setState(() => _showWarning = true);
       return;
     }
+    _isSaving = true;
 
     // Extract tags from the final note text for the NoteResult
     final tagRegex = RegExp(r'#([a-zA-Z0-9_-]+)');
@@ -1650,12 +1687,10 @@ class _NoteDialogState extends State<NoteDialog> {
       );
     }
 
-    final pipeImages = _stagedImagePaths.isEmpty
-        ? null
-        : _stagedImagePaths.join('|');
-    final pipeVoices = _stagedVoicePaths.isEmpty
-        ? null
-        : _stagedVoicePaths.join('|');
+    final cappedImages = _stagedImagePaths.take(5).toList();
+    final cappedVoices = _stagedVoicePaths.take(5).toList();
+    final pipeImages = cappedImages.isEmpty ? null : cappedImages.join('|');
+    final pipeVoices = cappedVoices.isEmpty ? null : cappedVoices.join('|');
     final totalDuration = _stagedVoiceDurations.isEmpty
         ? null
         : _stagedVoiceDurations.fold(0, (a, b) => a + b);
@@ -1666,7 +1701,6 @@ class _NoteDialogState extends State<NoteDialog> {
       ),
     );
 
-    _isSaving = true;
     Navigator.pop(
       context,
       NoteResult(
@@ -1675,8 +1709,8 @@ class _NoteDialogState extends State<NoteDialog> {
         imagePath: pipeImages,
         voicePath: pipeVoices,
         voiceDurationMs: totalDuration,
-        imagePaths: _stagedImagePaths,
-        voicePaths: _stagedVoicePaths,
+        imagePaths: cappedImages,
+        voicePaths: cappedVoices,
         voiceDurations: _stagedVoiceDurations,
       ),
     );

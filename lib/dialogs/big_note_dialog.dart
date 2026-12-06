@@ -62,6 +62,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
   int _recordingSeconds = 0;
   Timer? _recordingTimer;
   bool _saved = false;
+  bool _isDirty = false;
 
   List<String> _tags = const [];
 
@@ -72,6 +73,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
       text: widget.initialNote,
       palette: widget.p,
     );
+    _controller.addListener(_syncDirtyState);
     _undoController = UndoHistoryController();
     if (widget.initialImagePath != null &&
         widget.initialImagePath!.trim().isNotEmpty) {
@@ -79,6 +81,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
           .split('|')
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)
+          .take(5)
           .toList();
     }
     if (widget.initialVoicePath != null &&
@@ -87,6 +90,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
           .split('|')
           .map((s) => s.trim())
           .where((s) => s.isNotEmpty)
+          .take(5)
           .toList();
       if (widget.initialVoiceDurationMs != null) {
         _stagedVoiceDurations = [widget.initialVoiceDurationMs!];
@@ -475,6 +479,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
   }
 
   void _save() {
+    if (_saved) return;
     final text = _controller.text.trim();
     if (!widget.allowEmpty &&
         text.isEmpty &&
@@ -501,12 +506,10 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
       );
     }
 
-    final pipeImages = _stagedImagePaths.isEmpty
-        ? null
-        : _stagedImagePaths.join('|');
-    final pipeVoices = _stagedVoicePaths.isEmpty
-        ? null
-        : _stagedVoicePaths.join('|');
+    final cappedImages = _stagedImagePaths.take(5).toList();
+    final cappedVoices = _stagedVoicePaths.take(5).toList();
+    final pipeImages = cappedImages.isEmpty ? null : cappedImages.join('|');
+    final pipeVoices = cappedVoices.isEmpty ? null : cappedVoices.join('|');
     final totalDuration = _stagedVoiceDurations.isEmpty
         ? null
         : _stagedVoiceDurations.fold(0, (a, b) => a + b);
@@ -519,19 +522,20 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
         imagePath: pipeImages,
         voicePath: pipeVoices,
         voiceDurationMs: totalDuration,
-        imagePaths: _stagedImagePaths,
-        voicePaths: _stagedVoicePaths,
+        imagePaths: cappedImages,
+        voicePaths: cappedVoices,
         voiceDurations: _stagedVoiceDurations,
       ),
     );
   }
 
   bool get _hasUnsavedChanges {
-    if (_controller.text != widget.initialNote) return true;
+    if (_controller.text.trim() != widget.initialNote.trim()) return true;
     final initialImages = (widget.initialImagePath ?? '')
         .split('|')
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
+        .take(5)
         .toList();
     if (_stagedImagePaths.length != initialImages.length) return true;
     for (var i = 0; i < _stagedImagePaths.length; i++) {
@@ -541,12 +545,20 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
         .split('|')
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
+        .take(5)
         .toList();
     if (_stagedVoicePaths.length != initialVoices.length) return true;
     for (var i = 0; i < _stagedVoicePaths.length; i++) {
       if (_stagedVoicePaths[i] != initialVoices[i]) return true;
     }
     return false;
+  }
+
+  void _syncDirtyState() {
+    final nowDirty = _hasUnsavedChanges;
+    if (nowDirty != _isDirty && mounted) {
+      setState(() => _isDirty = nowDirty);
+    }
   }
 
   Future<void> _confirmDiscard() async {
@@ -586,7 +598,7 @@ class _BigNoteDialogState extends State<BigNoteDialog> {
     final bottomPadding = media.padding.bottom;
 
     return PopScope(
-      canPop: false,
+      canPop: !_isDirty && !_hasUnsavedChanges,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmDiscard();
       },
