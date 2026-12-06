@@ -1,9 +1,12 @@
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/models/release_notes.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 import 'package:notekar/widgets/settings_widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HelpGuidesSettingsPage extends StatelessWidget {
   const HelpGuidesSettingsPage({
@@ -79,29 +82,44 @@ class HelpGuidesSettingsPage extends StatelessWidget {
 
         SettingsGroup(
           p: p,
-          title: 'Roadmap'.localized(context),
+          title: 'Build'.localized(context),
           insetDividers: true,
           children: [
             SettingsRow(
               p: p,
-              icon: CupertinoIcons.sparkles,
-              title: 'Upcoming Features'.localized(context),
+              title: 'Version'.localized(context),
               color: p.accent,
-              status: 'Roadmap'.localized(context),
-              trailing: Icon(
-                CupertinoIcons.chevron_right,
-                color: p.text3,
-                size: 16,
-              ),
-              onTap: () =>
-                  onOpenCategory('Upcoming Features', parent: 'Help & Guides'),
+              status: ReleaseNotesData.version,
+            ),
+            SettingsRow(
+              p: p,
+              title: 'Build number'.localized(context),
+              color: p.accent,
+              status: '26112001',
+            ),
+            SettingsRow(
+              p: p,
+              title: 'Release date'.localized(context),
+              color: p.accent,
+              status: ReleaseNotesData.date,
+            ),
+            FutureBuilder<String>(
+              future: _loadLastUpdateChecked(),
+              builder: (context, snapshot) {
+                return SettingsRow(
+                  p: p,
+                  title: 'Last update checked'.localized(context),
+                  color: p.accent,
+                  status: snapshot.data ?? 'Never'.localized(context),
+                );
+              },
             ),
           ],
         ),
         SettingsPageDescription(
           p: p,
           text:
-              'Non-binding exploratory proposals under community review, such as local voice notes and on-device temporal insights. These represent proposals rather than committed release dates.'
+              'Current installed build metadata, release date, and last local update check timestamp.'
                   .localized(context),
         ),
 
@@ -147,5 +165,15 @@ class HelpGuidesSettingsPage extends StatelessWidget {
         const SizedBox(height: spacing48),
       ],
     );
+  }
+
+  Future<String> _loadLastUpdateChecked() async {
+    final prefs = await SharedPreferences.getInstance();
+    final ms =
+        prefs.getInt('last_update_check_ms') ??
+        prefs.getInt('last_update_check');
+    if (ms == null || ms <= 0) return 'Never';
+    final dt = DateTime.fromMillisecondsSinceEpoch(ms);
+    return DateFormat('MMM d, h:mm a').format(dt);
   }
 }

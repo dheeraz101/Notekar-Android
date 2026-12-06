@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notekar/dialogs/history_dialog.dart';
@@ -8,14 +7,14 @@ import 'package:notekar/dialogs/official_bulletins_sheet.dart';
 import 'package:notekar/dialogs/settings/advanced_settings_page.dart';
 import 'package:notekar/dialogs/settings/app_philosophy_settings_page.dart';
 import 'package:notekar/dialogs/settings/feedback_changelog_settings_page.dart';
-import 'package:notekar/models/release_notes.dart';
-import 'package:notekar/dialogs/settings/upcoming_features_settings_page.dart';
 import 'package:notekar/models/app_notice.dart';
 import 'package:notekar/models/history_timeline_models.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/models/release_notes.dart';
 import 'package:notekar/utils/app_utils.dart';
 import 'package:notekar/widgets/clock_face.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/home_coachmark_tooltip.dart';
 import 'package:notekar/widgets/swipeable_card_bed.dart';
 import 'package:notekar/widgets/timeline_session_card.dart';
@@ -710,29 +709,6 @@ void main() {
 
         // Verify "Meditation" is now present in the categories list and selected
         expect(find.text('Meditation'), findsWidgets);
-      },
-    );
-
-    testWidgets(
-      'UpcomingFeaturesSettingsPage renders planned innovations roadmap with Apple HIG cards',
-      (tester) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: UpcomingFeaturesSettingsPage(p: p),
-              ),
-            ),
-          ),
-        );
-
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(find.text('Roadmap & Innovations'), findsWidgets);
-        expect(find.text('Full-Fledged Language Support'), findsOneWidget);
-        expect(find.text('Interactive Android Widgets'), findsOneWidget);
-        expect(find.text('Performance & Cold Start'), findsOneWidget);
-        expect(find.text('Interactive Android Widgets'), findsOneWidget);
       },
     );
   });

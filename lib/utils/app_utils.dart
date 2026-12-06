@@ -6,10 +6,10 @@ import 'package:notekar/models/palette.dart';
 import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/utils/l10n_utils.dart';
 
-const appVersion = '8.0.1';
+const appVersion = '8.0.2';
 const kAppVersion = appVersion;
-const kAppBuildNumber = '26BR1120';
-const appBuildDate = '2026-11-20';
+const kAppBuildNumber = '26BR1207';
+const appBuildDate = '2026-12-07';
 
 String formatInstalledDate(String buildDateStr) {
   try {

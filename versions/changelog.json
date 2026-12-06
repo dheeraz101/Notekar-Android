@@ -1,5 +1,218 @@
 [
     {
+        "version":  "8.0.2",
+        "buildNumber":  "26BR1207",
+        "releaseDate":  "2026-12-07",
+        "channel":  "beta",
+        "channelTag":  "[Beta]",
+        "isBeta":  true,
+        "edition":  "Beta Preview Build",
+        "badgeColor":  "#FF9F0A",
+        "isLatest":  true,
+        "highlights":  [
+                           {
+                               "title":  "IOS 27 design system, Capture Alive, ocean accents, and Android hardening",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add export preflight summary, last-export timestamp, and polish settings copy",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Unify Canonical Find model with diacritics folding, opt-in history, and parity tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Consolidate NkTypo/NkMotion, align NkRadii \u0026 NkLayout, wire ThemeData \u0026 Palette tokens",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Gate outbound HTTP behind NetworkGate opt-in",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Squircle surfaces, Glass ShapeBorder, and AppSheet 48dp header polish",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Wire default peek sheet and anchored context menu on TimelineSessionCard",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Wire session haptics/sound and forgotten timer sheet",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkEmptyState widget with CustomPainter illustrations and tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkCommunityTouches with ASCII day timeline, streak milestones, and midnight oil helper",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add CategoryTemplatePack and 5 community-shaped starter packs",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add OnboardingCoordinator 3-card flow and widget tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add sessionTime prior weighting and rejectPrediction feedback",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add SessionMergeAdvisor and unit tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add on-device NkAnomalyDetector and unit tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkLiveNotificationHelper for API 36+ Live Updates",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkBubblePhysics edge-snap helper",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NativeBridge typed MethodChannel facade and unit tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add DaySummaryStrip, ForgottenTimerSheet, and widget tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add 7-category SettingsIA model and unit tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add PredictiveBackPageTransitionsBuilder and bouncing Android scroll physics",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkAnchoredContextMenu and NkMenuItem with widget tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkPeekSheet and showNkPeekSheet with widget tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkSoundService and com.notekar.notekar/sound channel",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkIcons semantic icon registry and unit tests",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkHaptics service and native Android haptics channel",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add PrefService singleton wrapper and idempotent PrefMigrator",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           },
+                           {
+                               "title":  "Add NkTypo/NkMotion in nk_tokens.dart and fix squircle borders",
+                               "description":  "Enhanced capability and design refinements in NoteKar v8.0.2.",
+                               "icon":  "auto_awesome_rounded"
+                           }
+                       ],
+        "fullChangelog":  [
+                              "IOS 27 design system, Capture Alive, ocean accents, and Android hardening",
+                              "Add export preflight summary, last-export timestamp, and polish settings copy",
+                              "Wrap _AccentColorExperience in SingleChildScrollView to prevent RenderFlex overflow",
+                              "Standardize dirty-only dismiss guard, predictive back, and 5+5 media cap",
+                              "Unify Canonical Find model with diacritics folding, opt-in history, and parity tests",
+                              "Consolidate NkTypo/NkMotion, align NkRadii \u0026 NkLayout, wire ThemeData \u0026 Palette tokens",
+                              "Wave 2 core primitives polish",
+                              "Cap glass/top-fade blur to 12.0 with opaque fallbacks and route haptics through NkHaptics",
+                              "Use RECEIVER_NOT_EXPORTED for dynamic UnlockReceiver",
+                              "Gate outbound HTTP behind NetworkGate opt-in",
+                              "Security(vault): harden PBKDF2 bounds, validate salt/nonce/tag lengths, add KATs",
+                              "Use safe-let for pendingSingleTap in FloatingTimerService",
+                              "Security(android): harden backup rules, splash icon, shortcuts, profile manifest, and update_service fail-closed",
+                              "Harden FloatingTimerService, reflection channel, and monthly alarm clamping",
+                              "Use PendingIntent for TileService API 34+ and guard QuickNoteActivity MediaRecorder",
+                              "Polish(home): add toolbar semantics, vector goal icon, darker sheet barrier, and deduplicate empty-home hint",
+                              "Polish(timeline): add 3.5pt category accent bar and remove duplicate goal duration",
+                              "Polish: fix 1 log grammar, widen matrix habit labels, add ShaderMask fade on filter chips",
+                              "Harden note_dialog, note_preview_sheet, and manual_entry_dialog",
+                              "Respect PopScope, guard mounted, fix search sheet overflow \u0026 date bounds",
+                              "Calibrate palette contrast, dispose notifiers/controller, add mounted guards",
+                              "Reset _writeQueue when Zone changes across FakeAsync tests",
+                              "V2 S-box/AAD + v1 fallback, quote-aware CSV \u0026 toLocal, halfOpen cooldown",
+                              "Lock MomentRepository init/caches and UniversalIntervalLedger overnight/overlap handling",
+                              "Serialize mutations, preserve corrupt JSON, wire onSaveMoment",
+                              "Polish(ui): responsive home layout offsets and 48dp dialog header targets",
+                              "Align legacy wrappers with NkTokens and design system",
+                              "Ui(tokens): align NkTypo, NkSpacing, and design system primitives with NkTokens",
+                              "Squircle surfaces, Glass ShapeBorder, and AppSheet 48dp header polish",
+                              "Wire default peek sheet and anchored context menu on TimelineSessionCard",
+                              "Wire session haptics/sound and forgotten timer sheet",
+                              "Wire NkBubblePhysics.computeEdgeSnapX and NkLiveNotificationHelper.buildSessionNotification in FloatingTimerService",
+                              "Add NkEmptyState widget with CustomPainter illustrations and tests",
+                              "Add NkCommunityTouches with ASCII day timeline, streak milestones, and midnight oil helper",
+                              "Add CategoryTemplatePack and 5 community-shaped starter packs",
+                              "Add OnboardingCoordinator 3-card flow and widget tests",
+                              "Add sessionTime prior weighting and rejectPrediction feedback",
+                              "Add SessionMergeAdvisor and unit tests",
+                              "Add on-device NkAnomalyDetector and unit tests",
+                              "Add NkLiveNotificationHelper for API 36+ Live Updates",
+                              "Use 16dp rounded corners in notekar_widget_background.xml",
+                              "Add NkBubblePhysics edge-snap helper",
+                              "Add NativeBridge typed MethodChannel facade and unit tests",
+                              "Add DaySummaryStrip, ForgottenTimerSheet, and widget tests",
+                              "Add 7-category SettingsIA model and unit tests",
+                              "Add PredictiveBackPageTransitionsBuilder and bouncing Android scroll physics",
+                              "Add NkAnchoredContextMenu and NkMenuItem with widget tests",
+                              "Add NkPeekSheet and showNkPeekSheet with widget tests",
+                              "Add NkSoundService and com.notekar.notekar/sound channel",
+                              "Add NkIcons semantic icon registry and unit tests",
+                              "Add NkHaptics service and native Android haptics channel",
+                              "Add PrefService singleton wrapper and idempotent PrefMigrator",
+                              "Add NkTypo/NkMotion in nk_tokens.dart and fix squircle borders",
+                              "Restore full-color canvas on habit selection \u0026 establish unified Apple HIG design system"
+                          ],
+        "downloads":  {
+                          "universalApk":  "https://github.com/dheeraz101/Notekar-Android/releases/download/v8.0.2/NoteKar-v8.0.2-universal-release.apk",
+                          "arm64Apk":  "https://github.com/dheeraz101/Notekar-Android/releases/download/v8.0.2/NoteKar-v8.0.2-arm64-v8a-release.apk"
+                      }
+    },
+    {
         "version":  "8.0.1",
         "buildNumber":  "26BR1120",
         "releaseDate":  "2026-11-20",
@@ -8,7 +221,7 @@
         "isBeta":  true,
         "edition":  "Beta Preview Build",
         "badgeColor":  "#FF9F0A",
-        "isLatest":  true,
+        "isLatest":  false,
         "highlights":  [
                            {
                                "title":  "Routine / Habits Quick Filter",
@@ -21,12 +234,12 @@
                                "icon":  "schedule_rounded"
                            },
                            {
-                               "title":  "Custom Habit Duration & iOS Picker",
+                               "title":  "Custom Habit Duration \u0026 iOS Picker",
                                "description":  "Dedicated + custom duration pill at the end of habit duration chips opening an authentic Apple HIG bottom sheet with CupertinoTimerPicker for custom hours and minutes.",
                                "icon":  "more_time_rounded"
                            },
                            {
-                               "title":  "Quick 5m & 10m Micro-Durations",
+                               "title":  "Quick 5m \u0026 10m Micro-Durations",
                                "description":  "Added 5m and 10m quick chips right at the start of the habit duration row for frictionless micro-habit logging.",
                                "icon":  "timer_outlined"
                            },
@@ -41,7 +254,7 @@
                                "icon":  "system_update_rounded"
                            },
                            {
-                               "title":  "Dual-Key Theme & Accent Persistence",
+                               "title":  "Dual-Key Theme \u0026 Accent Persistence",
                                "description":  "Dual-key persistence across updates with synchronous live propagation across all open sheets and screens without restart.",
                                "icon":  "palette_rounded"
                            },
@@ -52,18 +265,18 @@
                            },
                            {
                                "title":  "Apple HIG Accessible Single Timestamp Button",
-                               "description":  "Elevated 'Log as single timestamp' into a prominent, high-contrast OutlinedButton with 48dp accessibility touch target.",
+                               "description":  "Elevated \u0027Log as single timestamp\u0027 into a prominent, high-contrast OutlinedButton with 48dp accessibility touch target.",
                                "icon":  "radio_button_checked_rounded"
                            }
                        ],
         "fullChangelog":  [
                               "Routine / Habits Quick Filter: 1-tap Routine pill on History filter bar",
                               "Natural Forward-Time Scheduling: Anchored start time with natural end time progression",
-                              "Custom Habit Duration: '+' pill opening iOS CupertinoTimerPicker bottom sheet",
+                              "Custom Habit Duration: \u0027+\u0027 pill opening iOS CupertinoTimerPicker bottom sheet",
                               "Quick Micro-Durations: 5m and 10m quick chips added to habit session sheet",
                               "Asset Optimization: ~4.8MB direct APK bundle reduction (-92.7%) via high-density Lanczos downsampling",
                               "Resilient In-App Updater: 10-hop S3 redirect following and multi-manifest checksum validation",
-                              "Theme & Accent Persistence: Dual-key storage with synchronous live propagation across open sheets",
+                              "Theme \u0026 Accent Persistence: Dual-key storage with synchronous live propagation across open sheets",
                               "Light Theme Contrast: Apple HIG #D1D1D6 border tokens and deep graphite #1C1C1E icons",
                               "Accessible Single Timestamp: 48dp OutlinedButton.icon with radio icon"
                           ],

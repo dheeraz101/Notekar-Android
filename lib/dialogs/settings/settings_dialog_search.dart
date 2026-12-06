@@ -1153,28 +1153,6 @@ extension _SettingsDialogSearchExtension on _SettingsDialogState {
         status: 'Manifesto',
       ),
       item(
-        title: 'Upcoming Features',
-        subtitle: 'Roadmap, voice notes, AI insights, and P2P sync',
-        category: 'About',
-        icon: CupertinoIcons.sparkles,
-        keywords: [
-          'upcoming',
-          'features',
-          'roadmap',
-          'voice notes',
-          'speech to text',
-          'ai',
-          'whisper',
-          'sync',
-          'future',
-          'about',
-        ],
-        kind: 'nav',
-        boolValue: null,
-        onBoolChanged: null,
-        status: 'Roadmap',
-      ),
-      item(
         title: 'Life Audit',
         subtitle:
             'Track unaccounted time, sleep, logistics, and productive hours across horizons',

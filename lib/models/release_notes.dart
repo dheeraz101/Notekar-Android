@@ -27,100 +27,92 @@ class ReleaseNotesData {
       'https://notekarapp.vercel.app/changelog.html';
 
   static const String version = '8.0.1';
-  static const String date = 'November 20, 2026';
+  static const String date = 'December 7, 2026';
   static const String edition =
-      'Apple HIG Refinements, Habit Flow & Asset Optimization';
+      'iOS 27 Liquid Glass, Capture Alive & Ocean Accents';
 
   /// Concise, friendly everyday-user highlights for v8.0.1 ("What's New").
   static const List<ReleaseHighlight> userHighlights = [
     ReleaseHighlight(
-      title: 'Faster Habit Logging',
+      title: 'Capture Alive (Photo & 10s Video)',
       summary:
-          'Filter your habits in History with one tap, or use quick 5m and 10m chips and custom timers.',
-      group: 'Daily Flow',
-      icon: CupertinoIcons.flag_fill,
+          'Tap to snap a photo or hold up to 10 seconds for a looping clip—review, add a caption, and save straight to History.',
+      group: 'Capture & Media',
+      icon: CupertinoIcons.camera_fill,
       tint: Color(0xFF007AFF),
     ),
     ReleaseHighlight(
-      title: 'Smoother, Lighter App',
+      title: 'iOS 27 Glass, Pills & Ocean Accents',
       summary:
-          'Optimized built-in avatars and banners so pages open faster while using less storage.',
-      group: 'Speed & Polish',
-      icon: CupertinoIcons.bolt_fill,
-      tint: Color(0xFFFF2D55),
+          'True capsule buttons, frosted top scroll fade, and a full-ocean Accent Pond with 11 animated fish species.',
+      group: 'Design & Craft',
+      icon: CupertinoIcons.sparkles,
+      tint: Color(0xFF5856D6),
     ),
     ReleaseHighlight(
-      title: 'Crisper Light Mode',
+      title: 'Dynamic Island Bubble & Widgets',
       summary:
-          'Refined contrast, clean borders, and matched status bar icons for comfortable daytime reading.',
-      group: 'Speed & Polish',
-      icon: CupertinoIcons.sun_max_fill,
-      tint: Color(0xFFFF9500),
-    ),
-    ReleaseHighlight(
-      title: 'Reliable Updates & Themes',
-      summary:
-          'Your theme and accent choices stay saved across updates, with smoother in-app update downloads.',
-      group: 'Reliability',
-      icon: CupertinoIcons.checkmark_circle_fill,
+          'Redesigned floating orb/pill with custom edge-line sizing, distinct Quick Settings tile icons, and 4 cleaner Home widgets.',
+      group: 'Android & Flow',
+      icon: CupertinoIcons.circle_grid_3x3_fill,
       tint: Color(0xFF34C759),
+    ),
+    ReleaseHighlight(
+      title: 'Cleaner Insights & Smarter Tags',
+      summary:
+          'Unified Insights Hub, gentle Life Audit phrasing, fixed #tag autocomplete, and local Mode suggestions.',
+      group: 'Daily Flow',
+      icon: CupertinoIcons.chart_bar_fill,
+      tint: Color(0xFFFF9500),
     ),
   ];
 
   /// In-depth developer-specific changelog for current version v8.0.1 only.
   static const List<ReleaseHighlight> developerHighlights = [
     ReleaseHighlight(
-      title: '[THEME-01] Dual-Key Theme Persistence',
+      title: '[DS-27] Enforced iOS 27 Component Library',
       summary:
-          'Persists theme & accent keys across SharedPreferences with live ValueNotifier propagation.',
+          'Unified NkButton (StadiumBorder), NkAlertDialog, NkToast, NkIconButton, and NkScrollEdgeFade; enforced via design_system_enforcement_test.dart.',
       group: 'Architecture',
-      icon: CupertinoIcons.paintbrush_fill,
+      icon: CupertinoIcons.layers_fill,
       tint: Color(0xFF5856D6),
     ),
     ReleaseHighlight(
-      title: '[HBT-02] Forward-Time Scheduling',
+      title: '[GPU-02] Skia/Impeller GLSL Shaders & SVG Pond',
       summary:
-          'Anchors startTime and advances endTime deterministically on habit duration mutations; adds 5m/10m + CupertinoTimerPicker.',
+          'Added liquid_glass_sheen.frag & ocean_caustics.frag via FragmentProgram, plus 11 offline SVG fish species in assets/fish/.',
       group: 'Architecture',
-      icon: CupertinoIcons.time,
-      tint: Color(0xFF34C759),
+      icon: CupertinoIcons.wand_stars,
+      tint: Color(0xFF007AFF),
     ),
     ReleaseHighlight(
-      title: '[UPD-04] Multi-Hop GitHub S3 Updater',
+      title: '[CAM-03] Native CameraX CaptureAliveActivity',
       summary:
-          'Handles up to 10-hop GitHub S3 redirects with multi-manifest SHA-256 checksum verification.',
+          'Added Moment.videoPath/videoDurationMs/videoThumbnailPath, MediaStorageService videos/ sandbox, and inline looping VideoPlayer.',
       group: 'Native/Android',
-      icon: CupertinoIcons.arrow_down_circle_fill,
-      tint: Color(0xFF30B0C7),
-    ),
-    ReleaseHighlight(
-      title: '[A11Y-03] 48dp Single-Log Touch Target',
-      summary:
-          'Elevated single-timestamp habit action to NkTouchTarget.minInteractive (48x48dp) with TalkBack semantics.',
-      group: 'Native/Android',
-      icon: CupertinoIcons.checkmark_circle_fill,
-      tint: Color(0xFF30D158),
-    ),
-    ReleaseHighlight(
-      title: '[PERF-05] 4.8 MB Asset Downsampling',
-      summary:
-          'Downsampled preset avatars and banners (-92.7% payload) for instant ImageCache decoding.',
-      group: 'Fixes & Perf',
-      icon: CupertinoIcons.bolt_fill,
+      icon: CupertinoIcons.videocam_fill,
       tint: Color(0xFFFF2D55),
     ),
     ReleaseHighlight(
-      title: '[UI-06] Light Mode Token Parity',
+      title: '[AND-04] iOS 27 Notifications & R8/OOM Hardening',
       summary:
-          'Applied #D1D1D6 hairline borders, deep graphite text tokens, and SystemUiOverlayStyle icon sync.',
+          'Added DecoratedCustomViewStyle day/night cards (API 26-35), NkLiveNotificationHelper (API 36+), R8 keep rules, and Bitmap inSampleSize.',
+      group: 'Native/Android',
+      icon: CupertinoIcons.shield_lefthalf_fill,
+      tint: Color(0xFF34C759),
+    ),
+    ReleaseHighlight(
+      title: '[CLN-05] Dead-Code Pruning & Hub Consolidation',
+      summary:
+          'Pruned 27 dead/bloat Dart files, retired ProjectService, merged SettingsDashboardPage into ExecutiveIntelligenceHubScreen, and condensed sobriety_milestones.',
       group: 'Fixes & Perf',
-      icon: CupertinoIcons.sun_max_fill,
+      icon: CupertinoIcons.bolt_fill,
       tint: Color(0xFFFF9500),
     ),
     ReleaseHighlight(
-      title: '[TEST-07] Regression & Isar Suite',
+      title: '[TEST-06] Design System & Regression Gate',
       summary:
-          'Verified habit lifecycle, dual-key theme persistence, and 10-hop updater redirect handling.',
+          'Verified 683+ widget/unit tests, 0-violation DS enforcement scan, and Android :app:assembleDebug.',
       group: 'Tests',
       icon: CupertinoIcons.checkmark_shield_fill,
       tint: Color(0xFF007AFF),

@@ -43,7 +43,6 @@ import 'package:notekar/dialogs/settings/sobriety_companion_settings_page.dart';
 import 'package:notekar/dialogs/settings/targets_projects_settings_page.dart';
 import 'package:notekar/dialogs/settings/time_reflection_settings_page.dart';
 import 'package:notekar/dialogs/settings/trash_bin_settings_page.dart';
-import 'package:notekar/dialogs/settings/upcoming_features_settings_page.dart';
 import 'package:notekar/dialogs/settings/update_center_page.dart';
 import 'package:notekar/dialogs/time_reflection_sheet.dart';
 import 'package:notekar/dialogs/timeline_filter_sheet.dart';
@@ -51,7 +50,6 @@ import 'package:notekar/models/app_notice.dart';
 import 'package:notekar/models/help_guide_data.dart';
 import 'package:notekar/models/moment.dart';
 import 'package:notekar/models/palette.dart';
-import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/screens/executive_intelligence_hub_screen.dart';
 import 'package:notekar/services/checkpoint_service.dart';
 import 'package:notekar/services/circuit_breaker_service.dart';
@@ -69,6 +67,7 @@ import 'package:notekar/utils/scroll_state_preserver.dart';
 import 'package:notekar/utils/tag_service.dart';
 import 'package:notekar/utils/update_service.dart';
 import 'package:notekar/widgets/common_elements.dart';
+import 'package:notekar/widgets/design_system/design_system.dart';
 import 'package:notekar/widgets/glass.dart';
 import 'package:notekar/widgets/guide_help_rows.dart';
 import 'package:notekar/widgets/photo_lightbox_dialog.dart';
@@ -2157,7 +2156,6 @@ class _SettingsDialogState extends State<SettingsDialog> {
       case 'App Philosophy':
       case 'Guides':
       case 'Help':
-      case 'Upcoming Features':
       case 'Licenses':
       case 'Terms of Use':
       case 'Privacy Policy':
@@ -4769,10 +4767,6 @@ $cleanStack
                                   p: p,
                                   appVersion: appVersion,
                                 ),
-                              ),
-                            if (show('Upcoming Features'))
-                              SliverToBoxAdapter(
-                                child: UpcomingFeaturesSettingsPage(p: p),
                               ),
                             if (show('Advanced') ||
                                 show('Language') ||
