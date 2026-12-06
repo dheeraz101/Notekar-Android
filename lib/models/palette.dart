@@ -100,6 +100,13 @@ class Palette extends ThemeExtension<Palette> {
       : const Color(0xFFFFFFFF);
   Color get subtext => text2;
   Color get surface1 => surface;
+  Color get glassRim => isDark
+      ? const Color(0xFFFFFFFF).withValues(alpha: 0.12)
+      : const Color(0xFF000000).withValues(alpha: 0.08);
+  Color get greenSoft => green.withValues(alpha: isDark ? 0.18 : 0.12);
+  Color get orangeSoft => orange.withValues(alpha: isDark ? 0.18 : 0.12);
+  Color get redSoft => red.withValues(alpha: isDark ? 0.18 : 0.12);
+  Color get blueSoft => blue.withValues(alpha: isDark ? 0.18 : 0.12);
 }
 
 extension PaletteContextExtension on BuildContext {

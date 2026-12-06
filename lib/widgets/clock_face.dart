@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:notekar/models/palette.dart';
+import 'package:notekar/theme/app_tokens.dart';
 import 'package:notekar/utils/app_utils.dart';
 
 class LiveClockFace extends StatefulWidget {
@@ -235,16 +236,17 @@ class _ClockFaceState extends State<ClockFace> {
     );
     final isApple =
         widget.fontFamily == 'Inter' || widget.fontFamily == 'SF Pro Display';
+    final clockScale = NkLayout.clockScale(context);
     final clockFamily = widget.fontFamily;
-    final hmFontSize = isApple ? 106.0 : 144.0;
+    final hmFontSize = (isApple ? 106.0 : 144.0) * clockScale;
     final hmFontWeight = isApple ? FontWeight.w800 : FontWeight.w400;
     final hmLetterSpacing = isApple ? -2.5 : 1.0;
 
-    final secFontSize = isApple ? 42.0 : 52.0;
+    final secFontSize = (isApple ? 42.0 : 52.0) * clockScale;
     final secFontWeight = isApple ? FontWeight.w700 : FontWeight.w400;
     final secLetterSpacing = isApple ? -1.0 : 0.5;
 
-    final periodFontSize = isApple ? 26.0 : 32.0;
+    final periodFontSize = (isApple ? 26.0 : 32.0) * clockScale;
     final periodFontWeight = isApple ? FontWeight.w700 : FontWeight.w400;
     final periodLetterSpacing = isApple ? -0.5 : 1.0;
 
