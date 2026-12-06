@@ -277,7 +277,8 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
   late String _currentColorKey;
   Color _currentColor = const Color(0xFF007AFF);
   Color _previousColor = const Color(0xFF007AFF);
-  double _tiltX = 0.0;
+  late final _PondMotionNotifier _pondMotion;
+  double get _tiltX => _pondMotion.tiltX;
 
   late List<_FishState> _fishList;
   final List<_WaterRipple> _ripples = [];
@@ -292,6 +293,7 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
 
     _fishList = _initFish();
 
+    _pondMotion = _PondMotionNotifier();
     final isLowEnd =
         AdaptiveEngine().isLowEnd ||
         DeviceHealthManager.instance.shouldThrottle;
@@ -306,39 +308,60 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
 
     _waveController.addListener(_onFrameTick);
 
-    // Continuous natural water wave & fish swimming motion
-    if (!widget.reduceMotion) {
-      _waveController.repeat();
-    }
-
     _colorTransitionController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
       value: 1.0,
     );
+  }
 
-    // Responsive lateral fluid motion from phone tilt/movement
-    if (!widget.reduceMotion) {
-      try {
-        _motionSub =
-            accelerometerEventStream(
-              samplingPeriod: const Duration(milliseconds: 50),
-            ).listen(
-              (event) {
-                if (!mounted) return;
-                final targetX = (event.x / 9.8).clamp(-1.0, 1.0);
-                final nextTilt = _tiltX + (targetX - _tiltX) * 0.25;
-                if ((nextTilt - _tiltX).abs() > 0.005) {
-                  setState(() => _tiltX = nextTilt);
-                }
-              },
-              onError: (_) {
-                _motionSub?.cancel();
-                _motionSub = null;
-              },
-            );
-      } catch (_) {}
+  bool _isAnimating = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAnimationState();
+  }
+
+  void _syncAnimationState() {
+    final shouldAnimate =
+        !widget.reduceMotion &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        TickerMode.valuesOf(context).enabled;
+
+    if (shouldAnimate && !_isAnimating) {
+      _isAnimating = true;
+      _waveController.repeat();
+      _startAccelerometer();
+    } else if (!shouldAnimate && _isAnimating) {
+      _isAnimating = false;
+      _waveController.stop();
+      _motionSub?.cancel();
+      _motionSub = null;
     }
+  }
+
+  void _startAccelerometer() {
+    if (_motionSub != null) return;
+    try {
+      _motionSub =
+          accelerometerEventStream(
+            samplingPeriod: const Duration(milliseconds: 50),
+          ).listen(
+            (event) {
+              if (!mounted) return;
+              final targetX = (event.x / 9.8).clamp(-1.0, 1.0);
+              final nextTilt = _tiltX + (targetX - _tiltX) * 0.25;
+              if ((nextTilt - _tiltX).abs() > 0.005) {
+                _pondMotion.updateTilt(nextTilt);
+              }
+            },
+            onError: (_) {
+              _motionSub?.cancel();
+              _motionSub = null;
+            },
+          );
+    } catch (_) {}
   }
 
   List<_FishState> _initFish() {
@@ -441,12 +464,15 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
       }
     }
 
-    setState(() {});
+    _pondMotion.notifyFrame();
   }
 
   @override
   void didUpdateWidget(covariant _AccentColorExperience oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.reduceMotion != oldWidget.reduceMotion) {
+      _syncAnimationState();
+    }
     if (widget.accentColor != oldWidget.accentColor &&
         widget.accentColor.isNotEmpty &&
         widget.accentColor != _currentColorKey) {
@@ -461,6 +487,7 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
     _waveController.removeListener(_onFrameTick);
     _waveController.dispose();
     _colorTransitionController.dispose();
+    _pondMotion.dispose();
     super.dispose();
   }
 
@@ -560,171 +587,297 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
   Widget build(BuildContext context) {
     final p = widget.p;
 
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        children: [
-          // 1. Apple HIG Hero Top Page Header
-          SettingsHeroHeader(
-            p: p,
-            icon: CupertinoIcons.drop_fill,
-            title: 'Liquid Accent Sanctuary',
-            subtitle: 'Personalize controls, highlights, and widgets.'
-                .localized(context),
-            accentColor: _currentColor,
-          ),
+    final pondHeight = (MediaQuery.sizeOf(context).height * 0.55).clamp(
+      360.0,
+      560.0,
+    );
 
-          // 2. Active Color Pill Badge & Name
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: p.surface2.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: p.border.withValues(alpha: 0.5)),
-              boxShadow: [
-                BoxShadow(
-                  color: _currentColor.withValues(alpha: 0.14),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // 1. Apple HIG Hero Top Page Header
+        SettingsHeroHeader(
+          p: p,
+          icon: CupertinoIcons.drop_fill,
+          title: 'Liquid Accent Sanctuary',
+          subtitle: 'Personalize controls, highlights, and widgets.'.localized(
+            context,
+          ),
+          accentColor: _currentColor,
+        ),
+
+        // 2. Active Color Pill Badge & Name
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: p.surface2.withValues(alpha: 0.8),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: p.border.withValues(alpha: 0.5)),
+            boxShadow: [
+              BoxShadow(
+                color: _currentColor.withValues(alpha: 0.14),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _currentColor,
+                  boxShadow: [
+                    BoxShadow(
+                      color: _currentColor.withValues(alpha: 0.6),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              const SizedBox(width: 10),
+              Text(
+                _findName(_currentColorKey).localized(context),
+                style: TextStyle(
+                  color: p.text,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text('•', style: TextStyle(color: p.text3, fontSize: 12)),
+              const SizedBox(width: 8),
+              Text(
+                'Active'.localized(context),
+                style: TextStyle(
+                  color: p.text2,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // 3. Section Title & Instruction (Full width, collision-proof)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'TAP ANY FISH TO HARMONIZE ACCENT'.localized(context),
+                  style: TextStyle(
+                    color: p.text3,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 3.5,
+                ),
+                decoration: BoxDecoration(
+                  color: p.surface2.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: p.border.withValues(alpha: 0.4)),
+                ),
+                child: Text(
+                  '${kAccentColorPalette.length} Living Species',
+                  style: TextStyle(
+                    color: p.text3,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        // 4. Living Oceanic Water Canvas (Edge-to-edge full width & depth, fluid flows into page)
+        SizedBox(
+          width: double.infinity,
+          height: pondHeight,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final pondSize = Size(
+                constraints.maxWidth,
+                constraints.maxHeight,
+              );
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (details) =>
+                    _handlePondTap(details.localPosition, pondSize),
+                child: CustomPaint(
+                  size: pondSize,
+                  painter: _PondAquariumPainter(
+                    repaint: Listenable.merge([
+                      _pondMotion,
+                      _colorTransitionController,
+                    ]),
+                    waveAnimation: _waveController,
+                    fluidColor: _currentColor,
+                    previousColor: _previousColor,
+                    colorAnimation: _colorTransitionController,
+                    pondMotion: _pondMotion,
+                    selectedKey: _currentColorKey,
+                    fishList: _fishList,
+                    ripples: _ripples,
+                    palette: p,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // 5. Accessible Swatch Grid (>= 48dp touch targets, color names, non-color selection marker)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final item in kAccentColorPalette)
+                _AccessibleAccentSwatch(
+                  item: item,
+                  isSelected: item.key == _currentColorKey,
+                  palette: p,
+                  onTap: () => _triggerColorTransition(item.key),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Text(
+            'Riverbed stones retain their fixed hues for alerts and system ink, ensuring sovereign contrast.'
+                .localized(context),
+            style: TextStyle(
+              color: p.text3,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              height: 1.4,
             ),
-            child: Row(
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
+class _PondMotionNotifier extends ChangeNotifier {
+  double tiltX = 0.0;
+
+  void updateTilt(double nextTilt) {
+    tiltX = nextTilt;
+    notifyListeners();
+  }
+
+  void notifyFrame() {
+    notifyListeners();
+  }
+}
+
+class _AccessibleAccentSwatch extends StatelessWidget {
+  const _AccessibleAccentSwatch({
+    required this.item,
+    required this.isSelected,
+    required this.palette,
+    required this.onTap,
+  });
+
+  final AccentColorItem item;
+  final bool isSelected;
+  final Palette palette;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = item.name.localized(context);
+    final checkColor =
+        ThemeData.estimateBrightnessForColor(item.color) == Brightness.dark
+        ? Colors.white
+        : Colors.black;
+
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 72, minHeight: 56),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? item.color.withValues(alpha: 0.14)
+                  : palette.surface2.withValues(alpha: 0.65),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: isSelected
+                    ? item.color
+                    : palette.border.withValues(alpha: 0.45),
+                width: isSelected ? 2.0 : 1.0,
+              ),
+            ),
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 14,
-                  height: 14,
+                  width: 26,
+                  height: 26,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _currentColor,
-                    boxShadow: [
-                      BoxShadow(
-                        color: _currentColor.withValues(alpha: 0.6),
-                        blurRadius: 8,
-                        spreadRadius: 1,
-                      ),
-                    ],
+                    color: item.color,
+                    border: Border.all(
+                      color: palette.surface.withValues(alpha: 0.8),
+                      width: 1.5,
+                    ),
                   ),
+                  child: isSelected
+                      ? Icon(
+                          CupertinoIcons.checkmark_alt,
+                          size: 16,
+                          color: checkColor,
+                        )
+                      : null,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(height: 4),
                 Text(
-                  _findName(_currentColorKey).localized(context),
+                  label,
                   style: TextStyle(
-                    color: p.text,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text('•', style: TextStyle(color: p.text3, fontSize: 12)),
-                const SizedBox(width: 8),
-                Text(
-                  'Active'.localized(context),
-                  style: TextStyle(
-                    color: p.text2,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    color: isSelected ? palette.text : palette.text2,
+                    fontSize: 11,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ],
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          // 3. Section Title & Instruction (Full width, collision-proof)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'TAP ANY FISH TO HARMONIZE ACCENT'.localized(context),
-                    style: TextStyle(
-                      color: p.text3,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 3.5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: p.surface2.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: p.border.withValues(alpha: 0.4)),
-                  ),
-                  child: Text(
-                    '${kAccentColorPalette.length} Living Species',
-                    style: TextStyle(
-                      color: p.text3,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // 4. Living Oceanic Water Canvas (Edge-to-edge full width & depth, fluid flows into page)
-          SizedBox(
-            width: double.infinity,
-            height: 820,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final pondSize = Size(
-                  constraints.maxWidth,
-                  constraints.maxHeight,
-                );
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (details) =>
-                      _handlePondTap(details.localPosition, pondSize),
-                  child: CustomPaint(
-                    size: pondSize,
-                    painter: _PondAquariumPainter(
-                      wavePhase: _waveController.value,
-                      fluidColor: _currentColor,
-                      previousColor: _previousColor,
-                      colorProgress: _colorTransitionController.value,
-                      tiltX: _tiltX,
-                      selectedKey: _currentColorKey,
-                      fishList: _fishList,
-                      ripples: _ripples,
-                      palette: p,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Text(
-              'Riverbed stones retain their fixed hues for alerts and system ink, ensuring sovereign contrast.'
-                  .localized(context),
-              style: TextStyle(
-                color: p.text3,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          const SizedBox(height: 24),
-        ],
+        ),
       ),
     );
   }
@@ -732,22 +885,27 @@ class _AccentColorExperienceState extends State<_AccentColorExperience>
 
 class _PondAquariumPainter extends CustomPainter {
   _PondAquariumPainter({
-    required this.wavePhase,
+    required Listenable repaint,
+    required this.waveAnimation,
     required this.fluidColor,
     required this.previousColor,
-    required this.colorProgress,
-    required this.tiltX,
+    required this.colorAnimation,
+    required this.pondMotion,
     required this.selectedKey,
     required this.fishList,
     required this.ripples,
     required this.palette,
-  });
+  }) : super(repaint: repaint);
 
-  final double wavePhase;
+  final Animation<double> waveAnimation;
   final Color fluidColor;
   final Color previousColor;
-  final double colorProgress;
-  final double tiltX;
+  final Animation<double> colorAnimation;
+  final _PondMotionNotifier pondMotion;
+
+  double get wavePhase => waveAnimation.value;
+  double get colorProgress => colorAnimation.value;
+  double get tiltX => pondMotion.tiltX;
   final String selectedKey;
   final List<_FishState> fishList;
   final List<_WaterRipple> ripples;

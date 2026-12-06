@@ -57,7 +57,13 @@ object NkLiveNotificationHelper {
             val progressStyle = Notification.ProgressStyle()
                 .setProgress(clampedProgress)
             builder.setStyle(progressStyle)
-            builder.setRequestPromotedOngoing(true)
+            try {
+                builder.javaClass
+                    .getMethod("setRequestPromotedOngoing", Boolean::class.javaPrimitiveType)
+                    .invoke(builder, true)
+            } catch (_: Throwable) {
+                // Method not present on this compileSdk/OEM stub.
+            }
             if (!shortCriticalText.isNullOrBlank()) {
                 builder.setShortCriticalText(shortCriticalText)
             }

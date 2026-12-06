@@ -401,10 +401,11 @@ class ReminderReceiver : BroadcastReceiver() {
                 }
             }
 
-            val canScheduleExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val isEssential = type == "reflection" || delaySec > 0
+            val canScheduleExact = if (isEssential && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 alarmManager.canScheduleExactAlarms()
             } else {
-                true
+                isEssential
             }
 
             try {

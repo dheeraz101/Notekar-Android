@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:notekar/services/nk_haptics.dart';
 import 'package:notekar/utils/app_utils.dart';
 
 void main() {
@@ -9,6 +10,7 @@ void main() {
     final List<String> hapticCalls = [];
 
     setUp(() {
+      NkHaptics.resetForTesting();
       hapticCalls.clear();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (
@@ -30,6 +32,7 @@ void main() {
       'NotekarHaptics.save emits single vibration for out moments without delayed secondary burst',
       () async {
         NotekarHaptics.save('standard', 'out');
+        await pumpEventQueue();
 
         expect(hapticCalls.length, 1);
         expect(hapticCalls.first, 'HapticFeedbackType.mediumImpact');
@@ -42,6 +45,7 @@ void main() {
 
     test('NotekarHaptics.save emits single vibration for in moments', () async {
       NotekarHaptics.save('standard', 'in');
+      await pumpEventQueue();
 
       expect(hapticCalls.length, 1);
       expect(hapticCalls.first, 'HapticFeedbackType.mediumImpact');
@@ -54,6 +58,7 @@ void main() {
       'NotekarHaptics.successDouble emits single vibration without delayed second burst',
       () async {
         NotekarHaptics.successDouble('standard');
+        await pumpEventQueue();
 
         expect(hapticCalls.length, 1);
         expect(hapticCalls.first, 'HapticFeedbackType.mediumImpact');
