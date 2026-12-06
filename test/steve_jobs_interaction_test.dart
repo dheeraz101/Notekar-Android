@@ -63,7 +63,7 @@ void main() {
 
         // Header now has the Targets & Goals flag button per swap requirement
         expect(find.byTooltip('Targets & Goals'), findsWidgets);
-        expect(find.byIcon(Icons.flag_rounded), findsWidgets);
+        expect(find.byIcon(CupertinoIcons.flag_fill), findsWidgets);
 
         // View mode toggle is now accessible from the 3-dots menu
         expect(find.byTooltip('More Options'), findsOneWidget);

@@ -193,7 +193,7 @@ void main() {
 
       // Check for Routine pill in primary row
       expect(find.text('Routine'), findsOneWidget);
-      expect(find.byIcon(Icons.flag_rounded), findsWidgets);
+      expect(find.byIcon(CupertinoIcons.flag_fill), findsWidgets);
 
       // Tap Routine pill
       await tester.tap(find.text('Routine'));
