@@ -56,7 +56,7 @@ jobs:
 
       - name: Setup Gradle Cache
         if: matrix.language == 'java-kotlin'
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Cache Gradle Wrapper
         if: matrix.language == 'java-kotlin'
