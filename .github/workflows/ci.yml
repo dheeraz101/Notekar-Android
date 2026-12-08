@@ -102,9 +102,9 @@ jobs:
       - name: Run tests with coverage
         run: flutter test --coverage
 
+      - name: Verify Android Build Compilation
+        run: flutter build apk --debug --no-pub --android-skip-build-dependency-validation
+
       - name: Verify Android Kotlin Compilation
         working-directory: android
         run: ./gradlew :app:compileDebugKotlin --no-daemon
-
-      - name: Verify Android Build Compilation
-        run: flutter build apk --debug --no-pub --android-skip-build-dependency-validation
