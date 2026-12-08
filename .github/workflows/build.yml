@@ -239,7 +239,7 @@ jobs:
 
       # ── 10. Upload all artifacts ──────────────────────────────────────────
       - name: Upload APKs + checksums as artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: notekar-${{ steps.version.outputs.version }}-${{ github.ref_name }}
           path: |
