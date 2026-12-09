@@ -22,7 +22,7 @@ dependencies:
   flutter_secure_storage: ^10.3.1
   http: ^1.3.0
   intl: ^0.20.2
-  image_picker: ^1.2.3
+  image_picker: ^1.2.4
   workmanager: ^0.10.10
   isar: ^3.1.0+1
   isar_flutter_libs: ^3.1.0+1
