@@ -12,7 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
   hive: ^2.2.3
   shared_preferences: ^2.5.3
   sensors_plus: ^7.1.0
